@@ -1,0 +1,154 @@
+/*
+ * Tailwind v4 entry (no tailwind.config.js). Keep every @import at the top. Fonts are
+ * self-hosted from @fontsource (latin-ext, so ő and ű are real glyphs): Bricolage Grotesque for
+ * headings, Archivo for text. Never @import a remote URL.
+ *
+ * The default look: "printed notice board". Warm newsprint paper, near-black ink, ONE signal
+ * colour used sparingly (one thing per screen), flat surfaces separated by hairlines, small radii.
+ * When the theme is known, change --signal and the paper tone to fit it; keep the discipline.
+ */
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+@import "@fontsource-variable/archivo/wght.css";
+@import "@fontsource/bricolage-grotesque/600.css";
+@import "@fontsource/bricolage-grotesque/800.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --radius-lg: 6px;
+  --radius-xl: 8px;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-signal: var(--signal);
+  --color-signal-soft: var(--signal-soft);
+  --color-paper: var(--background);
+  --color-ink: var(--foreground);
+  --font-sans: "Archivo Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque", "Archivo Variable", ui-sans-serif, sans-serif;
+  /* Flat page; only overlays float. */
+  --shadow-xs: none;
+  --shadow-sm: none;
+  --shadow: none;
+  --shadow-md: 0 8px 24px -12px color-mix(in oklch, var(--foreground) 30%, transparent);
+  --shadow-lg: var(--shadow-md);
+}
+
+:root {
+  --background: oklch(0.965 0.014 85);
+  --foreground: oklch(0.21 0.015 265);
+  --card: oklch(0.985 0.008 85);
+  --card-foreground: var(--foreground);
+  --popover: oklch(0.99 0.005 85);
+  --popover-foreground: var(--foreground);
+  --primary: oklch(0.21 0.015 265);
+  --primary-foreground: oklch(0.975 0.01 85);
+  --secondary: oklch(0.92 0.018 85);
+  --secondary-foreground: var(--foreground);
+  --muted: oklch(0.93 0.015 85);
+  --muted-foreground: oklch(0.45 0.015 265);
+  --accent: oklch(0.92 0.03 45);
+  --accent-foreground: var(--foreground);
+  --destructive: oklch(0.55 0.2 27);
+  --destructive-foreground: oklch(0.98 0 0);
+  --border: oklch(0.84 0.02 85);
+  --input: oklch(0.78 0.02 85);
+  --ring: oklch(0.21 0.015 265);
+  --signal: oklch(0.62 0.19 38);
+  --signal-soft: oklch(0.92 0.05 45);
+}
+
+.dark {
+  --background: oklch(0.2 0.012 265);
+  --foreground: oklch(0.94 0.012 85);
+  --card: oklch(0.24 0.012 265);
+  --card-foreground: var(--foreground);
+  --popover: oklch(0.25 0.012 265);
+  --popover-foreground: var(--foreground);
+  --primary: oklch(0.94 0.012 85);
+  --primary-foreground: oklch(0.2 0.012 265);
+  --secondary: oklch(0.29 0.012 265);
+  --secondary-foreground: var(--foreground);
+  --muted: oklch(0.28 0.012 265);
+  --muted-foreground: oklch(0.72 0.012 85);
+  --accent: oklch(0.32 0.04 45);
+  --accent-foreground: var(--foreground);
+  --destructive: oklch(0.62 0.2 27);
+  --destructive-foreground: oklch(0.98 0 0);
+  --border: oklch(0.34 0.012 265);
+  --input: oklch(0.4 0.012 265);
+  --ring: oklch(0.94 0.012 85);
+  --signal: oklch(0.7 0.17 40);
+  --signal-soft: oklch(0.33 0.06 40);
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-ring);
+    outline-offset: 2px;
+  }
+  /* 44 px touch floor for everything you can press or type into. */
+  button,
+  [role="button"],
+  [role="tab"],
+  input:not([type="checkbox"]):not([type="radio"]),
+  select,
+  textarea,
+  a.tap {
+    min-height: 2.75rem;
+  }
+  .num {
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+}
+
+/* The one memorable element: a hand-stamped label. Use once per screen at most. */
+@utility stamp {
+  display: inline-block;
+  padding: 0.15rem 0.5rem;
+  border: 2px solid var(--color-signal);
+  color: var(--color-signal);
+  font-family: var(--font-display);
+  font-weight: 800;
+  transform: rotate(-2deg);
+  border-radius: 3px;
+}

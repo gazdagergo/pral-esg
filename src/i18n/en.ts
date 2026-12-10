@@ -1,0 +1,35 @@
+import type { hu } from "./hu";
+
+export const en: Record<keyof typeof hu, string> = {
+  "app.name": "Working title",
+  "nav.demo": "Try it",
+  "nav.about": "How it works",
+  "nav.lang": "Magyar",
+  "home.kicker": "Hackathon prototype",
+  "home.title": "One sentence on who it helps and how",
+  "home.lead":
+    "The demo story goes here in one sentence: who the user is, what bothers them, and what they get from us in 30 seconds.",
+  "home.cta": "Show the demo",
+  "demo.title": "Notes",
+  "demo.placeholder": "Type something…",
+  "demo.add": "Add",
+  "demo.empty": "Nothing yet. Type a line and your browser will remember it.",
+  "demo.remove": "Delete",
+  "demo.ask": "Ask Claude",
+  "demo.askPlaceholder": "A question about the notes",
+  "demo.asking": "Thinking…",
+  "demo.aiOff": "AI is not available right now. The demo works without it.",
+  "about.title": "How it works",
+  "about.problem": "The problem",
+  "about.problemText": "Who feels it, and why now.",
+  "about.solution": "The solution",
+  "about.solutionText": "What the app does, in three steps.",
+  "about.tech": "Under the hood",
+  "about.techText":
+    "React and TypeScript, with data kept in the browser. Only the server calls Claude; the key never reaches the browser. Daily and per-user limits cap the cost.",
+  "about.next": "What comes next",
+  "about.nextText": "The next two steps if we kept going.",
+  "about.honest": "What is still simulated",
+  "about.honestText": "List honestly what is made-up data in the demo.",
+  "footer.made": "Made in {hours} hours",
+};
