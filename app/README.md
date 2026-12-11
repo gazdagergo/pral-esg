@@ -10,14 +10,15 @@ npm test         # engine tests, incl. the reference check of sample companies 0
 ```
 
 - **Calculation engine:** `src/engine/` – pure TypeScript, moved from the `esg-jelentes` branch (parsing PDF/Excel/CSV, the 54 fields, anomalies, owner questions, submission JSON and its validator). It runs in the browser; files are never uploaded anywhere.
-- **Screens:** `src/screens/` – the guided flow Vállalkozás → Dokumentumok → Feldolgozás → Hiánypótlás → Ellenőrzés → Eredmények → Export, plus **Verseny mód** (top right) for the hidden company.
-- **Sample companies:** "Kipróbálom mintaadatokkal" and the upload page load companies 01–03 straight from `../hackathon/`.
+- **Screens:** `src/screens/` – the guided flow Vállalkozás → Dokumentumok → Feldolgozás → Hiánypótlás → Ellenőrzés → Eredmények → Export.
+- **Sample companies:** not in the UI; only the pitch tour loads company 01 from `../hackathon/` (`src/samples.ts`).
 - **Pitch:** `public/tour/` – open `/tour/index.html`. → / ← step, **N** opens the presenter window (script, stopwatch, next step). Allow pop-ups for the site.
 
 Not wired yet: AI reading of scanned images and unreadable invoices (the engine asks for the number instead), ZIP upload (unzip first).
 
-## Competition run (company 04)
+## Hidden company run (04)
 
-1. Verseny mód → **Mappa feltöltése**, drop the `04_…` folder (the id is taken from the folder name; check it in the header).
-2. Answer the open questions (right column), type in numbers from any scanned page.
-3. **JSON letöltése** → `MKIK-ESG-2026_04.json`. Optionally check it: `python3 ../hackathon/MKIK_ESG_versenyzoi_csomag/kimeneti_formatum/ellenorzo.py MKIK-ESG-2026_04.json`
+1. Jelentés készítése → company name → drop the `04_…` folder on Dokumentumok.
+2. Answer the questions (type in numbers from any scanned page).
+3. Export → check **Kamarai azonosító** is `04` (taken from the folder name) → **Adatfájl (JSON)** downloads `MKIK-ESG-2026_04.json`.
+   Optional check: `python3 ../hackathon/MKIK_ESG_versenyzoi_csomag/kimeneti_formatum/ellenorzo.py MKIK-ESG-2026_04.json`

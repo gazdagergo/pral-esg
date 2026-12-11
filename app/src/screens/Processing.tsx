@@ -10,7 +10,7 @@ import { DocIcon } from './Documents'
 const PHASES = [
   { label: 'Kinyerés', text: 'Szöveg és táblázatsorok a PDF-ekből és Excelekből, a fájlok felismerése tartalom alapján' },
   { label: 'Egységesítés', text: 'MJ → kWh, GJ → kWh, kg → t, palack → kg, időszak-arányosítás' },
-  { label: 'Számítás', text: 'Mind az 54 mező a hackaton módszertana szerint, forrással' },
+  { label: 'Számítás', text: 'Mind az 54 VSME-adatpont kiszámolása, minden szám mellett a forrásával' },
   { label: 'Ellenőrzés', text: 'Hiányzó és helyesbítő számlák, kiugró értékek, flottaváltozás keresése' },
 ]
 

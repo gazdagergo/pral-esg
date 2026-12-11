@@ -5,7 +5,6 @@ import { Footer, Page } from '../components/Shell'
 import { Badge, Button, Card } from '../components/ui'
 import { filesFromDrop, filesFromInput } from '../engine/feltoltes/dnd'
 import { kindFromWords } from '../engine/shared/convert'
-import { SAMPLES, sampleFiles } from '../samples'
 import { KIND_LABEL, useStore } from '../store'
 import type { DocRow } from '../store'
 
@@ -30,18 +29,10 @@ export function DocIcon({ d, className }: { d: { name: string }; className?: str
 const guess = (d: DocRow) => (d.kind === 'ismeretlen' && d.status === 'queued' ? kindFromWords(d.path) : d.kind)
 
 export function Documents() {
-  const { s, go, pick, toast } = useStore()
+  const { s, go, pick } = useStore()
   const [drag, setDrag] = useState(false)
-  const [loading, setLoading] = useState(false)
   const input = useRef<HTMLInputElement>(null)
   const folder = useRef<HTMLInputElement>(null)
-
-  const loadSample = async (id: string) => {
-    setLoading(true)
-    pick(await sampleFiles(id))
-    setLoading(false)
-    toast(`Mintacég betöltve: ${SAMPLES.find((x) => x.id === id)?.name}`)
-  }
 
   const usable = s.docs.filter((d) => d.status !== 'unsupported')
   const flagged = s.docs.filter((d) => d.status === 'unsupported')
@@ -94,14 +85,6 @@ export function Documents() {
           webkitdirectory=""
           onChange={(e) => e.target.files && pick(filesFromInput(e.target.files))}
         />
-        <div className="flex flex-wrap items-center justify-center gap-2 border-t border-line pt-4 text-[13px] text-muted">
-          Nincs kéznél mappa? Mintacég:
-          {SAMPLES.map((x) => (
-            <Button key={x.id} size="sm" variant="ghost" disabled={loading} onClick={() => loadSample(x.id)}>
-              {x.id} · {x.name}
-            </Button>
-          ))}
-        </div>
       </div>
 
       {s.docs.length > 0 && (

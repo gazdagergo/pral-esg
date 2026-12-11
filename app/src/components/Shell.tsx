@@ -1,5 +1,5 @@
 import clsx from 'clsx'
-import { Check, RotateCcw, Trophy } from 'lucide-react'
+import { Check, RotateCcw } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useStore } from '../store'
 import type { Step } from '../types'
@@ -71,7 +71,7 @@ function Stepper() {
 }
 
 export function Shell({ children }: { children: ReactNode }) {
-  const { s, update, reset, toastMsg, go } = useStore()
+  const { s, reset, toastMsg, go } = useStore()
   return (
     <div className="flex min-h-full flex-col">
       <header className="sticky top-0 z-30 border-b border-line bg-bg/90 backdrop-blur">
@@ -86,17 +86,6 @@ export function Shell({ children }: { children: ReactNode }) {
           )}
           <div className="ml-auto flex items-center gap-1">
             <button
-              onClick={() => update((p) => ({ competition: !p.competition }))}
-              className={clsx(
-                'flex h-8 items-center gap-2 rounded-lg px-3 text-[13px] font-medium transition-colors',
-                s.competition ? 'bg-ink text-white' : 'text-muted hover:bg-ink/5 hover:text-ink',
-              )}
-              aria-pressed={s.competition}
-            >
-              <Trophy className="size-4" />
-              <span className="hidden sm:inline">Verseny mód</span>
-            </button>
-            <button
               onClick={reset}
               className="flex h-8 items-center gap-2 rounded-lg px-3 text-[13px] text-muted hover:bg-ink/5 hover:text-ink"
               title="Minden adat törlése és újrakezdés"
@@ -106,11 +95,11 @@ export function Shell({ children }: { children: ReactNode }) {
             </button>
           </div>
         </div>
-        {!s.competition && s.step !== 'landing' && <Stepper />}
+        {s.step !== 'landing' && <Stepper />}
       </header>
       <main className="flex-1">{children}</main>
       <footer className="border-t border-line px-4 py-4 text-center text-xs text-faint">
-        A fájlok a böngészőben dolgozódnak fel, nem töltjük fel őket · a mintacégek adatai fiktívek
+        A fájlok a böngészőben dolgozódnak fel, nem töltjük fel őket sehova
       </footer>
       {toastMsg && (
         <div role="status" className="fade-in fixed bottom-5 left-1/2 z-50 -translate-x-1/2 rounded-lg bg-ink px-4 py-2.5 text-sm text-white shadow-lg">

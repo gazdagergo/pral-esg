@@ -26,7 +26,6 @@ export interface DocRow {
 export interface AppState {
   step: Step
   visited: Step[]
-  competition: boolean
   companyName: string
   periodConfirmed: boolean
   competitionId: string
@@ -47,7 +46,6 @@ export interface AppState {
 const initial: AppState = {
   step: 'landing',
   visited: ['landing'],
-  competition: false,
   companyName: '',
   periodConfirmed: true,
   competitionId: '',

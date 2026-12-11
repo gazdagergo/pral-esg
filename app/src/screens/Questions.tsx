@@ -1,13 +1,12 @@
 import clsx from 'clsx'
-import { Check, Forward, HelpCircle, LayoutList, SquareStack, UserRound } from 'lucide-react'
+import { Check, HelpCircle, LayoutList, SquareStack } from 'lucide-react'
 import { useState } from 'react'
 import { Footer, Page } from '../components/Shell'
 import { Badge, Button, Card } from '../components/ui'
 import { isUnknownQ, uiQuestions, useStore } from '../store'
 import type { AppState } from '../store'
-import type { Question, Role } from '../types'
+import type { Question } from '../types'
 
-const ROLE: Record<Role, string> = { ceo: 'Cégvezető', admin: 'Adminisztrátor' }
 type UiQ = Question & { image?: string }
 
 function answerLabel(s: AppState, q: UiQ) {
@@ -121,17 +120,16 @@ function Controls({ q, onDone }: { q: UiQ; onDone?: () => void }) {
 }
 
 export function Questions() {
-  const { s, update, go, toast } = useStore()
+  const { s, go } = useStore()
   const answer = useAnswer()
   const QUESTIONS = uiQuestions(s)
-  const [compact, setCompact] = useState(s.competition)
+  const [compact, setCompact] = useState(false)
   const open = (x: UiQ) => !(x.id in s.answers) && !isUnknownQ(s, x.id)
   const firstOpen = QUESTIONS.findIndex(open)
   const [i, setI] = useState(firstOpen < 0 ? 0 : firstOpen)
   const q = QUESTIONS[Math.min(i, QUESTIONS.length - 1)]
   const required = QUESTIONS.filter((x) => !x.optional)
   const answered = required.filter((x) => x.id in s.answers).length
-  const assignee = (x: UiQ): Role => s.assignees[x.id] ?? x.assignee
 
   const next = () => {
     // the list can grow after an answer (e.g. "yes" to corruption adds two number questions)
@@ -140,12 +138,6 @@ export function Questions() {
       setI((cur) => (after >= 0 ? after : Math.min(cur + 1, QUESTIONS.length - 1)))
     }, 0)
   }
-  const forward = (x: UiQ) => {
-    const to: Role = assignee(x) === 'ceo' ? 'admin' : 'ceo'
-    update((p) => ({ assignees: { ...p.assignees, [x.id]: to } }))
-    toast(`Továbbítva: ${ROLE[to]} (szimulált)`)
-  }
-
   if (!q)
     return (
       <Page title="Nincs nyitott kérdés" lede="A dokumentumokból minden kiderült.">
@@ -229,12 +221,6 @@ export function Questions() {
               </Badge>
               {q.optional && <Badge tone="neutral">Nem kötelező</Badge>}
               {q.fields.length > 0 && <Badge tone="neutral">{q.fields.join(' · ')}</Badge>}
-              <span className="ml-auto flex items-center gap-1.5 text-[13px] text-muted">
-                <UserRound className="size-3.5" /> {ROLE[assignee(q)]}
-                <button onClick={() => forward(q)} className="ml-1 flex items-center gap-1 rounded-md px-2 py-1 text-primary hover:bg-primary/[.06]">
-                  <Forward className="size-3.5" /> Továbbítás
-                </button>
-              </span>
             </div>
             <h2 className="text-[22px] font-semibold leading-snug tracking-tight text-balance">{q.title}</h2>
             <div className="flex gap-3 rounded-xl bg-env/60 p-4 text-sm leading-relaxed text-env-ink">
@@ -281,7 +267,6 @@ export function Questions() {
                     {x.fields.map((f) => (
                       <code key={f} className="font-mono">{f}</code>
                     ))}
-                    <span>· {ROLE[assignee(x)]}</span>
                     {answerLabel(s, x) !== null && <span>· válasz: {answerLabel(s, x)}</span>}
                   </span>
                 </div>

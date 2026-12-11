@@ -138,7 +138,6 @@ export function Review() {
                         >
                           <code className="font-mono text-xs text-muted">
                             {f.id}
-                            {f.suly === 3 && <span className="ml-0.5 text-review-ink">•</span>}
                           </code>
                           <span className="truncate text-sm">{f.nev}</span>
                           <span className="num hidden text-right text-sm font-medium sm:block">
@@ -155,7 +154,6 @@ export function Review() {
             ))}
           </Card>
         )}
-        <p className="text-xs text-faint"><span className="text-review-ink">•</span> = energia- és kibocsátási mező (háromszoros súly a versenyen)</p>
       </div>
 
       <Footer>

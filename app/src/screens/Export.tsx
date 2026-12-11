@@ -41,8 +41,8 @@ export function validation(s: AppState) {
         detail: missing.length ? `Hiányzik: ${missing.map((f) => f.id).join(', ')} – a beadandóba 0 / hamis kerül, ha nem pótolja.` : undefined,
       },
       { ok: unresolved.length === 0, warn: true, label: unresolved.length ? `${unresolved.length} figyelmeztetés nincs átnézve` : 'Minden figyelmeztetés átnézve' },
-      { ok: errs.length === 0, label: errs.length ? `Formátumhiba: ${errs.slice(0, 4).join(', ')}` : 'Formátum rendben (az ellenorzo.py szabályai szerint)' },
-      { ok: !!sub?.ceg, label: sub?.ceg ? `Cégazonosító: ${sub.ceg}` : 'Nincs cégazonosító – válassza ki a Vállalkozás lépésben' },
+      { ok: errs.length === 0, label: errs.length ? `Formátumhiba: ${errs.slice(0, 4).join(', ')}` : 'Az adatfájl formátuma rendben' },
+      { ok: !!sub?.ceg, label: sub?.ceg ? `Kamarai azonosító: ${sub.ceg}` : 'Adja meg a kamarai azonosítót az adatfájlhoz (lent)' },
     ],
   }
 }
@@ -73,7 +73,7 @@ const K22: [string, string, string][] = [
 ]
 
 export function Export() {
-  const { s, go } = useStore()
+  const { s, go, update } = useStore()
   const [preview, setPreview] = useState<'k22' | 'json' | null>(null)
   const val = validation(s)
   const blocked = val.missing.length > 0
@@ -83,8 +83,8 @@ export function Export() {
   const exports = [
     { id: 'pdf', icon: FileText, title: 'VSME-jelentés', desc: 'Nyomtatható összefoglaló (Mentés PDF-be). Minden szám mellett a forrása.', action: () => { go('results'); window.setTimeout(() => window.print(), 400) } },
     { id: 'k22', icon: ListChecks, title: 'Beszállítói kérdőív', desc: 'A 22 kérdéses ESG-kérdőív, kitöltve.', action: () => setPreview(preview === 'k22' ? null : 'k22') },
-    { id: 'json', icon: FileJson, title: 'MKIK-ESG-2026 JSON', desc: 'A verseny beadandó formátuma.', action: () => download(submissionFileName(s.competitionId || 'ceg'), json, 'application/json') },
-    { id: 'csv', icon: FileSpreadsheet, title: 'CSV', desc: 'Pontosvesszővel tagolt, Excelben megnyitható.', action: () => download(`${slug}_mkik_esg_2026.csv`, toCsv(s), 'text/csv') },
+    { id: 'json', icon: FileJson, title: 'Adatfájl (JSON)', desc: 'Gépi formátum (MKIK-ESG-2026) a kamarának vagy más rendszernek.', action: () => download(submissionFileName(s.competitionId || 'ceg'), json, 'application/json') },
+    { id: 'csv', icon: FileSpreadsheet, title: 'CSV', desc: 'Pontosvesszővel tagolt, Excelben megnyitható.', action: () => download(`${slug}_esg_2025.csv`, toCsv(s), 'text/csv') },
   ]
 
   return (
@@ -126,6 +126,17 @@ export function Export() {
           </button>
         ))}
       </div>
+
+      <label className="flex flex-wrap items-center gap-3 text-[13px] text-muted">
+        Kamarai azonosító az adatfájlban
+        <input
+          id="ceg-id"
+          value={s.competitionId}
+          onChange={(e) => update(() => ({ competitionId: e.target.value.trim() }))}
+          placeholder="pl. 04"
+          className="num h-8 w-24 rounded-lg border border-line bg-surface px-2 text-sm text-ink outline-none focus:border-primary"
+        />
+      </label>
 
       {preview === 'k22' && (
         <Card className="fade-in overflow-hidden">

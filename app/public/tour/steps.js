@@ -14,7 +14,7 @@ const upTo = (step) => ORDER.slice(0, ORDER.indexOf(step) + 1);
 // at a step with the sample company read by the real engine (read once, then reused)
 const at = (step, extra) => [
   ['ensureSample', '01'],
-  Object.assign({ step, visited: upTo(step), competition: false, answers: {}, unknown: [], resolved: [], approved: [], overrides: {}, history: {} }, extra),
+  Object.assign({ step, visited: upTo(step), answers: {}, unknown: [], resolved: [], approved: [], overrides: {}, history: {} }, extra),
 ];
 
 // what the owner of the sample company answers (hackathon/.../01_Kovaszos_Kenyer_Kft/tulajdonosi_valaszok.md)
@@ -126,7 +126,7 @@ window.TOUR_STEPS = [
     kicker: 'Kezdőlap',
     title: 'Egy cél, egy gomb',
     body: '<p>A tulajdonos nem dashboardot kap, hanem egy <strong>végigvezetett folyamatot</strong> – mint egy online adóbevallásnál.</p>',
-    actions: [{ app: [{ step: 'landing', competition: false }] }],
+    actions: [{ app: [{ step: 'landing' }] }],
     target: { sel: 'h1', text: 'ESG-jelentés' },
     place: 'right',
     time: 10,
@@ -235,22 +235,9 @@ window.TOUR_STEPS = [
     time: 15,
     notes:
       '<p>A végén az, amiért az egész kellett: a <b>22 kérdéses kérdőív kitöltve</b> – ezt küldi vissza a partnernek.</p>' +
-      '<p>Mellette a beadható JSON: <b>54 mezőből 54</b> egyezik a szervezők referenciájával ennél a cégnél.</p>',
-  },
-  {
-    kicker: 'Verseny mód',
-    title: 'Mind az 54 mező egy nézetben',
-    body: '<p>A rejtett cégre: feldolgozási állapot, a háromszoros súlyú energia- és kibocsátási mezők kiemelve, anomáliakódok, JSON. <strong>Kitalált pontosságot nem mutatunk.</strong></p>',
-    actions: [{ app: [['ensureSample', '01'], Object.assign({ step: 'export', competition: true }, DONE)] }],
-    target: 'table',
-    place: 'left',
-    time: 10,
-    notes:
-      '<p>És a versenyhez: egy sűrű munkanézet mind az 54 mezővel, kiemelve a háromszoros súlyú energia- és kibocsátási mezőket. Ezzel töltöttük fel a rejtett céget is.</p>' +
-      '<p>A rejtett cégnél nem írunk ki pontosságot – referencia nélkül nem mérhető.</p>' +
+      '<p>Mellette a gépi adatfájl: <b>54 mezőből 54</b> egyezik a szervezők referenciájával ennél a cégnél.</p>' +
       '<p class="do">→ lapozz</p>',
   },
-
   /* ---------------- zárás ---------------- */
 
   slide(`
@@ -271,7 +258,7 @@ window.TOUR_STEPS = [
       </div>
     </div>`, {
     title: 'A háttér és a pontosság',
-    time: 20,
+    time: 25,
     notes:
       '<p>A háttérrendszer a szervezők módszertanával számol. A három mintacégen az automatikus tesztünk szerint <b>mind az 54 mező egyezik</b> a referenciával.</p>' +
       '<p class="do">[Lábjegyzet, ha kérdezik: a 03-as cég szkennelt augusztusi kivonatának összegét a tesztben kézzel adjuk meg – élőben ezt a felhasználó gépeli be a kép alapján.]</p>' +

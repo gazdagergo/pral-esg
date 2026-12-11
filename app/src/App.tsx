@@ -1,7 +1,6 @@
 import { EvidenceDrawer } from './components/EvidenceDrawer'
 import { Shell } from './components/Shell'
 import { Company } from './screens/Company'
-import { Competition } from './screens/Competition'
 import { Documents } from './screens/Documents'
 import { Export } from './screens/Export'
 import { Landing } from './screens/Landing'
@@ -13,9 +12,7 @@ import { useStore } from './store'
 
 export default function App() {
   const { s } = useStore()
-  const screen = s.competition ? (
-    <Competition />
-  ) : (
+  const screen = (
     {
       landing: <Landing />,
       company: <Company />,

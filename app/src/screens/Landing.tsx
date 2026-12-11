@@ -1,7 +1,6 @@
 import { ArrowRight, FileText, MessageSquareText, FileCheck2 } from 'lucide-react'
 import { Button } from '../components/ui'
 import { useStore } from '../store'
-import { sampleFiles } from '../samples'
 
 const STEPS = [
   { icon: FileText, title: 'Töltse fel a számlákat', text: 'Villany-, gáz-, víz- és üzemanyagszámlák, bérösszesítő, hulladékigazolások. Az egész mappa egyben.' },
@@ -10,16 +9,10 @@ const STEPS = [
 ]
 
 export function Landing() {
-  const { update, go, pick, reset } = useStore()
+  const { go, reset } = useStore()
   const start = () => {
     reset()
     go('company')
-  }
-  const sample = async () => {
-    reset()
-    update(() => ({ companyName: 'Kovászos Kenyér Kft.', competitionId: '01' }))
-    go('company')
-    pick(await sampleFiles('01'))
   }
   return (
     <div className="fade-in mx-auto flex max-w-5xl flex-col gap-16 px-4 py-16 sm:px-6 sm:py-24">
@@ -32,9 +25,6 @@ export function Landing() {
         <div className="flex flex-wrap gap-3">
           <Button size="lg" onClick={start}>
             Jelentés készítése <ArrowRight className="size-4" />
-          </Button>
-          <Button size="lg" variant="secondary" onClick={sample}>
-            Kipróbálom mintaadatokkal
           </Button>
         </div>
       </div>

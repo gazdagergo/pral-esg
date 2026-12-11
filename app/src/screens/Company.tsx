@@ -54,25 +54,6 @@ export function Company() {
         </div>
       </Card>
 
-      {s.competition && (
-        <Card className="flex items-center justify-between gap-4 p-4">
-          <div className="flex flex-col">
-            <span className="text-sm font-medium">Versenyazonosító</span>
-            <span className="text-xs text-muted">Csak a beadandó fájlba kerül, a jelentésben nem jelenik meg.</span>
-          </div>
-          <select
-            id="comp-id"
-            value={s.competitionId}
-            onChange={(e) => update(() => ({ competitionId: e.target.value }))}
-            className="h-9 rounded-lg border border-line bg-surface px-2 text-sm"
-          >
-            {['01', '02', '03', '04'].map((x) => (
-              <option key={x}>{x}</option>
-            ))}
-          </select>
-        </Card>
-      )}
-
       <Footer>
         <Button variant="ghost" onClick={() => go('landing')}>Vissza</Button>
         <Button disabled={!s.companyName.trim() || !s.periodConfirmed} onClick={() => go('docs')}>
