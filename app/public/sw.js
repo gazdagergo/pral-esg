@@ -3,7 +3,7 @@
  * visit. It never stores company data (that lives in the page's localStorage/IndexedDB) and never
  * touches /api/ calls or anything on another host (e.g. the AI provider).
  */
-const CACHE = 'esg-lens-v1'
+const CACHE = 'esg-lens-v2'
 const SHELL = ['/', '/index.html', '/favicon.svg', '/manifest.webmanifest']
 
 self.addEventListener('install', (e) => {
@@ -24,8 +24,9 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(req.url)
   if (req.method !== 'GET' || url.origin !== self.location.origin || url.pathname.startsWith('/api/')) return
 
-  // Pages: the newest from the network, the saved copy when offline.
-  if (req.mode === 'navigate') {
+  // Pages and every file whose name does not change with its content (tour, landing, samples):
+  // the newest from the network, the saved copy when offline.
+  if (req.mode === 'navigate' || !url.pathname.startsWith('/assets/')) {
     e.respondWith(
       fetch(req)
         .then((res) => {
@@ -38,7 +39,7 @@ self.addEventListener('fetch', (e) => {
     return
   }
 
-  // Files (hashed bundles, fonts, the sample folders, the tour): saved copy first, then the network.
+  // Hashed bundles and fonts (/assets/): a new build has new names, so the saved copy is always right.
   e.respondWith(
     caches.match(req).then(
       (hit) =>
