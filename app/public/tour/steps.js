@@ -145,13 +145,13 @@ window.TOUR_STEPS = [
     notes:
       '<p>A pék behúzza az egész mappát. A program a tartalom alapján felismeri, mi a villanyszámla, mi a bérösszesítő, mi a hulladékigazolás.</p>' +
       '<p>Fontos: <b>semmit nem töltünk fel</b> – minden a böngészőben fut.</p>' +
-      '<p class="do">Mondd: „itt húzza be a mappát” – a következő → betölti a mintacég mappáját (' + FOLDER + ') → lapozz (→)</p>',
+      '<p class="do">Mondd: „itt húzza be a mappát” → lapozz (→), és a következő lépésben kiválasztod a mappát</p>',
   },
   {
     kicker: '1 · Papírok',
     title: '45 dokumentum, pár másodperc',
     body: '<p>Kinyerés, egységesítés, számítás, ellenőrzés – <strong>valódi feldolgozás</strong>, nem animáció. Egy hibás fájl nem állítja meg a többit.</p>',
-    actions: [{ app: [['ensureSample', '01'], { step: 'docs', visited: ['landing', 'docs', 'questions', 'review', 'results'] }] }, { wait: 400 }],
+    manual: true, // the presenter selects the folder; the bubble waits, then lands on the summary
     target: { sel: 'span', text: 'Kiszámolt mező', closest: '.rounded-xl' },
     place: 'bottom',
     time: 15,
@@ -159,7 +159,7 @@ window.TOUR_STEPS = [
       '<p>Ez a valódi motor: a 45 dokumentumból <b>45 mezőt kiszámolt</b> az 54-ből, mindegyiket forrással.</p>' +
       '<p>Két figyelmeztetést is talált: egy <b>hiányzó</b> és egy <b>helyesbítő</b> számlát. Ami még hiányzik, azt csak a tulajdonos tudja.</p>' +
       '<p>Lejjebb a havi számlarács: egy pillantásra látszik a hiányzó májusi villany és a helyesbített márciusi gáz.</p>' +
-      '<p class="do">A tour betölti és feldolgozza a mappát (pár mp) → lapozz (→)</p>',
+      '<p class="do">VÁLASZD KI a mappát: „Mappa kiválasztása” → <b>' + FOLDER + '</b> (vagy húzd be a Finderből, utána kattints egyszer az oldalra). Várd meg az összegző mondatot → lapozz (→)</p>',
   },
   {
     kicker: '2 · Kérdések',
