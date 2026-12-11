@@ -314,7 +314,7 @@ window.TOUR_STEPS = [
         <p class="lead" style="margin-top:4vh; font-size:3vh; color:#fff">Csapat: <span class="gold" style="font-weight:700">PRAL</span></p>
         <p class="muted" style="margin-top:3vh; font-size:2.6vh">Köszönjük a figyelmet – várjuk a kérdéseket.</p>
       </div>
-      <img src="pral-csapat.jpeg" alt="A PRAL csapat a hackatonon"
+      <img src="/tour/pral-csapat.jpeg" alt="A PRAL csapat a hackatonon"
         style="flex:0 0 auto; width:min(52vw, 82vh); aspect-ratio:4/3; object-fit:cover; border-radius:2vh; box-shadow:0 2vh 6vh rgba(0,0,0,.4)" />
     </div>`, {
     title: 'Zárás',
