@@ -1,14 +1,15 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useT } from "@/i18n";
+import { Upload } from "@/features/feltoltes/Upload";
+import { useS } from "@/features/feltoltes/strings";
 
 export const Route = createFileRoute("/feltoltes")({ component: Feltoltes });
 
 function Feltoltes() {
-  const { t } = useT();
+  const s = useS();
   return (
     <section className="py-10">
-      <h1 className="text-3xl font-extrabold">{t("nav.feltoltes")}</h1>
-      <p className="mt-4 text-muted-foreground">{t("stub.soon")}</p>
+      <h1 className="mb-3 text-3xl font-extrabold">{s("title")}</h1>
+      <Upload />
     </section>
   );
 }
