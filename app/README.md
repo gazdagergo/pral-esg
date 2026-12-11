@@ -14,6 +14,19 @@ npm test         # engine tests, incl. the reference check of sample companies 0
 - **Sample companies:** not in the UI; only the pitch tour loads company 01 from `../hackathon/` (`src/samples.ts`).
 - **Pitch:** `public/tour/` – open `/tour/index.html`. → / ← step, **N** opens the presenter window (script, stopwatch, next step). Allow pop-ups for the site.
 
+## Desktop app (Windows)
+
+ESG Lens also runs as its own window, without a browser or a server. It serves the built app on
+`127.0.0.1` only, and every file stays on the machine.
+
+```
+npm run desktop         # builds dist/ if needed, then opens the window
+npm run desktop:build   # release/ESG-Lens-1.0.0.exe – one portable file, no install
+```
+
+The `.exe` is not code-signed: Windows SmartScreen may warn on first start ("More info → Run
+anyway"), and machines with a strict application-control policy block it.
+
 Not wired yet: AI reading of scanned images and unreadable invoices (the engine asks for the number instead), ZIP upload (unzip first).
 
 ## Hidden company run (04)
