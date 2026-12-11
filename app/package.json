@@ -10,7 +10,7 @@
     "test": "vitest run",
     "preview": "vite preview",
     "desktop": "node desktop/launch.cjs",
-    "desktop:build": "npm run build && electron-builder --win portable",
+    "desktop:build": "npm run build && electron-builder --win",
     "start": "node dist-server/index.js",
     "build:server": "vite build -c server/vite.config.ts"
   },
@@ -52,11 +52,23 @@
       "package.json"
     ],
     "win": {
-      "target": "portable"
+      "target": [
+        "nsis",
+        "portable"
+      ]
     },
     "portable": {
       "artifactName": "ESG-Lens-${version}.exe"
     },
-    "asar": false
+    "asar": false,
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "ESG Lens",
+      "artifactName": "ESG-Lens-Setup-${version}.exe"
+    }
   }
 }
