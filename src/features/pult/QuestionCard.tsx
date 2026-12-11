@@ -6,13 +6,16 @@ import { OcrButton } from "../ocr/OcrButton";
 import { ocrGroup } from "../ocr/store";
 import { useS as useOcrS } from "../ocr/strings";
 import { sumLines } from "./logic";
+import { useT } from "@/i18n";
+import { questionText, SKIPPED } from "../tulajdonos";
+import { useS as useOwnerS } from "../tulajdonos/strings";
 import { useS } from "./strings";
 
 type Props = {
   question: Question;
   /** Small data-URL preview of the scanned image, if the upload kept one. */
   preview?: string | undefined;
-  onAnswer: (value: boolean | number) => void;
+  onAnswer: (value: boolean | number | string) => void;
 };
 
 /** The invoice part's id prefix of the petrol question (kept in sync with szamlak/szamol.ts). */
@@ -30,6 +33,9 @@ export function QuestionCard({ question, preview, onAnswer }: Props) {
   const [bad, setBad] = useState(false);
   const [byAi, setByAi] = useState(false);
   const ocr = useOcrS();
+  const own = useOwnerS();
+  const { lang } = useT();
+  const shown = questionText(question, lang);
 
   // Full-size image while this upload is in memory; the small stored thumbnail after a reload.
   const full = question.imageFile ? getPreview(question.imageFile) : undefined;
@@ -51,8 +57,8 @@ export function QuestionCard({ question, preview, onAnswer }: Props) {
 
   return (
     <li className="border-l-4 border-lampa-piros py-3 pl-4">
-      <p className="font-medium">{question.text}</p>
-      {question.hint && <p className="mt-1 text-sm text-muted-foreground">{question.hint}</p>}
+      <p className="font-medium">{shown.text}</p>
+      {shown.hint && <p className="mt-1 text-sm text-muted-foreground">{shown.hint}</p>}
       {question.imageFile && (
         <div className="mt-2">
           <p className="text-sm">{s("fileToCheck", { file: question.imageFile })}</p>
@@ -83,6 +89,36 @@ export function QuestionCard({ question, preview, onAnswer }: Props) {
             {s("no")}
           </Button>
         </div>
+      ) : question.type === "szoveg" ? (
+        <form
+          className="mt-3"
+          onSubmit={(e) => {
+            e.preventDefault();
+            onAnswer(text.trim() === "" ? SKIPPED : text.trim());
+          }}
+        >
+          <textarea
+            rows={3}
+            aria-label={own("textLabel")}
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            className="w-full max-w-md rounded-md border border-input bg-transparent px-3 py-2 text-base"
+          />
+          <p className="mt-1 text-sm text-muted-foreground">{own("textHelp")}</p>
+          <div className="mt-2 flex gap-2">
+            <Button type="submit" className="min-h-11">
+              {s("save")}
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              className="min-h-11"
+              onClick={() => onAnswer(SKIPPED)}
+            >
+              {own("skip")}
+            </Button>
+          </div>
+        </form>
       ) : (
         <form
           className="mt-3 flex flex-wrap items-start gap-2"

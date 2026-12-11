@@ -25,7 +25,7 @@ describe("jelentes logic", () => {
     expect(q["K05"]).toBe("109,48 tCO2e");
     expect(q["K20"]).toBe("nem");
     expect(q["K03"]).toBe("587,400 MWh");
-    expect(q["K22"]).toBe("–");
+    expect(q["K22"]).toBe("nincs adat");
   });
 
   it("K20 is yes when there was a conviction or a fine", () => {

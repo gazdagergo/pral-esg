@@ -128,13 +128,14 @@ export type Anomaly = {
 export type Question = {
   id: string;
   text: string;
-  type: "igen-nem" | "szam";
+  type: "igen-nem" | "szam" | "szoveg";
   fields: FieldId[];
   imageFile?: string;
   hint?: string;
 };
 
-export type Answers = Record<string, boolean | number>;
+/** A text answer (type "szoveg") is a string; a skipped one is "–". */
+export type Answers = Record<string, boolean | number | string>;
 export type Overrides = Partial<Record<FieldId, Value>>;
 
 export type PartResult = {
