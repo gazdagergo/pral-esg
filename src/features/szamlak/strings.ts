@@ -62,7 +62,8 @@ const hu = {
   "q.scan.hint": "Csak a gázolaj sorokat adja össze. Az AdBlue és a bolti tételek nem üzemanyag.",
   "q.scan.benzin":
     "Van benzin (Benzin 95) sor a szkennelt kivonaton ({range})? Írja be a benzin literek összegét az összes oldalról, vagy 0-t, ha nincs.",
-  "q.scan.benzin.hint": "Csak a benzin sorokat adja össze, a gázolajat már megkérdeztük.",
+  "q.scan.benzin.hint":
+    "Nézze meg a kivonat minden oldalát (a fájlnévben „SZKENNELT” szerepel). Csak a benzin sorokat adja össze, a gázolajat már megkérdeztük.",
   "q.unreadable":
     "A(z) {file} számlából nem sikerült kiolvasni a mennyiséget. Írja be a számláról ({unit}).",
   "q.scan.villamos": "Írja be a képről a villamos fogyasztást kWh-ban ({file}).",
@@ -175,7 +176,8 @@ const en: Record<keyof typeof hu, string> = {
   "q.scan.hint": "Add up the diesel lines only. AdBlue and shop items are not fuel.",
   "q.scan.benzin":
     "Is there a petrol (Benzin 95) line on the scanned statement ({range})? Type the total petrol litres over all pages, or 0 if there is none.",
-  "q.scan.benzin.hint": "Add up the petrol lines only; diesel was already asked.",
+  "q.scan.benzin.hint":
+    "Check every page of the statement (the file name contains “SZKENNELT”). Add up the petrol lines only; diesel was already asked.",
   "q.unreadable":
     "We could not read the quantity from {file}. Please type it from the invoice ({unit}).",
   "q.scan.villamos": "Type the electricity consumption in kWh from the image ({file}).",

@@ -8,6 +8,7 @@ import {
   formatValue,
   groupOf,
   parseNumber,
+  sumLines,
   statusOf,
 } from "./logic";
 
@@ -68,5 +69,16 @@ describe("statusOf", () => {
   it("an override fills a missing value", () => {
     const s = statusOf([], [], [], {}, [], { E01: 3 });
     expect(s.missing).toBe(53);
+  });
+});
+
+describe("sumLines", () => {
+  it("adds one number per line, with Hungarian decimals and spaces", () => {
+    expect(sumLines("1 200,5\n300\n\n99,5")).toBe(1600);
+    expect(sumLines("10 + 20")).toBe(30);
+  });
+  it("returns null for empty or bad input", () => {
+    expect(sumLines("")).toBeNull();
+    expect(sumLines("12\nabc")).toBeNull();
   });
 });

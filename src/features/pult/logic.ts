@@ -111,6 +111,22 @@ export function statusOf(
 }
 
 /** Parse the text of a number box: accepts "1 234,5" and "1234.5"; null when not a number. */
+/** Adds up one number per line (or separated by "+"); null if any part is not a number. */
+export function sumLines(text: string): number | null {
+  const parts = text
+    .split(/[\n+;]/)
+    .map((p) => p.trim())
+    .filter((p) => p !== "");
+  if (parts.length === 0) return null;
+  let total = 0;
+  for (const p of parts) {
+    const n = parseNumber(p);
+    if (n === null) return null;
+    total += n;
+  }
+  return total;
+}
+
 export function parseNumber(text: string): number | null {
   const t = text.replace(/\s/g, "").replace(",", ".");
   if (t === "") return null;

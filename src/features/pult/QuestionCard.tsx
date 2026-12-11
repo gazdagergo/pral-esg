@@ -1,10 +1,10 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import type { Question } from "../shared/types";
+import { getPreview } from "../feltoltes/previews";
 import { OcrButton } from "../ocr/OcrButton";
 import { useS as useOcrS } from "../ocr/strings";
-import { parseNumber } from "./logic";
+import { sumLines } from "./logic";
 import { useS } from "./strings";
 
 type Props = {
@@ -14,7 +14,12 @@ type Props = {
   onAnswer: (value: boolean | number) => void;
 };
 
-/** One red question: yes/no buttons or a number box (with the scan next to it, if any). */
+const fmt = (n: number) => n.toLocaleString("hu-HU", { maximumFractionDigits: 3 });
+
+/**
+ * One red question: yes/no buttons, or a number box that takes one number per line and adds
+ * them up (so nobody has to sum a scanned statement by hand). Shows which file to look at.
+ */
 export function QuestionCard({ question, preview, onAnswer }: Props) {
   const s = useS();
   const [text, setText] = useState("");
@@ -22,30 +27,44 @@ export function QuestionCard({ question, preview, onAnswer }: Props) {
   const [byAi, setByAi] = useState(false);
   const ocr = useOcrS();
 
+  // Full-size image while this upload is in memory; the small stored thumbnail after a reload.
+  const full = question.imageFile ? getPreview(question.imageFile) : undefined;
+  const src = full ?? preview;
+  const total = sumLines(text);
+  const lines = text.split(/[\n+;]/).filter((l) => l.trim() !== "").length;
+
   const submit = () => {
-    const n = parseNumber(text);
-    if (n === null) return setBad(true);
+    if (total === null) return setBad(true);
     setBad(false);
     setByAi(false);
-    onAnswer(n);
+    onAnswer(total);
   };
 
   return (
     <li className="border-l-4 border-lampa-piros py-3 pl-4">
       <p className="font-medium">{question.text}</p>
       {question.hint && <p className="mt-1 text-sm text-muted-foreground">{question.hint}</p>}
-      {question.imageFile &&
-        (preview ? (
-          <img
-            src={preview}
-            alt={s("imageAlt")}
-            className="mt-2 max-h-40 rounded-sm border border-border"
-          />
-        ) : (
-          <p className="mt-2 text-sm text-muted-foreground">
-            {s("imageNoPreview", { file: question.imageFile })}
-          </p>
-        ))}
+      {question.imageFile && (
+        <div className="mt-2">
+          <p className="text-sm">{s("fileToCheck", { file: question.imageFile })}</p>
+          {src ? (
+            <a href={src} target="_blank" rel="noreferrer" className="mt-2 block w-fit">
+              <img
+                src={src}
+                alt={s("imageAlt")}
+                className="max-h-[28rem] max-w-full rounded-sm border border-border"
+              />
+              <span className="mt-1 inline-block min-h-11 py-2 text-sm underline">
+                {s("openFull")}
+              </span>
+            </a>
+          ) : (
+            <p className="mt-1 text-sm text-muted-foreground">
+              {s("imageNoPreview", { file: question.imageFile })}
+            </p>
+          )}
+        </div>
+      )}
       {question.type === "igen-nem" ? (
         <div className="mt-3 flex gap-2">
           <Button variant="outline" onClick={() => onAnswer(true)} className="min-w-24">
@@ -64,17 +83,23 @@ export function QuestionCard({ question, preview, onAnswer }: Props) {
           }}
         >
           <div>
-            <Input
+            <textarea
               inputMode="decimal"
+              rows={3}
               aria-label={s("numberLabel")}
               aria-invalid={bad}
               value={text}
               onChange={(e) => {
                 setText(e.target.value);
                 setByAi(false);
+                setBad(false);
               }}
-              className="h-11 w-40"
+              className="w-56 rounded-md border border-input bg-transparent px-3 py-2 text-base"
             />
+            <p className="mt-1 text-sm text-muted-foreground">{s("linesHelp")}</p>
+            {lines > 1 && total !== null && (
+              <p className="mt-1 text-sm font-medium">{s("linesTotal", { n: fmt(total) })}</p>
+            )}
             {bad && <p className="mt-1 text-sm text-destructive">{s("invalidNumber")}</p>}
             {byAi && (
               <p className="mt-1 text-sm font-medium">
@@ -83,12 +108,14 @@ export function QuestionCard({ question, preview, onAnswer }: Props) {
               </p>
             )}
           </div>
-          <Button type="submit">{s("save")}</Button>
+          <Button type="submit" className="min-h-11">
+            {s("save")}
+          </Button>
         </form>
       )}
       {question.type === "szam" && question.imageFile && (
         <OcrButton
-          imageUrl={preview}
+          imageUrl={src}
           onRead={(n) => {
             setText(String(n).replace(".", ","));
             setBad(false);
