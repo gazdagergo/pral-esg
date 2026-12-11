@@ -39,3 +39,6 @@ Formátum: `- 18:40 Kérdés? → Választás: … (miért: …)`
 - 19:05 Üres bemenetnél az E01–E08 0, nem hiányzó → a buildReport-teszt elvárását igazítottam; a pontosságot az 5. kártya méri.
 - 19:05 Távhő formátuma kitalált (egyik mintában sincs), és a 04-es cégnél MJ-os gáz + GJ-os távhő várható → az 5. kártya teszt-szövegekkel felkészít rá.
 - 19:10 Javaslatok oldalon három tétel kiemelése? → csak a legnagyobb kap kiemelést (egy kiemelés oldalanként).
+- 19:15 Benzin a szkennelt kivonaton: oldalanként vagy kivonatonként kérdezzen? → kivonatonként egy kérdés (kevesebb kattintás a demóban).
+- 19:15 Napelem-kiugrás küszöbe? → havi betáplálási arány > 2× vagy < 0,5× a többi hónap mediánja (mint a villanynál).
+- 19:15 A 03-as szkennelt augusztusi gázolaj (27 892,66 l) a tesztben a referenciából visszaszámolt válasz → a 21:30-as próbán a képről kézzel olvassuk be, és nézzük meg, kijön-e ugyanez.
