@@ -262,6 +262,16 @@ ezek nem tartalékok, hanem a 2. hullám első kártyái. A 8. az igazi tartalé
   mezőnként összeveti a `fejlesztesi_referencia/*.json`-nal az `ellenorzo.py` szabályával.
 - Mindhárom cég 54/54, az anomálialista egyezik.
 - Ahol eltér, a hibát a számlák vagy a táblázatok logikájában javítja.
+- **A rejtett 04-es cégre felkészítés (a vezető kiegészítése, 19:05):** a szervezők példája a
+  04-es cégről `"anomaliak": ["MERTEKEGYSEG_MJ", "MERTEKEGYSEG_GJ"]`-t mutat, vagyis ott
+  **MJ-ban számlázott gáz és GJ-ban számlázott távhő** lesz – egyik mintacégnél sincs ilyen, az 1.
+  kártya ezeket csak szabályból írta. Készíts teszt-szövegeket a meglévő gáz- és villanyszámlák
+  szövegének mintájára (MJ-os gázszámla; m³ + hőérték MJ/m³ gázszámla; GJ-os távhőszámla, egy
+  tárgyéven átnyúló időszakkal is), és ellenőrizd, hogy a kinyerés és az anomáliakód működik
+  (kWh = MJ / 3,6; 1 GJ = 277,78 kWh; napok arányában osztás). Ismeretlen elrendezésnél a program
+  ne írjon csendben 0-t: tegyen fel szám-kérdést.
+- Az xlsx-olvasás jsdom alatt üres: a referencia-teszt fusson node-környezetben
+  (`// @vitest-environment node`), vagy kapjon `typeof window` védelmet a `src/test/setup.ts`.
 
 **Saját fájlok:** `src/features/folyamat/referencia.test.ts`, és javításra a
 `src/features/szamlak/**` meg a `src/features/tablazatok/**` logikája. (Az első hullám ekkor

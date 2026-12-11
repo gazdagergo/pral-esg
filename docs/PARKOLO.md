@@ -30,3 +30,6 @@ Formátum: `- 18:40 Kérdés? → Választás: … (miért: …)`
 - 18:58 Kérdésazonosítók? → A mező azonosítója (P01…T03, J03, C01, C02), a kapu C00.
 - 18:58 Rész- vagy teljes munkaidő határa? → Heti 40 óra vagy több = teljes (a 01-es referencia így egyezik).
 - 18:58 Angol szövegek a táblázat-kérdésekhez → src/features/tablazatok/texts.ts; a pult a tText()-tel kérheti (most magyarul jönnek).
+- 19:00 Helyi modell alapneve? → llama3.2-vision (Ollama képet értő modellje; AI_MODEL felülírja).
+- 19:00 Külső OpenAI-kompatibilis szerver kulcsa? → AI_API_KEY.
+- 19:00 Kép küldés előtt? → 1600 px-re kicsinyítve (jpeg), kisebb forgalom.
