@@ -10,7 +10,7 @@ npm test         # engine tests, incl. the reference check of sample companies 0
 ```
 
 - **Calculation engine:** `src/engine/` – pure TypeScript, moved from the `esg-jelentes` branch (parsing PDF/Excel/CSV, the 54 fields, anomalies, owner questions, submission JSON and its validator). It runs in the browser; files are never uploaded anywhere.
-- **Screens:** `src/screens/` – the guided flow Vállalkozás → Dokumentumok → Feldolgozás → Hiánypótlás → Ellenőrzés → Eredmények → Export.
+- **Screens:** `src/screens/` – four steps: Papírok (upload, reading, month grid, company data) → Kérdések → Átnézés → Jelentés (report, PDFs, submission). Old step names (`company`, `processing`, `export`) still work as aliases for the tour.
 - **Sample companies:** not in the UI; only the pitch tour loads company 01 from `../hackathon/` (`src/samples.ts`).
 - **Pitch:** `public/tour/` – open `/tour/index.html`. → / ← step, **N** opens the presenter window (script, stopwatch, next step). Allow pop-ups for the site.
 
@@ -18,7 +18,7 @@ Not wired yet: AI reading of scanned images and unreadable invoices (the engine 
 
 ## Hidden company run (04)
 
-1. Jelentés készítése → company name → drop the `04_…` folder on Dokumentumok.
+1. Kezdjük a papírokkal → drop the `04_…` folder; reading starts at once. Check **Kamarai azonosító** is `04`.
 2. Answer the questions (type in numbers from any scanned page).
-3. Export → check **Kamarai azonosító** is `04` (taken from the folder name) → **Adatfájl (JSON)** downloads `MKIK-ESG-2026_04.json`.
+3. Átnézés → Jelentés → **Adatfájl letöltése (JSON)** downloads `MKIK-ESG-2026_04.json`.
    Optional check: `python3 ../hackathon/MKIK_ESG_versenyzoi_csomag/kimeneti_formatum/ellenorzo.py MKIK-ESG-2026_04.json`

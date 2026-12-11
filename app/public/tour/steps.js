@@ -128,10 +128,10 @@ window.TOUR_STEPS = [
     time: 15,
     notes:
       '<p>Ez a kezdőlap. Nincs dashboard, nincs ESG-szakszó: egy gomb.</p>' +
-      '<p class="do">KATTINTS: „Jelentés készítése” → cégnév: <b>Kovászos Kenyér Kft.</b> → „Tovább a dokumentumokhoz” → lapozz (→)</p>',
+      '<p class="do">KATTINTS: „Kezdjük a papírokkal” → lapozz (→)</p>',
   },
   {
-    kicker: '1 · Dokumentumok',
+    kicker: '1 · Papírok',
     title: 'Egy mappa, minden papír',
     body:
       '<p>PDF, Excel, szkennelt kép – az egész mappa egyben. A fájlokat <strong>a tartalmuk alapján</strong> ismerjük fel.</p>' +
@@ -143,10 +143,10 @@ window.TOUR_STEPS = [
     notes:
       '<p>A pék behúzza az egész mappát. A program a tartalom alapján felismeri, mi a villanyszámla, mi a bérösszesítő, mi a hulladékigazolás.</p>' +
       '<p>Fontos: <b>semmit nem töltünk fel</b> – minden a böngészőben fut.</p>' +
-      '<p class="do">HÚZD BE a Finderből: <b>' + FOLDER + '</b> (vagy „Mappa kiválasztása”) → „45 dokumentum feldolgozása” → lapozz (→)</p>',
+      '<p class="do">HÚZD BE a Finderből: <b>' + FOLDER + '</b> (vagy „Mappa kiválasztása”) – a beolvasás magától indul → lapozz (→)</p>',
   },
   {
-    kicker: '2 · Feldolgozás',
+    kicker: '1 · Papírok',
     title: '45 dokumentum, pár másodperc',
     body: '<p>Kinyerés, egységesítés, számítás, ellenőrzés – <strong>valódi feldolgozás</strong>, nem animáció. Egy hibás fájl nem állítja meg a többit.</p>',
     manual: true,
@@ -156,10 +156,11 @@ window.TOUR_STEPS = [
     notes:
       '<p>Ez a valódi motor: a 45 dokumentumból <b>45 mezőt kiszámolt</b> az 54-ből, mindegyiket forrással.</p>' +
       '<p>Két figyelmeztetést is talált: egy <b>hiányzó</b> és egy <b>helyesbítő</b> számlát. Ami még hiányzik, azt csak a tulajdonos tudja.</p>' +
-      '<p class="do">VÁRD MEG a „Feldolgozás kész” feliratot → „Hiánypótlás indítása” → lapozz (→)</p>',
+      '<p>Lejjebb a havi számlarács: egy pillantásra látszik a hiányzó májusi villany és a helyesbített márciusi gáz.</p>' +
+      '<p class="do">VÁRD MEG az összegző mondatot → „Jöhetnek a kérdések” → lapozz (→)</p>',
   },
   {
-    kicker: '3 · Hiánypótlás',
+    kicker: '2 · Kérdések',
     title: 'Csak azt kérdezzük, ami hiányzik',
     body:
       '<p>Minden kérdés mellett ott van, <strong>miért fontos</strong>. Igen/nem gombok, nem chatbot. A válasz után a mező azonnal újraszámolódik.</p>' +
@@ -171,50 +172,50 @@ window.TOUR_STEPS = [
     notes:
       '<p>Nyolc kérdés maradt – olyanok, amiket <b>semmilyen számla nem tud</b>: van-e védett terület a közelben, van-e környezetvédelmi szabályzat, volt-e korrupciós bírság.</p>' +
       '<p>Ha egy szkennelt kivonatot nem tud kiolvasni, megmutatja a képet, és a számot kérdezi meg.</p>' +
-      '<p class="do">VÁLASZOLJ (a tulajdonos válaszai): védett terület <b>Nem</b> · környezetvédelmi szabályzat <b>Nem</b> · ISO 14001 <b>Nem</b> · munkavédelmi szabályzat <b>Igen</b> · etikai kódex <b>Nem</b> · visszaélés-bejelentés <b>Nem</b> · beszállítói kódex <b>Nem</b> · korrupció <b>Nem</b>. Gyorsabb: „Összes kérdés” nézet. → „Tovább az ellenőrzéshez” → lapozz (→)</p>',
+      '<p class="do">VÁLASZOLJ (a tulajdonos válaszai): védett terület <b>Nem</b> · környezetvédelmi szabályzat <b>Nem</b> · ISO 14001 <b>Nem</b> · munkavédelmi szabályzat <b>Igen</b> · etikai kódex <b>Nem</b> · visszaélés-bejelentés <b>Nem</b> · beszállítói kódex <b>Nem</b> · korrupció <b>Nem</b>. Minden kérdés egy oldalon. → „Tovább az átnézéshez” → lapozz (→)</p>',
   },
   {
-    kicker: '4 · Ellenőrzés',
+    kicker: '3 · Átnézés',
     title: 'Ami figyelmet igényel, az elöl van',
     body: '<p>A program magától észrevette a <strong>hiányzó májusi villanyszámlát</strong> (mérőállásokból pótolta) és a <strong>helyesbítő gázszámlát</strong>.</p>',
     manual: true,
-    target: { sel: 'span', text: 'Helyesbítő számla', closest: 'button' },
+    target: { sel: 'span', text: 'Helyesbítő számla', closest: '[data-review-card]' },
     place: 'bottom',
     time: 12,
     notes:
       '<p>Nem kell 54 sort végigkattintani. Felül az, ami <b>figyelmet igényel</b>: a májusi villanyszámla hiányzik – a program a mérőállásokból pótolta –, és a márciusi gázszámlát helyesbítették.</p>' +
-      '<p class="do">KATTINTS a „Helyesbítő számla” kártyára → lapozz (→)</p>',
+      '<p class="do">KATTINTS a „Helyesbítő számla” kártyán: „Megnézem a forrást” → lapozz (→)</p>',
   },
   {
-    kicker: '4 · Ellenőrzés',
+    kicker: '3 · Átnézés',
     title: 'Minden szám mögött ott a forrás',
     body:
-      '<p>Bal oldalt az eredeti számla szövege, kiemelve a sor, amiből számoltunk. Jobb oldalt a képlet – és <strong>mely mezők függnek tőle</strong>.</p>',
+      '<p>Bal oldalt <strong>az eredeti számla</strong>, sárgával kiemelve a sor, amiből számoltunk. Jobb oldalt a képlet – és <strong>mire hat</strong> ez a szám.</p>',
     manual: true,
-    target: 'pre .bg-review',
+    target: '[data-highlight]',
     place: 'bottom',
     wide: true,
     time: 18,
     notes:
       '<p>Ez a lényeg: <b>minden szám visszakövethető</b>. Itt a helyesbítő gázszámla, kiemelve a sor: 34 508 kWh – nem az eredeti 42 600.</p>' +
       '<p>Alatta mind a 13 gázszámla, jobbra a képlet és a függő mezők.</p>' +
-      '<p class="do">ZÁRD BE (× vagy Esc) → „Eredmények megtekintése” (lent) → lapozz (→)</p>',
+      '<p class="do">ZÁRD BE (× vagy Esc) → „Tovább a jelentéshez” (lent) → lapozz (→)</p>',
   },
   {
-    kicker: '5 · Eredmények',
-    title: 'Érthető számok, kitalált pontszám nélkül',
-    body: '<p>Energia, kibocsátás, víz, hulladék, munkavállalók, szabályzatok. Bármelyik számra kattintva látszik a forrása.</p>',
+    kicker: '4 · Jelentés',
+    title: 'A jelentés, ahogy a PDF-be kerül',
+    body: '<p>Összefoglaló, mind az 54 érték, és <strong>minden szám mellett a forrása</strong> – a nyomtatott PDF-ben is, forrásjegyzékkel. Kitalált pontszám nincs.</p>',
     manual: true,
-    target: { sel: 'span', text: 'Teljes energiafelhasználás', closest: '.rounded-xl' },
+    target: { sel: 'span', text: 'Teljes energiafelhasználás', closest: '[data-tour="key-figures"]' },
     place: 'bottom',
     time: 12,
     notes:
       '<p>Az eredmény: 587 MWh energia, 127,5 tonna CO₂-egyenérték. A gáz dominál – ez a pékség kemencéje.</p>' +
       '<p>Szándékosan <b>nincs ESG-pontszám</b> vagy minősítés: csak az, ami a papírokból tényleg kiszámolható.</p>' +
-      '<p class="do">GÖRGESS le → „Tovább az exporthoz” → lapozz (→)</p>',
+      '<p class="do">Jobbra az ellenőrzés és a letöltések; a forrásjegyzék a jelentés végén → lapozz (→)</p>',
   },
   {
-    kicker: '6 · Export',
+    kicker: '4 · Jelentés',
     title: 'Kitöltött kérdőív, gépi adatfájl',
     body: '<p>A 22 kérdéses beszállítói kérdőív kitöltve, mellette a <strong>gépi adatfájl</strong>. Exportálás előtt megmutatjuk, mi hiányzik még.</p>',
     manual: true,
@@ -224,7 +225,7 @@ window.TOUR_STEPS = [
     notes:
       '<p>A végén az, amiért az egész kellett: a <b>22 kérdéses kérdőív kitöltve</b> – ezt küldi vissza a partnernek.</p>' +
       '<p>Mellette a gépi adatfájl: <b>54 mezőből 54</b> egyezik a szervezők referenciájával ennél a cégnél.</p>' +
-      '<p class="do">KATTINTS a „Beszállítói kérdőív” kártyára (lenyílik a kitöltött kérdőív) → lapozz (→)</p>',
+      '<p class="do">KATTINTS a jobb oldali „Beszállítói kérdőív” sorra (balra megjelenik a kitöltött kérdőív) → lapozz (→)</p>',
   },
 
   /* ---------------- zárás ---------------- */
