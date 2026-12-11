@@ -1,5 +1,5 @@
 import { buildReport } from "../folyamat";
-import { formatValue, groupFields, questionnaire, sourceLine } from "./logic";
+import { formatValue, groupFields, questionnaire, sourceLine, summarize } from "./logic";
 
 describe("jelentes logic", () => {
   it("puts all 54 fields into groups", () => {
@@ -46,5 +46,31 @@ describe("jelentes logic", () => {
         more,
       ),
     ).toBe("b.pdf (+1)");
+  });
+});
+
+describe("summarize", () => {
+  it("has a value text for every figure, even for an empty folder", () => {
+    const s = summarize(buildReport([], {}, {}), "hu");
+    expect(Object.values(s.v).every((x) => x.length > 0)).toBe(true);
+    expect(s.watch.length).toBeLessThanOrEqual(3);
+  });
+  it("lists only check-level warnings, most important first, at most three", () => {
+    const r = buildReport([], {}, {});
+    const mk = (code: "KIUGRO_ERTEK" | "MINIMALBER_ALATT" | "NEM_UZEMANYAG_TETEL") => ({
+      code,
+      message: "m",
+      fields: [],
+    });
+    r.anomalies = [
+      mk("KIUGRO_ERTEK"),
+      mk("NEM_UZEMANYAG_TETEL"),
+      mk("MINIMALBER_ALATT"),
+      mk("KIUGRO_ERTEK"),
+    ];
+    expect(summarize(r, "en").watch).toEqual([
+      { code: "MINIMALBER_ALATT", n: 1 },
+      { code: "KIUGRO_ERTEK", n: 2 },
+    ]);
   });
 });

@@ -6,7 +6,10 @@ import {
   GROUP_ORDER,
   anomalyKey,
   formatValue,
+  groupAnomalies,
   groupOf,
+  handledScans,
+  levelOf,
   parseNumber,
   sumLines,
   statusOf,
@@ -80,5 +83,47 @@ describe("sumLines", () => {
   it("returns null for empty or bad input", () => {
     expect(sumLines("")).toBeNull();
     expect(sumLines("12\nabc")).toBeNull();
+  });
+});
+
+describe("anomaly groups", () => {
+  const a = (code: Anomaly["code"], file: string): Anomaly => ({
+    code,
+    message: "m",
+    file,
+    fields: [],
+  });
+  it("makes one row per code, check first", () => {
+    const g = groupAnomalies([
+      a("NEM_UZEMANYAG_TETEL", "a.pdf"),
+      a("NEM_UZEMANYAG_TETEL", "b.pdf"),
+      a("NEM_UZEMANYAG_TETEL", "b.pdf"),
+      a("KIUGRO_ERTEK", "c.xlsx"),
+    ]);
+    expect(g.map((x) => x.code)).toEqual(["KIUGRO_ERTEK", "NEM_UZEMANYAG_TETEL"]);
+    expect(g[1]?.items).toHaveLength(3);
+    expect(g[1]?.files).toEqual(["a.pdf", "b.pdf"]);
+  });
+  it("a scan is info once its questions are answered", () => {
+    const qs: Question[] = [{ id: "q", text: "?", type: "szam", fields: [], imageFile: "s.jpg" }];
+    const scan = a("SZKENNELT_DOKUMENTUM", "s.jpg");
+    expect(levelOf(scan, handledScans(qs, {}))).toBe("check");
+    expect(levelOf(scan, handledScans(qs, { q: 5 }))).toBe("info");
+  });
+  it("info warnings and optional text questions do not block the report", () => {
+    const qs: Question[] = [{ id: "t", text: "?", type: "szoveg", fields: [] }];
+    const s = statusOf(qs, [a("NEM_UZEMANYAG_TETEL", "a.pdf")], [], {}, [], {});
+    expect(s.openQuestions).toBe(0);
+    expect(s.openWarnings).toBe(0);
+    expect(s.ready).toBe(true);
+  });
+});
+
+describe("owner questions", () => {
+  it("are optional even when they are yes/no", () => {
+    const q: Question = { id: "tulajdonos.vizstressz", text: "?", type: "igen-nem", fields: [] };
+    const s = statusOf([q], [], [], {}, [], {});
+    expect(s.openQuestions).toBe(0);
+    expect(s.ready).toBe(true);
   });
 });

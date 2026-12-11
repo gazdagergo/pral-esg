@@ -1,7 +1,8 @@
 /** Pure helpers for the printable report: groups, number formatting, the questionnaire answers. */
 import mezok from "../shared/data/mezok.json";
 import kerdoiv from "../shared/data/kerdoiv.json";
-import type { FieldId, FieldResult, Report, Source, Value } from "../shared/types";
+import type { AnomalyCode, FieldId, FieldResult, Report, Source, Value } from "../shared/types";
+import { handledScans, levelOf } from "../pult/logic";
 
 type Meta = {
   id: FieldId;
@@ -94,4 +95,65 @@ export function questionnaire(report: Report, lang: "hu" | "en"): QuestionnaireR
       fieldIds: id ? [id] : [],
     };
   });
+}
+
+/** Codes worth a line in the "we watched these" part, most important first. */
+const WATCH_ORDER: AnomalyCode[] = [
+  "MINIMALBER_ALATT",
+  "HIANYZO_SZAMLA",
+  "KIUGRO_ERTEK",
+  "SZKENNELT_DOKUMENTUM",
+];
+
+export type Summary = {
+  /** Display strings (value and unit) per figure; "–" where there is no value. */
+  v: Record<
+    | "energy"
+    | "renew"
+    | "g"
+    | "g1"
+    | "g2"
+    | "water"
+    | "waste"
+    | "recycle"
+    | "staff"
+    | "women"
+    | "acc"
+    | "fatal",
+    string
+  >;
+  /** Up to three things the manager should know, as code and count. */
+  watch: { code: AnomalyCode; n: number }[];
+};
+
+const val = (r: Report, id: FieldId) => r.fields.find((f) => f.id === id)?.value ?? null;
+
+/** The short plain-text summary on top of the report: pure, from the same fields as the tables. */
+export function summarize(report: Report, lang: "hu" | "en"): Summary {
+  const f = (id: FieldId) => formatValue(id, val(report, id), lang);
+  const handled = handledScans(report.questions, report.answers);
+  const counts = new Map<AnomalyCode, number>();
+  for (const a of report.anomalies) {
+    if (levelOf(a, handled) === "check") counts.set(a.code, (counts.get(a.code) ?? 0) + 1);
+  }
+  const watch = WATCH_ORDER.filter((c) => counts.has(c))
+    .slice(0, 3)
+    .map((code) => ({ code, n: counts.get(code) ?? 0 }));
+  return {
+    v: {
+      energy: f("E08"),
+      renew: f("E11"),
+      g: f("G03"),
+      g1: f("G01"),
+      g2: f("G02"),
+      water: f("V01"),
+      waste: f("H01"),
+      recycle: f("H07"),
+      staff: f("M01"),
+      women: f("M04"),
+      acc: f("S01"),
+      fatal: f("S02"),
+    },
+    watch,
+  };
 }
