@@ -1,0 +1,19 @@
+# Keep the image small and the secrets out of it.
+node_modules
+.output
+.nitro
+.tanstack
+dist
+.git
+.github
+.claude
+.hk
+.env
+.env.*
+!.env.example
+.dev.vars
+*.log
+docs
+MKIK_ESG_versenyzoi_csomag
+usage-tmp
+rehearsal-*
