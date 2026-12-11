@@ -25,3 +25,8 @@ Formátum: `- 18:40 Kérdés? → Választás: … (miért: …)`
 - 18:58 PDF-nyomtatásnál? → A menü eltűnik, az MI-lábléc marad.
 - 18:58 Angol nézetben a mezőnevek? → Magyarul maradnak (a mezok.json csak magyar); a pult strings.ts-ében angolul is megvannak.
 - 18:58 `preview?: string` az InputFile típusba → a merge után a vezető pótolja a shared/types.ts-ben.
+- 18:50 Élesítés célja? → Zsombor: a saját Hetzner-szerverére, a scripts/deploy.sh-val (hk-kiado, 21:00). Éva szolgáltatásaihoz nem nyúlunk.
+- 18:58 Korrupció: két kérdés vagy kapukérdés? → Kapukérdés (C00), a két szám csak „igen” után; a gyakori „nem” egy kattintás.
+- 18:58 Kérdésazonosítók? → A mező azonosítója (P01…T03, J03, C01, C02), a kapu C00.
+- 18:58 Rész- vagy teljes munkaidő határa? → Heti 40 óra vagy több = teljes (a 01-es referencia így egyezik).
+- 18:58 Angol szövegek a táblázat-kérdésekhez → src/features/tablazatok/texts.ts; a pult a tText()-tel kérheti (most magyarul jönnek).
