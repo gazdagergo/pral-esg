@@ -20,3 +20,8 @@ Formátum: `- 18:40 Kérdés? → Választás: … (miért: …)`
 - 18:47 Docker nincs ezen a gépen → a `docker compose up` nincs kipróbálva; kérjük, egy csapattag Docker Desktoppal próbálja ki 21:00 előtt.
 - 18:52 A T (terület) mezők melyik csoportba kerülnek a pulton? → „Víz, hulladék, terület” (a terv öt csoportja közül egyikhez sem tartozik tisztán).
 - 18:52 A figyelmeztetések blokkolják a jelentést? → Igen, amíg mind nincs „Rendben”-nel elfogadva.
+- 18:58 Feltöltés után automatikus ugrás vagy gomb? → Gomb („Tovább az ellenőrzéshez”), hogy a lista és a cég látható legyen.
+- 18:58 Ismeretlen fájlok? → Maradnak, a listában jelölve.
+- 18:58 PDF-nyomtatásnál? → A menü eltűnik, az MI-lábléc marad.
+- 18:58 Angol nézetben a mezőnevek? → Magyarul maradnak (a mezok.json csak magyar); a pult strings.ts-ében angolul is megvannak.
+- 18:58 `preview?: string` az InputFile típusba → a merge után a vezető pótolja a shared/types.ts-ben.

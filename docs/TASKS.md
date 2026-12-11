@@ -9,7 +9,7 @@ A vezető munkamenet frissíti, mindig egy commitban a munkával.
 - [~] 1. kártya – Számlák: E01–E11, G01–G04, V01 + számla-anomáliák (src/features/szamlak)
 - [~] 2. kártya – Táblázatok és tulajdonosi kérdések: T, H, M, S, J, C, P + anomáliák (src/features/tablazatok)
 - [x] 3. kártya – Lámpa-pult /pult: kérdések, figyelmeztetések, értékek „Honnan?”-nal
-- [~] 4. kártya – Feltöltés, folyamat, kimenetek: /feltoltes, buildReport, beadandó JSON, /jelentes (PDF + kérdőív)
+- [x] 4. kártya – Feltöltés, folyamat, kimenetek: /feltoltes, buildReport, beadandó JSON, /jelentes (PDF + kérdőív)
 - [ ] 5. kártya – Pontosság-vadász: 01–03 teljes futás a referenciára, 54/54 (kötelező)
 - [x] 6. kártya – Telepítés: Dockerfile, docker-compose.yml, README, .env.example, LICENSE (kötelező)
 - [ ] 7. kártya – Cserélhető modell (src/ai/server.ts) + képolvasás /api/ai/ocr (kötelező a modellcsere)

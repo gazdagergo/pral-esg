@@ -90,6 +90,8 @@ export type InputFile = {
   /** JSON file, parsed. */
   json?: unknown;
   isImage: boolean;
+  /** Small data-URL thumbnail of a scanned image, for the board's question card. */
+  preview?: string;
 };
 
 /** Where a number came from: the file and the invoice line or table row, as plain text. */
