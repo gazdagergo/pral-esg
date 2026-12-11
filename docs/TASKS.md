@@ -15,7 +15,7 @@ A vezető munkamenet frissíti, mindig egy commitban a munkával.
 - [x] 7. kártya – Cserélhető modell (src/ai/server.ts) + képolvasás /api/ai/ocr (kötelező a modellcsere)
 - [x] 8. kártya – Fejlesztési javaslatok /javaslatok (tartalék)
 - [x] 9. kártya – Képolvasás sorokkal, soronkénti ellenőrzés (liter × egységár = összeg), megbízhatóság + figyelmeztetés (Zsombor kérése)
-- [~] 10. kártya – Bármilyen cég dokumentumaival: fajta tartalomból, címke-változatok, MI-tartalék a számlaszövegre, Excel fejléc-keresés (Zsombor kérése)
-- [~] 11. kártya – A tulajdonosi kérdéssor teljesen (vízstressz, LAIR, tanúsítványok, tervek, járműmagyarázat) + kérdőív kitöltése a jelentésben (Zsombor kérése)
+- [x] 10. kártya – Bármilyen cég dokumentumaival: fajta tartalomból, címke-változatok, MI-tartalék a számlaszövegre, Excel fejléc-keresés (Zsombor kérése)
+- [x] 11. kártya – A tulajdonosi kérdéssor teljesen (vízstressz, LAIR, tanúsítványok, tervek, járműmagyarázat) + kérdőív kitöltése a jelentésben (Zsombor kérése)
 - [ ] Feature freeze 20:45 után: hk-ux + hk-demo
 - [ ] Élesítés (hk-kiado)

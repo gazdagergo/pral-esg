@@ -47,3 +47,7 @@ Formátum: `- 18:40 Kérdés? → Választás: … (miért: …)`
 - 19:45 A jóváhagyott kiolvasás adatai? → böngészőtároló (esg.ocr), a „Honnan?” szövege innen jön; Node/tesztben a régi szöveg marad.
 - 19:45 Benzin a kiolvasás után? → „Beírom” gombbal ajánlja fel, nem tölti ki magától.
 - 19:40 Feltöltés a pral-esg tárba? → Zsombor: igen, írási jog megvan; az esg-jelentes/ mappába, git subtree-vel (történettel), .claude/ ügynökökkel együtt; .env nem kerül fel.
+- 20:00 Zöldáram-kérdés → kivéve; a villanyszámla szövegében keresi a származási garanciát / zöldáramot; ha nincs, nem megújuló (Honnan?-ban leírva).
+- 20:00 Hiányzó Excel-oszlop és MI-olvasta számla jelzése → a meglévő HIANYZO_SZAMLA / SZKENNELT_DOKUMENTUM kóddal (a közös típus nem bővült). Kockázat: a 04-esnél ezek a beadandó anomálialistába is bekerülhetnek; ha marad idő, külön jelölni, hogy ne exportálódjanak.
+- 20:00 Kihagyott szöveges kérdés → „–” tárolódik (megválaszoltnak számít).
+- 20:00 A pral-esg tárba feltöltött példányból a szerver-elérés kimarad (deploy.sh, set-server-key.ps1, cím); az előzményekből nem töröljük (Zsombor: nem kell).
