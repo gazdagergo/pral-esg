@@ -10,6 +10,7 @@ import { type ReactNode } from "react";
 
 import { Toaster } from "@/components/ui/sonner";
 import { LangProvider, useT } from "@/i18n";
+import { useS as useJavaslatS } from "@/features/javaslatok/strings";
 import appCss from "../styles.css?url";
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
@@ -70,6 +71,7 @@ function RootComponent() {
 
 function Layout({ children }: { children: ReactNode }) {
   const { t, lang, setLang } = useT();
+  const js = useJavaslatS();
   const nav = "tap inline-flex items-center px-2 text-sm font-medium underline-offset-4";
   return (
     <div className="min-h-dvh">
@@ -86,6 +88,9 @@ function Layout({ children }: { children: ReactNode }) {
           </Link>
           <Link to="/jelentes" className={nav} activeProps={{ className: "underline" }}>
             {t("nav.jelentes")}
+          </Link>
+          <Link to="/javaslatok" className={nav} activeProps={{ className: "underline" }}>
+            {js("nav")}
           </Link>
           <Link to="/about" className={nav} activeProps={{ className: "underline" }}>
             {t("nav.about")}
