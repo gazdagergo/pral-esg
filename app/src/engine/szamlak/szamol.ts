@@ -71,6 +71,13 @@ export function findGreenLine(text: string): string | null {
   return line ? line.trim() : null;
 }
 
+/** A guarantee-of-origin certificate (not an invoice), e.g. szarmazasi_garancia_igazolas_2025.pdf. */
+export function isGoCertificate(f: { path: string; text?: string }): boolean {
+  if (/garancia|igazolas/i.test(f.path) && !/szamla/i.test(f.path.split("/").pop() ?? "")) return true;
+  const t = f.text ?? "";
+  return /^\s*Igazolás\b/im.test(t) && findGreenLine(t) !== null && !/számla\s+sorszáma/i.test(t);
+}
+
 // ---------- periods and months ----------
 
 type Piece = {
@@ -156,7 +163,8 @@ function utilitySeries(
   ctx: Ctx,
   fields: FieldId[],
 ): { series: Series; present: boolean; pieces: Piece[] } {
-  const own = files.filter((f) => f.kind === kind);
+  // A guarantee-of-origin certificate is not an invoice: it only marks the power as renewable.
+  const own = files.filter((f) => f.kind === kind && !isGoCertificate(f));
   const unit = UNIT[kind];
   const what = ctx.t(WHAT[kind]);
   const sources: Source[] = [];

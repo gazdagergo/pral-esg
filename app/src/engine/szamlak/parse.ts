@@ -259,7 +259,9 @@ export function parseUtility(
             "Felhasznált mennyiség",
           ]
         : [
+            "Felhasznált hőmennyiség",
             "Elszámolt hőmennyiség",
+            "Hőmennyiség",
             "Hőfogyasztás",
             "Elszámolt energia",
             "Elszámolt fogyasztás",
