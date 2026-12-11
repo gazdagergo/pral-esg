@@ -37,6 +37,9 @@ export const useS = defineStrings({
       "A kérdőív a verseny egyszerűsített mintája, nem a hivatalos kérdőív. A válaszok a fenti számokból jönnek.",
     qNum: "Kérdés",
     qAnswer: "Válasz",
+    owner: "A cégvezető további válaszai",
+    ownerNote:
+      "Ezek nem számok a beadandó fájlban, de a jelentés részei. Forrás: a cégvezető válasza.",
   },
   en: {
     title: "ESG report",
@@ -74,5 +77,8 @@ export const useS = defineStrings({
       "This questionnaire is the simplified competition sample, not the official one. The answers come from the figures above.",
     qNum: "Question",
     qAnswer: "Answer",
+    owner: "Further answers from the manager",
+    ownerNote:
+      "These are not numbers in the submission file, but they are part of the report. Source: the manager's answer.",
   },
 });

@@ -71,6 +71,7 @@ const KQ = kerdoiv.kerdesek as { id: string; kerdes: string }[];
 /** K01–K22: each question points at its field through `hivatkozas` ("... · kérdőív K05"). */
 export function questionnaire(report: Report, lang: "hu" | "en"): QuestionnaireRow[] {
   const byId = new Map(report.fields.map((f) => [f.id, f]));
+  const noData = lang === "hu" ? "nincs adat" : "no data";
   const fieldFor = new Map<string, FieldId>();
   for (const m of META.values()) {
     const k = /K\d\d/.exec(m.hivatkozas)?.[0];
@@ -81,7 +82,7 @@ export function questionnaire(report: Report, lang: "hu" | "en"): QuestionnaireR
       const c = [byId.get("C01"), byId.get("C02")];
       const known = c.some((f) => f && f.value !== null);
       const yes = c.some((f) => typeof f?.value === "number" && f.value > 0);
-      const answer = !known ? "–" : formatValue("P01", yes, lang);
+      const answer = !known ? noData : formatValue("P01", yes, lang);
       return { id: q.id, text: q.kerdes, answer, fieldIds: ["C01", "C02"] };
     }
     const id = fieldFor.get(q.id);
@@ -89,7 +90,7 @@ export function questionnaire(report: Report, lang: "hu" | "en"): QuestionnaireR
     return {
       id: q.id,
       text: q.kerdes,
-      answer: id && f ? formatValue(id, f.value, lang) : "–",
+      answer: id && f && f.value !== null ? formatValue(id, f.value, lang) : noData,
       fieldIds: id ? [id] : [],
     };
   });
