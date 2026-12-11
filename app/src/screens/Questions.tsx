@@ -4,10 +4,13 @@ import { useState } from 'react'
 import { Footer, Page } from '../components/Shell'
 import { Badge, Button, Card } from '../components/ui'
 import { isUnknownQ, uiQuestions, useStore } from '../store'
-import type { AppState } from '../store'
-import type { Question } from '../types'
+import type { AppState, UiQuestion } from '../store'
+import { OcrButton } from '../ai/OcrButton'
+import { ocrGroup } from '../engine/ocr/store'
 
-type UiQ = Question & { image?: string }
+type UiQ = UiQuestion
+
+const PETROL_PREFIX = 'szamlak.scanbenzin.'
 
 function answerLabel(s: AppState, q: UiQ) {
   if (isUnknownQ(s, q.id)) return 'Nem tudom'
@@ -66,6 +69,28 @@ function NumberInput({ q, onDone, compact }: { q: UiQ; onDone?: () => void; comp
   )
 }
 
+/** The petrol question of a scanned statement: offer what the approved pages held. */
+function PetrolHint({ q, onDone }: { q: UiQ; onDone?: () => void }) {
+  const answer = useAnswer()
+  const petrol = ocrGroup(q.id.slice(PETROL_PREFIX.length))?.petrol ?? null
+  if (petrol === null || petrol <= 0) return null
+  return (
+    <div className="flex flex-wrap items-center gap-3">
+      <p className="text-sm">A kiolvasott oldalakon összesen {petrol.toLocaleString('hu-HU')} l benzin volt (MI olvasta – ellenőrizze).</p>
+      <Button
+        variant="secondary"
+        className="h-11"
+        onClick={() => {
+          answer(q, petrol)
+          onDone?.()
+        }}
+      >
+        Beírom
+      </Button>
+    </div>
+  )
+}
+
 function Controls({ q, onDone }: { q: UiQ; onDone?: () => void }) {
   const { s } = useStore()
   const answer = useAnswer()
@@ -94,6 +119,16 @@ function Controls({ q, onDone }: { q: UiQ; onDone?: () => void }) {
         </div>
       )}
       {q.kind === 'number' && <NumberInput key={q.id} q={q} onDone={onDone} />}
+      {q.kind === 'number' && q.fuel && q.imageFile && (
+        <OcrButton
+          file={q.imageFile}
+          onApprove={(n) => {
+            answer(q, n)
+            onDone?.()
+          }}
+        />
+      )}
+      {q.id.startsWith(PETROL_PREFIX) && <PetrolHint q={q} onDone={onDone} />}
       {q.kind === 'text' && (
         <div className="flex flex-col gap-3">
           <textarea

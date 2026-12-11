@@ -6,6 +6,7 @@ import { Badge, Button, Card, Spinner } from '../components/ui'
 import { FIELDS } from '../mocks/fields'
 import { activeReviews, fieldStatus, KIND_LABEL, uiQuestions, useStore } from '../store'
 import { DocIcon } from './Documents'
+import { AiPanel } from '../ai/AiPanel'
 
 const PHASES = [
   { label: 'Kinyerés', text: 'Szöveg és táblázatsorok a PDF-ekből és Excelekből, a fájlok felismerése tartalom alapján' },
@@ -96,6 +97,7 @@ export function Processing() {
               </Button>
             </div>
           ))}
+          <AiPanel />
           <Card className="max-h-[420px] overflow-auto">
             <ul className="divide-y divide-line">
               {work.map((d) => (

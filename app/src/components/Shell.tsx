@@ -3,6 +3,7 @@ import { Check, RotateCcw } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useStore } from '../store'
 import type { Step } from '../types'
+import { AiBadge } from '../ai/AiInfo'
 
 export const STEPS: { id: Step; label: string }[] = [
   { id: 'company', label: 'Vállalkozás' },
@@ -85,6 +86,7 @@ export function Shell({ children }: { children: ReactNode }) {
             </div>
           )}
           <div className="ml-auto flex items-center gap-1">
+            <AiBadge />
             <button
               onClick={reset}
               className="flex h-8 items-center gap-2 rounded-lg px-3 text-[13px] text-muted hover:bg-ink/5 hover:text-ink"

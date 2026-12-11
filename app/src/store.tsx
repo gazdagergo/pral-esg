@@ -11,6 +11,8 @@ import { writeLocal } from './engine/lib/store'
 import { KEY_OCR } from './engine/ocr/store'
 import type { PickedFile } from './engine/feltoltes/dnd'
 import { loadFiles, saveFiles } from './filesDb'
+import { getAiStatus, hasConsent, readWithAi } from './ai/client'
+import { aiTargets, changedPaths } from './ai/logic'
 
 /* ---------- state ---------- */
 
@@ -114,6 +116,9 @@ interface Ctx {
   pick: (picked: PickedFile[]) => void
   processAll: () => Promise<void>
   retry: (id: string) => Promise<void>
+  /** ask the model about scanned / unreadable invoices; how many it read of how many tried */
+  runAi: () => Promise<{ read: number; tried: number }>
+  aiBusy: boolean
 }
 
 const StoreCtx = createContext<Ctx | null>(null)
@@ -123,6 +128,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [files, setFiles] = useState<InputFile[]>([])
   const [toastMsg, setToast] = useState<string | null>(null)
   const [inspect, setInspect] = useState<string | null>(null)
+  const [aiBusy, setAiBusy] = useState(false)
   const running = useRef(false)
   const sRef = useRef(s)
   sRef.current = s
@@ -258,8 +264,21 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       setS((p) => ({ ...p, docs: p.docs.map((d) => (d.id === row.id ? r.row : d)) }))
     }
     setPreviews(pics)
-    setFiles(out)
-    await saveFiles(out)
+    // With a model set up and the person's one-time consent given, the model reads what the rules could not.
+    let done = out
+    try {
+      const st = await getAiStatus()
+      const t = st?.ai && hasConsent(st) ? aiTargets(out) : []
+      if (t.length) {
+        setAiBusy(true)
+        done = await readWithAi(out, t)
+      }
+    } catch {
+      done = out
+    }
+    setAiBusy(false)
+    setFiles(done)
+    await saveFiles(done)
     running.current = false
     setS((p) => ({ ...p, processingDone: true }))
   }, [readOne])
@@ -279,6 +298,23 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     },
     [s.docs, files, readOne],
   )
+
+  const runAi = useCallback(async () => {
+    const before = CUR.files
+    const targets = aiTargets(before)
+    if (!targets.length) return { read: 0, tried: 0 }
+    setAiBusy(true)
+    try {
+      const next = await readWithAi(before, targets)
+      setFiles(next)
+      await saveFiles(next)
+      return { read: changedPaths(before, next).length, tried: targets.length }
+    } catch {
+      return { read: 0, tried: targets.length }
+    } finally {
+      setAiBusy(false)
+    }
+  }, [])
 
   // Hook for the pitch tour (public/tour): lets each tour step put the app into a known state.
   const api = useRef<Record<string, unknown>>({})
@@ -317,8 +353,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const value = useMemo(
-    () => ({ s, report, files, update, go, reset, toast, toastMsg, inspect, setInspect, pick, processAll, retry }),
-    [s, report, files, update, go, reset, toast, toastMsg, inspect, pick, processAll, retry],
+    () => ({ s, report, files, update, go, reset, toast, toastMsg, inspect, setInspect, pick, processAll, retry, runAi, aiBusy }),
+    [s, report, files, update, go, reset, toast, toastMsg, inspect, pick, processAll, retry, runAi, aiBusy],
   )
   return <StoreCtx.Provider value={value}>{children}</StoreCtx.Provider>
 }
@@ -386,7 +422,9 @@ const WHY: Record<string, string> = {
   E: 'Enélkül egy időszak energiafogyasztása és kibocsátása kimaradna.',
 }
 
-export function uiQuestions(_s: AppState): (Question & { image?: string })[] {
+export type UiQuestion = Question & { image?: string; imageFile?: string; fuel?: boolean }
+
+export function uiQuestions(_s: AppState): UiQuestion[] {
   const r = CUR.report
   if (!r) return []
   return r.questions.map((q) => {
@@ -399,6 +437,8 @@ export function uiQuestions(_s: AppState): (Question & { image?: string })[] {
       fields: q.fields,
       assignee: 'PCT'.includes(first) ? 'ceo' : 'admin',
       optional: q.id.startsWith('tulajdonos.'),
+      imageFile: q.imageFile,
+      fuel: q.imageFile ? CUR.files.find((f) => f.path === q.imageFile)?.kind === 'uzemanyag' : false,
       image: q.imageFile ? getPreview(q.imageFile) ?? CUR.files.find((f) => f.path === q.imageFile)?.preview : undefined,
     }
   })
