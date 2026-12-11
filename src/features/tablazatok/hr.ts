@@ -8,7 +8,9 @@ import {
   missingFields,
   norm,
   pct,
-  pickSheet,
+  candidateSheets,
+  columnsAnomaly,
+  findTable,
   readTable,
   rowsText,
   src,
@@ -35,23 +37,21 @@ export type Emp = {
   ksz: boolean | null;
 };
 
+const EMP_ANCHOR = "torzsszam|dolgozo azonosito";
+const EMP_COLS = {
+  id: "torzsszam|dolgozo azonosito",
+  nem: "nem",
+  hire: "belepes",
+  exit: "kilepes",
+  contract: "munkaszerzodes",
+  hours: "heti munkaora|munkaora",
+  pay: "alapber|brutto ber",
+  training: "kepzesi|kepzes",
+  ksz: "kollektiv",
+};
+
 export function readEmployees(sheet: unknown[][] | null): Emp[] | null {
-  const t = readTable(
-    sheet,
-    "torzsszam",
-    {
-      id: "torzsszam",
-      nem: "nem",
-      hire: "belepes",
-      exit: "kilepes",
-      contract: "munkaszerzodes",
-      hours: "heti munkaora",
-      pay: "alapber",
-      training: "kepzesi",
-      ksz: "kollektiv",
-    },
-    ["ksz"],
-  );
+  const t = readTable(sheet, EMP_ANCHOR, EMP_COLS, ["ksz"]);
   if (!t) return null;
   return t.rows.map(({ cells, n }) => {
     const nem = norm(cells[t.col.nem]);
@@ -165,8 +165,11 @@ export function processHr(files: InputFile[], answers: Answers = {}): PartResult
   const questions: Question[] = [];
 
   const hr = firstOfKind(files, "letszam");
-  const empSheet = hr ? pickSheet(hr, "munkavallalok") : null;
-  const emps = hr ? readEmployees(empSheet) : null;
+  const empFound = hr ? findTable(hr, "munkavallalok", EMP_ANCHOR, EMP_COLS, ["ksz"]) : null;
+  const emps = hr
+    ? (candidateSheets(hr, "munkavallalok").map(readEmployees).find(Boolean) ?? null)
+    : null;
+  if (hr && !emps && empFound) anomalies.push(columnsAnomaly(hr, empFound.missing, ["M01"]));
   let hours: number | null = null;
   if (hr && emps) {
     const people = peopleFields(emps, hr.name);
@@ -188,10 +191,7 @@ export function processHr(files: InputFile[], answers: Answers = {}): PartResult
         j03.sources = [src("Cégvezetői válasz", q.text)];
       }
     }
-    const hoursSheet = Object.entries(hr.sheets ?? {}).find(([name]) =>
-      norm(name).includes("ledolgozott"),
-    )?.[1];
-    const t = readTable(hoursSheet ?? null, "ledolgozott", { v: "ledolgozott" });
+    const t = findTable(hr, "ledolgozott", "ledolgozott", { v: "ledolgozott" }).table;
     if (t) {
       const col = t.col.v;
       hours = t.rows.reduce((sum, r) => sum + (toNum(r.cells[col]) ?? 0), 0);
@@ -209,13 +209,17 @@ export function processHr(files: InputFile[], answers: Answers = {}): PartResult
   }
 
   const acc = firstOfKind(files, "baleset");
-  const accTable = acc
-    ? readTable(pickSheet(acc, "baleset"), "munkakeptelenseg", {
+  const accFound = acc
+    ? findTable(acc, "baleset", "munkakeptelenseg|kieses", {
         date: "datum",
-        days: "munkakeptelenseg",
+        days: "munkakeptelenseg|kieses",
         fatal: "halalos",
       })
     : null;
+  const accTable = accFound?.table ?? null;
+  if (acc && accFound && !accTable) {
+    anomalies.push(columnsAnomaly(acc, accFound.missing, ["S01"]));
+  }
   if (acc && accTable) {
     const rows = accTable.rows.map(({ cells, n }) => ({
       n,

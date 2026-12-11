@@ -1,4 +1,6 @@
 /** Pure helpers for the upload page: paths, company id, the "what did we find" summary. */
+import { parseUtility } from "../szamlak/parse";
+import { aiReadOf } from "../szamlak/ai";
 import mezok from "../shared/data/mezok.json";
 import type { DocKind, InputFile } from "../shared/types";
 
@@ -63,3 +65,23 @@ export function summarize(files: InputFile[]): Summary {
     unknown: counts.get("ismeretlen") ?? 0,
   };
 }
+
+/** Kinds a person can pick for a file we could not place. */
+export const PICKABLE: DocKind[] = ORDER.filter((k) => k !== "cegadatok");
+
+/** Files we could not place (images included): the person chooses what they are. */
+export const unknownFiles = (files: InputFile[]) => files.filter((f) => f.kind === "ismeretlen");
+
+/** A utility invoice with text whose quantity the rule-based reader could not find. */
+export function needsAi(f: InputFile): boolean {
+  if (f.isImage || !(f.text ?? "").trim() || aiReadOf(f)) return false;
+  const d = parseUtility(f);
+  return !!d && !d.isCorrection && d.qty === null;
+}
+
+/** The file with a new kind (and without an old model reading, which belonged to the old kind). */
+export const withKind = (f: InputFile, kind: DocKind): InputFile => {
+  const { json: _json, ...rest } = f;
+  void _json;
+  return { ...rest, kind, ...(kind === "cegadatok" && f.json ? { json: f.json } : {}) };
+};
