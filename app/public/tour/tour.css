@@ -386,3 +386,6 @@ body.on-slide #progress-bar { background: var(--gold); }
 
 /* a manual demo step whose screen the presenter has not reached yet: faint, and clicks pass through */
 #pop.show.waiting { opacity: 0.28; pointer-events: none; }
+/* manual demo steps: the presenter clicks in the app, so the bubble never catches clicks (only its ×) */
+#pop.show.manual { pointer-events: none; }
+#pop.show.manual #pop-close { pointer-events: auto; }

@@ -351,7 +351,7 @@
     syncPresenter();
 
     if (step.kind === 'slide') {
-      pop.classList.remove('waiting');
+      pop.classList.remove('waiting', 'manual');
       hidePop();
       loader.classList.remove('on');
       showSlide(step);
@@ -378,10 +378,20 @@
         if (t !== token) return;
       }
       pop.classList.toggle('waiting', !el && !!step.target && !!step.manual);
+      pop.classList.toggle('manual', !!step.manual);
+      if (el && step.manual) revealOnce(el);
       showPop(step, el);
       if (!el && step.target && step.manual) follow(step, t);
     }
     if (playing) schedule(step);
+  }
+
+  // a manual step's element that is below or above the visible area: scroll it into view once
+  function revealOnce(el) {
+    const win = appWin();
+    if (!win) return;
+    const r = el.getBoundingClientRect();
+    if (r.top < 70 || r.bottom > win.innerHeight - 100) scrollToEl(el);
   }
 
   async function follow(step, t) {
@@ -391,6 +401,7 @@
       if (el) {
         target = el;
         pop.classList.remove('waiting');
+        revealOnce(el);
         if (!popHidden) spot.classList.add('show');
         layout();
         return;
