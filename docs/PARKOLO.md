@@ -42,3 +42,4 @@ Formátum: `- 18:40 Kérdés? → Választás: … (miért: …)`
 - 19:15 Benzin a szkennelt kivonaton: oldalanként vagy kivonatonként kérdezzen? → kivonatonként egy kérdés (kevesebb kattintás a demóban).
 - 19:15 Napelem-kiugrás küszöbe? → havi betáplálási arány > 2× vagy < 0,5× a többi hónap mediánja (mint a villanynál).
 - 19:15 A 03-as szkennelt augusztusi gázolaj (27 892,66 l) a tesztben a referenciából visszaszámolt válasz → a 21:30-as próbán a képről kézzel olvassuk be, és nézzük meg, kijön-e ugyanez.
+- 19:25 Képolvasó? → Zsombor: Claude Haiku a platform API-n (olcsó), megbízhatósági szinttel és figyelmeztetéssel; a kulcsot ő teszi be a set-key.ps1-gyel.

@@ -368,3 +368,34 @@ kérdéseket rajzolja.
 1. Jóváhagyod a két új csomagot (`unpdf`, `read-excel-file`)? (igen/nem)
 2. Felkerülhet a versenycsomag (`MKIK_ESG_versenyzoi_csomag/`) a privát git-tárba, amit a
    beadáskor megosztunk a zsűrivel? Ebből futnak a tesztek. (igen/nem)
+
+### 9. kártya – Képolvasás sorokkal, ellenőrzéssel és megbízhatósággal (Zsombor kérése, 19:25)
+
+**Cél:** a szkennelt üzemanyag-kivonatot ne kézzel kelljen összeadni. A Claude Haiku (alap:
+`claude-haiku-5-5`, `AI_MODEL`-lel cserélhető; a meglévő `src/ai/server.ts` `/api/ai/ocr` útja)
+kiolvassa a képet **soronként**, a kód ellenőriz, és ha valami nem stimmel, figyelmeztet.
+
+**Kész, ha:**
+
+- A modell soronként ad vissza: dátum, rendszám, termék, mennyiség (l), egységár, összeg (Ft), és
+  ha van az oldalon, a kivonat végösszegét. Olcsón: egy hívás oldalanként, rövid válasz (JSON).
+- **Ellenőrzés kódban, nem a modellben:** soronként `mennyiség × egységár ≈ összeg` (±1 Ft
+  kerekítés). Ha nem jön ki, a sor „Nézze meg” jelölést kap. Ha az oldalon van végösszeg, az
+  összes oldal sorösszegét összeveti vele.
+- **Megbízhatóság (confidence):** oldalanként és összesen: ellenőrzött sorok / összes sor, egy
+  egyszerű szóval és százalékkal („Biztos – 30/30 sor ellenőrizve” / „Nézze át – 2 sor nem
+  stimmel”). 100% alatt jól látható figyelmeztetés a kérdésnél, a hibás sorok kiemelve és
+  javíthatók; a Mentés előtt a felhasználó látja, mit fogad el.
+- A gázolaj-sorok összege a gázolaj-kérdés válasza, a benzin-sorok összege a benzin-kérdésé (a
+  benzin-kérdés is kitöltődik, ha az oldalakat kiolvastuk). AdBlue, mosás, bolti tétel kimarad
+  (`NEM_UZEMANYAG_TETEL` marad a meglévő logika szerint).
+- Küldés előtt a meglévő engedélykérés marad („Ez a kép a(z) … modellhez kerül. Mehet?”). Ha
+  nincs modell vagy hiba van, a kézi soronkénti beírás működik, és ez kiderül a felületen.
+- A forrásnál („Honnan?”) látszik: „MI olvasta, N/M sor ellenőrizve, a felhasználó jóváhagyta”.
+- Tiszta logika teszttel (sor-ellenőrzés, összegzés termék szerint, végösszeg-összevetés,
+  confidence), a 03-as kivonat 3. oldalának mintasoraival kézzel beírva (a képről).
+
+**Saját fájlok:** `src/features/ocr/**`, `src/ai/server.ts` (csak az OCR része),
+`src/features/pult/QuestionCard.tsx`, és a `src/features/szamlak/` kérdés-/forrásszövegei, ha kell.
+
+**Idő:** 40 perc. **MI:** Claude Haiku, a szerveren.
