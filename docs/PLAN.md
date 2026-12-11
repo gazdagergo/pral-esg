@@ -399,3 +399,35 @@ kiolvassa a képet **soronként**, a kód ellenőriz, és ha valami nem stimmel,
 `src/features/pult/QuestionCard.tsx`, és a `src/features/szamlak/` kérdés-/forrásszövegei, ha kell.
 
 **Idő:** 40 perc. **MI:** Claude Haiku, a szerveren.
+
+### 10. kártya – Bármilyen cég dokumentumaival működjön (Zsombor kérése, 19:40)
+
+**Cél:** nagyon sok különböző cég adatait kapjuk (a rejtett 04-es nyomda is ilyen). A három
+mintacég formátumán túl is működjön, és soha ne adjon csendben rossz vagy 0 értéket.
+
+**Kész, ha:**
+
+- **Fajta felismerése tartalomból is**, nem csak a mappa- és fájlnévből (villany, gáz, távhő, víz,
+  üzemanyag, PB-gáz; Excel: HR, baleset, flotta, hulladék, napelem). Más mappanév, más fájlnév,
+  egy mappában vegyesen is menjen. Amit nem ismer fel, az a feltöltési listán „ismeretlen”, és a
+  felhasználó kiválaszthatja a fajtáját.
+- **Számlaszöveg más elrendezéssel:** a szabályos kinyerő tűrje a címkék változatait
+  („Elszámolt fogyasztás”, „Felhasznált mennyiség”, „Fogyasztás összesen”, kWh/MWh/MJ/GJ/m³,
+  ezres szóköz/pont, tizedesvessző), és a számlaidőszakot többféle dátumformából.
+- **MI-tartalék (Claude Haiku, csak szöveg, olcsó, a szerveren):** ha a szabályos kinyerő egy
+  PDF-számlán nem talál mennyiséget, a szöveget elküldi a modellnek, ami JSON-t ad (fajta,
+  mennyiség, mértékegység, időszak). A kód ellenőrzi (ismert mértékegység, időszak a tárgyév
+  körül, átváltás a módszertan szerint), a forrásnál „MI olvasta a számla szövegéből – ellenőrizze”,
+  és a pulton sárga jelzés, amit jóvá kell hagyni. Küldés előtt a meglévő engedélykérés. Modell
+  nélkül a meglévő szám-kérdés marad.
+- **Excel más fejlécekkel:** az oszlopokat fejléc-kulcsszavak alapján keresse (nem fix
+  pozícióval), más munkalapnévvel is; ha egy kötelező oszlop nincs meg, kérdés vagy figyelmeztetés,
+  nem csendes 0.
+- **Teszt:** változat-szövegek (más szolgáltató, más címkék, más dátumforma, MJ/GJ/m³) és egy
+  átnevezett mappaszerkezet; a 01–03 referencia-teszt (54/54) zöld marad.
+
+**Saját fájlok:** `src/features/szamlak/**`, `src/features/tablazatok/**`,
+`src/features/shared/convert.ts` (fajta-felismerés), `src/features/feltoltes/**` (fajta
+kiválasztása), és az `src/ai/server.ts`-ben egy új `/api/ai/extract` út (az OCR részhez ne nyúlj).
+
+**Idő:** 50 perc. **MI:** Claude Haiku, csak a tartaléknál.

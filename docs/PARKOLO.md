@@ -46,3 +46,4 @@ Formátum: `- 18:40 Kérdés? → Választás: … (miért: …)`
 - 19:45 Sor-ellenőrzés tűrése? → 1 Ft + 0,5‰ az egységárból (a szigorú ±1 Ft a valódi mintakivonaton hamis hibát adott, mert a litert 2 tizedesre kerekítik).
 - 19:45 A jóváhagyott kiolvasás adatai? → böngészőtároló (esg.ocr), a „Honnan?” szövege innen jön; Node/tesztben a régi szöveg marad.
 - 19:45 Benzin a kiolvasás után? → „Beírom” gombbal ajánlja fel, nem tölti ki magától.
+- 19:40 Feltöltés a pral-esg tárba? → Zsombor: igen, írási jog megvan; az esg-jelentes/ mappába, git subtree-vel (történettel), .claude/ ügynökökkel együtt; .env nem kerül fel.
