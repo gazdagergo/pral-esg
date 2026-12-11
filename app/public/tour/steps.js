@@ -248,7 +248,7 @@ window.TOUR_STEPS = [
       </div>
     </div>`, {
     title: 'A háttér és a pontosság',
-    time: 25,
+    time: 20,
     notes:
       '<p>A háttérrendszer a szervezők módszertanával számol. A három mintacégen az automatikus tesztünk szerint <b>mind az 54 mező egyezik</b> a referenciával.</p>' +
       '<p class="do">[Lábjegyzet, ha kérdezik: a 03-as cég szkennelt augusztusi kivonatának összegét a tesztben kézzel adjuk meg – élőben ezt a felhasználó gépeli be a kép alapján.]</p>' +
@@ -265,12 +265,23 @@ window.TOUR_STEPS = [
       <div class="panel pillar"><div class="ico">✦</div><h3>MI csak ha kéri</h3><p>Kulcs nélkül is működik. Szkennelt számlákhoz a cég saját API-kulcsa, csak megbízható modellekkel (Claude Opus 5.5 / Sonnet 5.5).</p></div>
     </div>`, {
     title: 'Telepítés és adatvédelem',
-    time: 15,
+    time: 10,
     notes:
       '<p>A kamara nem akar céges adatot tárolni – és nem is kell. Az ESG Lens <b>a felhasználó böngészőjében fut</b>, telepíthető alkalmazásként, internet nélkül is.</p>' +
       '<p>Aki saját gépen szeretné, egy Docker-paranccsal elindítja, vagy Windowsra telepíti.</p>' +
       '<p>Az MI <b>nem kötelező</b>: csak a szkennelt számlákhoz kell, a cég saját kulcsával, és csak olyan modellel, amelyben megbízunk – egy rosszul kiolvasott szám rosszabb, mint egy begépelt.</p>' +
       '<p class="do">→ lapozz</p>',
+  }),
+
+  slide(`
+    <div class="kicker">Ahol a vállalkozó megtalálja</div>
+    <iframe src="/landing/index.html" title="ESG Lens ismertető oldal"
+      style="width:100%; height:76vh; margin-top:2vh; border:0; border-radius:1.2vh; background:#fff; box-shadow:0 2vh 6vh rgba(0,0,0,.35)"></iframe>`, {
+    title: 'Az ismertető oldal',
+    time: 15,
+    notes:
+      '<p>Ez az ismertető oldal: <b>mit csinál</b>, <b>hol marad az adat</b>, és a <b>három futtatási mód</b> – böngésző, saját szerver, Windows. Az MI itt is opcionális, saját kulccsal.</p>' +
+      '<p class="do">Görgess le benne egérrel (a „Futtatás” részig), majd a lapozáshoz kattints a dián kívülre vagy használd az előadói ablakot → lapozz (→)</p>',
   }),
 
   slide(`

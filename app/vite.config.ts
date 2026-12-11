@@ -1,9 +1,22 @@
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
-import { defineConfig } from 'vite'
+import { defineConfig, type Plugin } from 'vite'
+
+// Dev server: /tour/ and /landing/ are folders in public/; without this Vite answers them with the app.
+// (The Docker server already serves a folder's index.html.)
+const folderIndex: Plugin = {
+  name: 'public-folder-index',
+  configureServer(server) {
+    server.middlewares.use((req, _res, next) => {
+      const m = req.url?.match(/^\/(tour|landing)\/?(\?.*)?$/)
+      if (m) req.url = `/${m[1]}/index.html${m[2] ?? ''}`
+      next()
+    })
+  },
+}
 
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss(), folderIndex],
   // the sample companies are bundled from ../hackathon
   server: {
     fs: { allow: ['..'] },
