@@ -46,3 +46,4 @@ rehearsal-*-origin.git/
 
 # Autopilot switch and state (local only)
 .hk/
+.claude/worktrees/
