@@ -501,3 +501,42 @@ sok. A cégvezető csak a lényeget lássa, és a végén egy rövid kivonatot k
 `tulajdonos/`, `folyamat/`).
 
 **Idő:** 35 perc. **MI:** nem kell.
+
+### 13. kártya – Minden fájl: olvassa el, vagy szóljon (Zsombor kérése, 20:05)
+
+**Cél:** bármilyen cég bármilyen fájlt feltölthet. Amit lehet, a program elolvas; amit nem, arról
+**mindig egyértelmű figyelmeztetést** ad. Egyetlen feltöltött fájl sem tűnhet el csendben.
+
+**Kész, ha:**
+
+- **Fájlonkénti állapot a feltöltési listán** (és a pulton egy összesítő sor): „feldolgozva” /
+  „MI olvasta – ellenőrizze” / „nem tudtuk megnyitni – írja be kézzel vagy töltse fel PDF-ben /
+  xlsx-ben”. A „nem tudtuk megnyitni” fájlok a pulton a „Nézze meg” részben jelennek meg.
+- **Új formátumok csomag nélkül:** `.csv` és `.txt` (pontosvessző/vessző/tab, magyar
+  tizedesvessző) → táblázatsorok / szöveg, ugyanabba az útba, mint az Excel/PDF szöveg; `.webp`,
+  `.gif`, `.bmp` kép; `.xlsm` mint xlsx. `.xls` (régi Excel), `.docx`, `.doc`, `.heic`, `.zip`,
+  `.eml` és minden más: figyelmeztetés a fájlnévvel és teendővel („Mentse el xlsx/PDF formátumban”).
+- **Szkennelt PDF (nincs szövegréteg):** az `unpdf` `renderPageAsImage`-szel oldalanként képpé
+  alakítva ugyanúgy kezelendő, mint a JPG (kérdés kép-előnézettel, MI-olvasás engedéllyel).
+- **Bármilyen szkennelt számla, nem csak üzemanyag:** a meglévő `/api/ai/ocr` mellé (ne törd el)
+  egy általános képolvasás: a Haiku megmondja a fajtát (villany/gáz/távhő/víz/üzemanyag/PB) és a
+  mennyiséget + mértékegységet + időszakot JSON-ban; a kód ellenőrzi (ismert mértékegység, időszak
+  a tárgyév körül, átváltás a módszertan szerint), forrás: „MI olvasta a képről – ellenőrizze”,
+  „Nézze meg” szint. Modell nélkül szám-kérdés.
+- **Szokatlan Excel/CSV** (összevont cellák, több tábla egy lapon, más fejlécek): ha a fejléc-
+  keresés nem talál meg egy kötelező oszlopot, a lap első ~60 sorát szövegként a Haikunak küldi
+  (engedéllyel), ami megmondja, melyik oszlop mi és hol kezdődnek az adatok; a kód ezzel olvas,
+  és ellenőriz (pl. létszám = sorok száma, értékek számok). Ha így sem megy: figyelmeztetés, mely
+  mezők maradtak üresen.
+- **Próba „összekevert” céggel:** teszt, ami a 02-es cég fájljait átnevezett mappákba és
+  fájlnevekkel, egy kupacba teszi, és a referencia továbbra is 54/54 (a válaszokkal). A 01–03
+  referencia zöld marad.
+
+**Saját fájlok:** `src/features/shared/convert.ts`, `src/features/feltoltes/**`,
+`src/features/szamlak/**`, `src/features/tablazatok/**`, `src/features/ocr/**`, és az
+`src/ai/server.ts`-ben új utak (a meglévő `/api/ai/ocr` és `/api/ai/extract` működjön tovább).
+A pult kijelzéséhez szükséges kis változás a `src/features/pult/**`-ban megengedett.
+Új csomag NEM (a `.docx`/`.xls` csak figyelmeztetés).
+
+**Idő:** 35 perc (20:45 a freeze). Ha kifut: előbb a fájlonkénti állapot + figyelmeztetések, aztán
+a szkennelt PDF, aztán az általános képolvasás, végül a szokatlan Excel.
