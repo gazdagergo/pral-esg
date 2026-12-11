@@ -1,0 +1,566 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+</head>
+<body>
+<title>MKIK ESG Hackathon Brief</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&family=Public+Sans:ital,wght@0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: a field manual. Sticky section rail on the left (desktop), one reading column, data tables break wider. */
+:root{
+  --bg:#f3f5f2; --surface:#ffffff; --sunk:#e8ece7; --line:#d3dad2;
+  --ink:#16211b; --muted:#56645b;
+  --accent:#0d6b5f; --accent-soft:#d6ebe6;
+  --warn:#a65308; --warn-soft:#f7e6d2;
+  --bad:#b3261e;
+  --c-E:#c27c0e; --c-G:#6b5a2e; --c-T:#3f7d3a; --c-V:#1f6fa8; --c-H:#7b5ea7;
+  --c-M:#0d6b5f; --c-S:#b3261e; --c-J:#9a3f74; --c-C:#5b6470; --c-P:#4a5d8c;
+  --display:"Archivo","Helvetica Neue",Arial,sans-serif;
+  --body:"Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#111814; --surface:#18211c; --sunk:#0c120f; --line:#2b3830;
+  --ink:#e4ebe6; --muted:#9aaba1;
+  --accent:#55c2b0; --accent-soft:#16352f;
+  --warn:#f0a35a; --warn-soft:#3a2a17; --bad:#f08a80;
+  --c-E:#e8a63a; --c-G:#c2ab72; --c-T:#7dbb6f; --c-V:#6db3e6; --c-H:#b49ae0;
+  --c-M:#55c2b0; --c-S:#f08a80; --c-J:#e08cbd; --c-C:#a3adba; --c-P:#94a8dc;
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#111814; --surface:#18211c; --sunk:#0c120f; --line:#2b3830;
+  --ink:#e4ebe6; --muted:#9aaba1;
+  --accent:#55c2b0; --accent-soft:#16352f;
+  --warn:#f0a35a; --warn-soft:#3a2a17; --bad:#f08a80;
+  --c-E:#e8a63a; --c-G:#c2ab72; --c-T:#7dbb6f; --c-V:#6db3e6; --c-H:#b49ae0;
+  --c-M:#55c2b0; --c-S:#f08a80; --c-J:#e08cbd; --c-C:#a3adba; --c-P:#94a8dc;
+  color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:400 15px/1.6 var(--body);margin:0}
+.wrap{max-width:1180px;margin:0 auto;padding-inline:20px;padding-block:0 80px;display:grid;grid-template-columns:200px minmax(0,1fr);gap:48px}
+@media (max-width:900px){.wrap{grid-template-columns:minmax(0,1fr);gap:0;padding-inline:16px}.rail{display:none}}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.15}
+h2{font-size:28px;font-weight:750;font-stretch:90%;letter-spacing:-.01em}
+h3{font-size:17px;font-weight:700}
+p{margin:0}
+code,.mono{font-family:var(--mono);font-size:.86em}
+code{background:var(--sunk);padding:1px 5px;border-radius:4px}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* rail */
+.rail{position:sticky;top:env(safe-area-inset-top,0px);align-self:start;padding-top:40px}
+.rail nav{display:flex;flex-direction:column;gap:2px;border-left:1px solid var(--line)}
+.rail a{color:var(--muted);text-decoration:none;font-size:13px;padding:5px 0 5px 14px;margin-left:-1px;border-left:2px solid transparent}
+.rail a:hover{color:var(--ink)}
+.rail a.on{color:var(--ink);border-left-color:var(--accent);font-weight:600}
+.rail .k{font:600 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:10px;display:block}
+
+main{min-width:0;display:flex;flex-direction:column;gap:64px;padding-top:40px}
+section{display:flex;flex-direction:column;gap:20px;scroll-margin-top:16px}
+.eyebrow{font:600 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+.lede{font-size:17px;max-width:68ch;color:var(--ink)}
+.sub{color:var(--muted);max-width:68ch}
+
+/* hero */
+.hero{display:flex;flex-direction:column;gap:18px;padding-bottom:8px}
+.hero h1{font-size:clamp(34px,5.4vw,58px);font-weight:800;font-stretch:80%;letter-spacing:-.02em;line-height:1.02}
+.hero h1 span{color:var(--accent)}
+.fict{display:inline-flex;gap:8px;align-items:center;font:600 12px var(--mono);color:var(--warn);background:var(--warn-soft);padding:4px 10px;border-radius:99px;align-self:flex-start}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:8px}
+.fact{background:var(--surface);padding:14px 16px;display:flex;flex-direction:column;gap:2px}
+.fact b{font:750 28px var(--display);font-stretch:85%;font-variant-numeric:tabular-nums}
+.fact span{font-size:12.5px;color:var(--muted);line-height:1.35}
+
+/* pipeline */
+.pipe{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;counter-reset:s}
+@media (max-width:760px){.pipe{grid-template-columns:minmax(0,1fr)}}
+.step{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:6px;position:relative}
+.step::before{counter-increment:s;content:counter(s);font:700 12px var(--mono);color:var(--accent);background:var(--accent-soft);width:22px;height:22px;border-radius:50%;display:grid;place-items:center}
+.step h3{font-size:15px}
+.step p{font-size:13px;color:var(--muted);line-height:1.45}
+
+/* score */
+.score{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:760px){.score{grid-template-columns:minmax(0,1fr)}}
+.formula{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px;display:flex;flex-direction:column;gap:14px}
+.formula .eq{font:600 15px var(--mono);background:var(--sunk);padding:12px 14px;border-radius:8px;overflow-x:auto;white-space:nowrap}
+.bar{display:flex;height:34px;border-radius:6px;overflow:hidden;font:600 12px var(--mono)}
+.bar div{display:flex;align-items:center;padding-inline:10px;color:#fff;white-space:nowrap}
+.legend{display:flex;flex-direction:column;gap:8px;font-size:13.5px}
+.legend div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px dashed var(--line);padding-bottom:6px}
+.legend b{font-variant-numeric:tabular-nums;font-family:var(--mono);font-size:13px}
+.note{border-left:3px solid var(--warn);background:var(--warn-soft);padding:12px 14px;border-radius:0 8px 8px 0;font-size:14px}
+.note.ok{border-color:var(--accent);background:var(--accent-soft)}
+
+/* rules */
+.rules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media (max-width:760px){.rules{grid-template-columns:minmax(0,1fr)}}
+.rule{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px 18px;display:flex;flex-direction:column;gap:10px}
+.rule h3{display:flex;align-items:center;gap:8px}
+.rule ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:14px}
+.rule li::marker{color:var(--muted)}
+.rule.wide{grid-column:1/-1}
+.sw{display:inline-block;width:10px;height:10px;border-radius:2px}
+.tag{font:600 10.5px var(--mono);letter-spacing:.06em;padding:2px 7px;border-radius:4px;background:var(--sunk);color:var(--muted)}
+
+/* tables */
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{text-align:left;padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:600 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--sunk);position:sticky;top:0}
+tr:last-child td{border-bottom:0}
+td.n{font-family:var(--mono);font-size:12.5px;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+th.n{text-align:right}
+.fid{font:700 12.5px var(--mono);white-space:nowrap}
+.fid i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px;vertical-align:1px}
+.hu{display:block;color:var(--muted);font-size:12px}
+.how{color:var(--muted);font-size:12.5px;max-width:42ch}
+.w3{font:700 11px var(--mono);color:var(--c-E)}
+.bool-t{color:var(--accent);font-weight:600}.bool-f{color:var(--muted)}
+
+/* filters */
+.filters{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:600 12px var(--body);border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:5px 11px;border-radius:99px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.chip i{width:8px;height:8px;border-radius:2px}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip:hover{border-color:var(--muted)}
+#q{font:14px var(--body);padding:7px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);min-width:0;flex:1 1 200px;max-width:320px}
+
+/* companies */
+.cos{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.co{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.co.hidden{border-style:dashed;border-color:var(--accent);background:var(--accent-soft)}
+.co .id{font:700 12px var(--mono);color:var(--muted)}
+.co h3{font-size:18px}
+.co dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:13px}
+.co dt{color:var(--muted)}.co dd{margin:0;font-variant-numeric:tabular-nums;text-align:right}
+.pills{display:flex;flex-wrap:wrap;gap:4px}
+.pill{font:600 10.5px var(--mono);padding:2px 6px;border-radius:4px;background:var(--warn-soft);color:var(--warn)}
+
+/* code */
+pre{margin:0;background:var(--sunk);border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow-x:auto;font:13px/1.55 var(--mono)}
+.two{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:14px}
+@media (max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+.k{color:var(--accent)}.s{color:var(--warn)}
+
+/* checklist */
+.check{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 24px;list-style:none;padding:0;margin:0}
+@media (max-width:760px){.check{grid-template-columns:minmax(0,1fr)}}
+.check li{display:flex;gap:10px;font-size:14px;align-items:flex-start}
+.check input{margin-top:4px;accent-color:var(--accent);flex:none}
+.check label{cursor:pointer}
+.check input:checked+label{color:var(--muted);text-decoration:line-through}
+.tree{font:12.5px/1.6 var(--mono)}
+.tree .c{color:var(--muted)}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+html{scroll-behavior:smooth}
+</style>
+
+<div class="wrap">
+<aside class="rail"><span class="k">Brief</span><nav id="toc">
+  <a href="#task">The task</a>
+  <a href="#scoring">Scoring</a>
+  <a href="#inputs">Inputs</a>
+  <a href="#rules">Calculation rules</a>
+  <a href="#fields">54 output fields</a>
+  <a href="#anomalies">Anomaly codes</a>
+  <a href="#owner">Asking the owner</a>
+  <a href="#format">Submission format</a>
+  <a href="#companies">Sample companies</a>
+  <a href="#checklist">Checklist</a>
+</nav></aside>
+
+<main>
+<header class="hero" id="task">
+  <span class="fict">All companies, invoices and people in the pack are fictional</span>
+  <div class="eyebrow">MKIK AI Hackathon · Task 1 · Reporting year 2025</div>
+  <h1>Build an ESG report assistant for <span>small businesses</span></h1>
+  <p class="lede">Your tool receives a small Hungarian company's raw 2025 paperwork: utility invoices as PDFs, HR, fleet and waste registers as Excel files, sometimes a scanned image. It must extract the numbers, ask the owner about whatever the paperwork doesn't cover, apply the hackathon's calculation rules, and output 54 VSME-based ESG values in the strict <code>MKIK-ESG-2026</code> format.</p>
+  <div class="facts">
+    <div class="fact"><b>54</b><span>output fields, every one required</span></div>
+    <div class="fact"><b>30</b><span>automatic points, exact match per field</span></div>
+    <div class="fact"><b>3×</b><span>weight on the 15 energy and GHG fields</span></div>
+    <div class="fact"><b>12</b><span>anomaly codes for the jury to check</span></div>
+    <div class="fact"><b>04</b><span>hidden company used for final evaluation</span></div>
+  </div>
+</header>
+
+<section>
+  <div class="eyebrow">What the tool does</div>
+  <h2>Five steps from paperwork to submission</h2>
+  <div class="pipe">
+    <div class="step"><h3>Ingest</h3><p>Read every file in the company folder: PDF invoices, Excel registers, JPG scans that need OCR.</p></div>
+    <div class="step"><h3>Extract</h3><p>Pull quantities, units, billing periods and meter readings. Detect corrections, gaps and odd units.</p></div>
+    <div class="step"><h3>Ask</h3><p>Question the owner about policies, land area, protected sites, missing bills. Don't read their answer file directly.</p></div>
+    <div class="step"><h3>Compute</h3><p>Apply <code>modszertan.md</code> and the fixed emission factors. Never round intermediate values.</p></div>
+    <div class="step"><h3>Output</h3><p>Write JSON or CSV with all 54 values, the anomaly codes found, and optional source notes per field.</p></div>
+  </div>
+</section>
+
+<section id="scoring">
+  <div class="eyebrow">Scoring</div>
+  <h2>How the 30 automatic points are earned</h2>
+  <div class="score">
+    <div class="formula">
+      <div class="eq">points = 30 × Σ weight(matching fields) / 84</div>
+      <div class="bar" role="img" aria-label="Weight split: energy and GHG 45 of 84, other fields 39 of 84">
+        <div style="flex:45;background:var(--c-E)">E + G · 45</div>
+        <div style="flex:39;background:var(--c-M)">all other · 39</div>
+      </div>
+      <div class="legend">
+        <div><span>15 energy &amp; GHG fields (E01–E11, G01–G04), weight 3</span><b>1.07 pt each</b></div>
+        <div><span>39 other fields, weight 1</span><b>0.36 pt each</b></div>
+        <div><span>Energy + GHG share of the automatic score</span><b>53.6 %</b></div>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <p class="note"><b>A match is exact at the field's precision.</b> A number is correct if it is within half a unit of the true value at the field's decimal places. You may submit unrounded values. Integer and boolean fields must match exactly.</p>
+      <p class="note"><b>Errors cascade.</b> E08–E11 and G01–G04 are derived from E01–E07. One wrong invoice can cost several triple-weight fields at once.</p>
+      <p class="note ok"><b>The jury scores more than 30 points.</b> The <code>anomaliak</code> list and the optional <code>forrasok</code> notes count toward the jury's source traceability criterion (Forráskövethetőség), not the automatic score.</p>
+    </div>
+  </div>
+</section>
+
+<section id="inputs">
+  <div class="eyebrow">Inputs</div>
+  <h2>What's in the pack</h2>
+  <div class="two">
+    <pre class="tree">MKIK_ESG_versenyzoi_csomag/
+├─ README.md
+├─ <b>mintacegek/</b>            <span class="c"># 3 sample companies</span>
+│  └─ 01_Kovaszos_Kenyer_Kft/
+│     ├─ 00_cegadatok.json       <span class="c"># revenue, sites, NACE</span>
+│     ├─ tulajdonosi_valaszok.md <span class="c"># owner's answers</span>
+│     ├─ szamlak/                <span class="c"># invoices (PDF)</span>
+│     │  ├─ villamos_energia/    <span class="c"># electricity</span>
+│     │  ├─ foldgaz/             <span class="c"># natural gas</span>
+│     │  ├─ uzemanyag/           <span class="c"># fuel card</span>
+│     │  ├─ viz/                 <span class="c"># water, quarterly</span>
+│     │  └─ pb_gaz_targonca/     <span class="c"># LPG bottles (02)</span>
+│     ├─ hr/                     <span class="c"># payroll, accidents</span>
+│     ├─ flotta/                 <span class="c"># fleet list</span>
+│     ├─ hulladek/               <span class="c"># waste transfers</span>
+│     └─ egyeb/                  <span class="c"># solar output (02)</span>
+├─ <b>tamogato_anyagok/</b>      <span class="c"># rules, factors</span>
+├─ <b>kimeneti_formatum/</b>     <span class="c"># format + checker</span>
+└─ <b>fejlesztesi_referencia/</b> <span class="c"># correct answers 01–03</span></pre>
+    <div class="tbl"><table>
+      <thead><tr><th>Source</th><th>Feeds</th></tr></thead>
+      <tbody>
+        <tr><td>Electricity invoices (monthly PDF)</td><td class="mono">E01 · G02</td></tr>
+        <tr><td>Gas invoices (monthly PDF, kWh / MJ / m³)</td><td class="mono">E03 · G01</td></tr>
+        <tr><td>Fuel card statements (monthly PDF or scan)</td><td class="mono">E05–E07 · G01</td></tr>
+        <tr><td>LPG bottle invoices (quarterly)</td><td class="mono">E07 · G01</td></tr>
+        <tr><td>Solar production sheet (<code>egyeb/</code>)</td><td class="mono">E02 · E09</td></tr>
+        <tr><td>Water bills (quarterly PDF)</td><td class="mono">V01</td></tr>
+        <tr><td>Waste transfer certificates (xlsx)</td><td class="mono">H01–H07</td></tr>
+        <tr><td>Payroll &amp; headcount (xlsx, 2 sheets)</td><td class="mono">M01–M10 · S03 · J01–J06</td></tr>
+        <tr><td>Accident register (xlsx)</td><td class="mono">S01 · S02</td></tr>
+        <tr><td>Fleet list (xlsx)</td><td class="mono">sanity check for fuel</td></tr>
+        <tr><td><code>00_cegadatok.json</code></td><td class="mono">G04 revenue · T01 · T02</td></tr>
+        <tr><td>Owner interview</td><td class="mono">T03 · C01–C02 · P01–P06</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+  <p class="sub">The payroll sheet columns are: ID, gender, birth year, role, start date, leave date, contract type, weekly hours, monthly gross base pay (Ft), training hours 2025, and collective agreement (igen/nem). A second sheet holds monthly hours worked.</p>
+</section>
+
+<section id="rules">
+  <div class="eyebrow">Methodology · modszertan.md</div>
+  <h2>Calculation rules you are scored against</h2>
+  <p class="sub">These are the hackathon's own conventions so every team gets the same answer. They don't replace the official VSME guidance.</p>
+  <div class="rules">
+    <div class="rule wide"><h3>General <span class="tag">ALL FIELDS</span></h3><ul>
+      <li>Reporting period is <b>1 Jan – 31 Dec 2025</b>. An invoice that crosses the year boundary is split <b>pro rata by days</b>.</li>
+      <li>For a corrective invoice (<i>helyesbítő</i>), use the corrected quantity only. Never add the original and the correction.</li>
+      <li>A missing monthly invoice can be reconstructed from meter readings on neighbouring invoices. If that's not possible, tell the user about the gap.</li>
+      <li><b>Never round intermediate values.</b> Use document values as they are; round only the final output, half up, to the field's decimals.</li>
+    </ul></div>
+    <div class="rule"><h3><i class="sw" style="background:var(--c-E)"></i>Energy <span class="tag">VSME B3</span></h3><ul>
+      <li>Electricity: grid kWh from invoices. From own solar, count only the part <b>used on site</b>, not what was fed into the grid.</li>
+      <li>Gas: billed kWh. If billed in MJ: <code>kWh = MJ / 3.6</code>. If only m³ and calorific value: <code>kWh = m³ × MJ/m³ / 3.6</code>.</li>
+      <li>District heating: <code>1 GJ = 277.78 kWh</code>.</li>
+      <li>Fuels: litres × energy content. LPG bottle: <code>count × 11.5 kg</code>, then use the per-kg factor.</li>
+      <li>Not fuel: AdBlue, car wash, screen wash and other shop items.</li>
+      <li>Renewable = own solar used on site + purchased electricity with a guarantee of origin.</li>
+    </ul></div>
+    <div class="rule"><h3><i class="sw" style="background:var(--c-G)"></i>Greenhouse gases <span class="tag">VSME B3</span></h3><ul>
+      <li>Scope 1: combustion of gas, diesel, petrol and LPG in owned or leased equipment.</li>
+      <li>Scope 2 is <b>location-based</b>: grid electricity and district heat. A green power contract does <b>not</b> reduce it. Market-based is not scored.</li>
+      <li>Intensity: <code>(Scope 1 + Scope 2) tCO2e / net revenue (million Ft)</code>.</li>
+    </ul></div>
+    <div class="rule"><h3><i class="sw" style="background:var(--c-V)"></i>Water &amp; waste <span class="tag">B6 · B7</span></h3><ul>
+      <li>Water withdrawal = consumption on water utility bills (m³).</li>
+      <li>Waste = quantities on transfer certificates, in tonnes. <b>Hazardous</b> = waste code marked with <code>*</code>.</li>
+      <li>Recycled = R2–R11. Energy recovery = R1. Disposed = D codes.</li>
+    </ul></div>
+    <div class="rule"><h3><i class="sw" style="background:var(--c-M)"></i>Workforce <span class="tag">B8 – B10</span></h3><ul>
+      <li>Headcount = employed on <b>31 Dec 2025</b>.</li>
+      <li>Turnover = <code>leavers / ((headcount 1 Jan + headcount 31 Dec) / 2) × 100</code>.</li>
+      <li>Accident = register entry with ≥ 1 day of incapacity. "First aid only" is an event, not an accident.</li>
+      <li>Accident rate = <code>accidents / hours worked × 1 000 000</code>.</li>
+      <li>Minimum wage met if every year-end employee's base pay ≥ <code>290 800 Ft × weekly hours / 40</code>.</li>
+      <li>Gender pay gap = <code>(male avg hourly − female avg hourly) / male avg hourly × 100</code>, hourly = <code>monthly base / (weekly h × 52 / 12)</code>, year-end staff.</li>
+      <li>Training hours: average of year-end staff, by gender.</li>
+    </ul></div>
+  </div>
+
+  <h3 style="margin-top:8px">Emission factors (competition convention)</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Source</th><th>Unit</th><th class="n">kWh / unit</th><th class="n">kg CO2e / unit</th><th>Scope</th><th>Renewable</th></tr></thead>
+    <tbody>
+      <tr><td>Grid electricity</td><td>kWh</td><td class="n">1.0</td><td class="n">0.230</td><td>2</td><td>no</td></tr>
+      <tr><td>Natural gas</td><td>kWh</td><td class="n">1.0</td><td class="n">0.202</td><td>1</td><td>no</td></tr>
+      <tr><td>District heating</td><td>kWh</td><td class="n">1.0</td><td class="n">0.180</td><td>2</td><td>no</td></tr>
+      <tr><td>Diesel</td><td>litre</td><td class="n">10.0</td><td class="n">2.660</td><td>1</td><td>no</td></tr>
+      <tr><td>Petrol</td><td>litre</td><td class="n">9.1</td><td class="n">2.310</td><td>1</td><td>no</td></tr>
+      <tr><td>LPG</td><td>litre</td><td class="n">6.9</td><td class="n">1.610</td><td>1</td><td>no</td></tr>
+      <tr><td>LPG / PB gas</td><td>kg</td><td class="n">12.8</td><td class="n">2.940</td><td>1</td><td>no</td></tr>
+      <tr><td>Own solar, used on site</td><td>kWh</td><td class="n">1.0</td><td class="n">0.000</td><td>–</td><td>yes</td></tr>
+    </tbody>
+  </table></div>
+  <p class="sub">Conversions: <code>3.6 MJ = 1 kWh</code> · <code>1 GJ = 277.78 kWh</code> · <code>1 PB bottle = 11.5 kg</code>. These factors are not official national values.</p>
+</section>
+
+<section id="fields">
+  <div class="eyebrow">Output catalog · mezok.json</div>
+  <h2>The 54 fields</h2>
+  <p class="sub">Each row shows how to derive the value and the correct answer for the three sample companies, taken from <code>fejlesztesi_referencia/</code> and rounded to the field's precision.</p>
+  <div class="filters" id="filters"></div>
+  <div class="tbl"><table>
+    <thead><tr><th>Field</th><th>Unit</th><th>Type · dp</th><th>How to derive</th><th class="n">01</th><th class="n">02</th><th class="n">03</th></tr></thead>
+    <tbody id="ftable"></tbody>
+  </table></div>
+</section>
+
+<section id="anomalies">
+  <div class="eyebrow">Pitfalls · anomaliak</div>
+  <h2>Twelve anomaly codes</h2>
+  <p class="sub">The documents contain deliberate traps. Detect each one, handle it correctly in the numbers, and list its code in <code>anomaliak</code>. The ticks show where each trap appears in the sample companies.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Code</th><th>Meaning</th><th>What to do</th><th class="n">01</th><th class="n">02</th><th class="n">03</th></tr></thead>
+    <tbody id="atable"></tbody>
+  </table></div>
+</section>
+
+<section id="owner">
+  <div class="eyebrow">Human in the loop</div>
+  <h2>Ask the owner, don't read the answers</h2>
+  <p class="lede"><code>tulajdonosi_valaszok.md</code> simulates what the managing director would say. Your tool must <b>ask</b> the questions, and you type the answers from that file during testing. The tool must not ingest the file directly.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Question to ask</th><th>Field</th></tr></thead>
+    <tbody>
+      <tr><td>Do you have a written environmental policy?</td><td class="mono">P01 · K01</td></tr>
+      <tr><td>Do you have a certified environmental management system (ISO 14001)?</td><td class="mono">P02 · K02</td></tr>
+      <tr><td>Do you have a written health and safety policy?</td><td class="mono">P03 · K16</td></tr>
+      <tr><td>Do you have a code of ethics or anti-corruption policy?</td><td class="mono">P04 · K19</td></tr>
+      <tr><td>Do you run a whistleblowing system?</td><td class="mono">P05 · K21</td></tr>
+      <tr><td>Do you have a supplier code of conduct?</td><td class="mono">P06 · K22</td></tr>
+      <tr><td>Any convictions or fines for corruption or bribery? How many, how much?</td><td class="mono">C01 · C02 · K20</td></tr>
+      <tr><td>Is a site within 1 km of a protected area such as Natura 2000?</td><td class="mono">T03 · K11</td></tr>
+      <tr><td>What is the site's total area, and how much is built-up or paved?</td><td class="mono">T01 · T02</td></tr>
+      <tr><td>Do you produce your own renewable energy?</td><td class="mono">E02 · E09</td></tr>
+      <tr><td>Why is a given invoice missing? Was a vehicle sold or bought?</td><td class="mono">anomalies</td></tr>
+      <tr><td>Water stress area, pollutant reporting duty, planned sustainability steps</td><td class="mono">context only</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">Read answers carefully. Tiszaút Trans says the Natura 2000 border is "about 400 metres" away, so T03 is <b>true</b>. Precízfém says the nearest is "about 6 km", so T03 is false.</p>
+</section>
+
+<section id="format">
+  <div class="eyebrow">Submission · FORMATUM.md</div>
+  <h2>Submission format</h2>
+  <div class="two">
+    <div style="display:flex;flex-direction:column;gap:8px;min-width:0"><h3>JSON (recommended)</h3>
+<pre>{
+  <span class="k">"formatum"</span>: <span class="s">"MKIK-ESG-2026"</span>,
+  <span class="k">"ceg"</span>: <span class="s">"04"</span>,
+  <span class="k">"ertekek"</span>: {
+    <span class="k">"E01"</span>: 244.032,
+    <span class="k">"E02"</span>: 0,
+    <span class="k">"T03"</span>: false,
+    <span class="k">"M01"</span>: 33
+    <span class="c" style="color:var(--muted)">… all 54 fields</span>
+  },
+  <span class="k">"anomaliak"</span>: [<span class="s">"MERTEKEGYSEG_MJ"</span>, <span class="s">"MERTEKEGYSEG_GJ"</span>],
+  <span class="k">"forrasok"</span>: {
+    <span class="k">"E01"</span>: <span class="s">"szamlak/villamos_energia/2025-01_….pdf – Elszámolt fogyasztás"</span>
+  }
+}</pre></div>
+    <div style="display:flex;flex-direction:column;gap:8px;min-width:0"><h3>CSV (alternative)</h3>
+<pre>#formatum;MKIK-ESG-2026
+#ceg;04
+mezo;ertek
+E01;244,032
+T03;nem
+M01;33
+#anomaliak;MERTEKEGYSEG_MJ,MERTEKEGYSEG_GJ</pre>
+      <p class="sub" style="font-size:13.5px">Semicolon-separated, UTF-8, with header. <code>#</code> rows are required metadata. Decimal comma or point both work. Booleans: <code>igen</code>/<code>nem</code> or <code>true</code>/<code>false</code>.</p>
+    </div>
+  </div>
+  <div class="tbl"><table>
+    <thead><tr><th>Rule</th><th>Consequence</th></tr></thead>
+    <tbody>
+      <tr><td>All 54 fields in <code>ertekek</code></td><td>A missing field scores 0</td></tr>
+      <tr><td>Unknown field ID</td><td><b style="color:var(--bad)">Upload rejected</b></td></tr>
+      <tr><td>Number sent as a string, e.g. <code>"244.032"</code></td><td><b style="color:var(--bad)">Upload rejected</b> as a type error</td></tr>
+      <tr><td><code>formatum</code> is always <code>"MKIK-ESG-2026"</code>; <code>ceg</code> is <code>01</code>–<code>04</code></td><td>Validated by the checker</td></tr>
+      <tr><td><code>anomaliak</code> may be empty; <code>forrasok</code> is optional free text</td><td>Used by the jury for spot checks</td></tr>
+    </tbody>
+  </table></div>
+  <h3>Check locally before uploading</h3>
+<pre>cd kimeneti_formatum
+python3 ellenorzo.py my_output.json                       <span style="color:var(--muted)"># format check only</span>
+python3 ellenorzo.py my_output.json ../fejlesztesi_referencia/01_Kovaszos_Kenyer_Kft_referencia.json</pre>
+  <p class="sub">The checker uses the same rule as the web upload. Sample company outputs (01–03) can be uploaded at any time during the event for instant per-field results. Company 04 opens only in the evaluation phase, and its results are published after judging closes.</p>
+</section>
+
+<section id="companies">
+  <div class="eyebrow">Test data</div>
+  <h2>Sample companies</h2>
+  <div class="cos" id="cos"></div>
+</section>
+
+<section id="checklist">
+  <div class="eyebrow">Before you submit</div>
+  <h2>Team checklist</h2>
+  <ul class="check" id="check"></ul>
+</section>
+</main>
+</div>
+
+<script>
+const DATA = {"fields": [{"id": "E01", "megnevezes": "Hálózatból vételezett villamos energia", "mertekegyseg": "MWh", "tipus": "szam", "tizedes": 3, "suly": 3, "hivatkozas": "VSME B3"}, {"id": "E02", "megnevezes": "Saját napelemes termelés, helyben felhasználva", "mertekegyseg": "MWh", "tipus": "szam", "tizedes": 3, "suly": 3, "hivatkozas": "VSME B3"}, {"id": "E03", "megnevezes": "Földgáz", "mertekegyseg": "MWh", "tipus": "szam", "tizedes": 3, "suly": 3, "hivatkozas": "VSME B3"}, {"id": "E04", "megnevezes": "Távhő", "mertekegyseg": "MWh", "tipus": "szam", "tizedes": 3, "suly": 3, "hivatkozas": "VSME B3"}, {"id": "E05", "megnevezes": "Gázolaj", "mertekegyseg": "MWh", "tipus": "szam", "tizedes": 3, "suly": 3, "hivatkozas": "VSME B3"}, {"id": "E06", "megnevezes": "Benzin", "mertekegyseg": "MWh", "tipus": "szam", "tizedes": 3, "suly": 3, "hivatkozas": "VSME B3"}, {"id": "E07", "megnevezes": "LPG / PB-gáz", "mertekegyseg": "MWh", "tipus": "szam", "tizedes": 3, "suly": 3, "hivatkozas": "VSME B3"}, {"id": "E08", "megnevezes": "Teljes energiafelhasználás", "mertekegyseg": "MWh", "tipus": "szam", "tizedes": 3, "suly": 3, "hivatkozas": "VSME B3 · kérdőív K03"}, {"id": "E09", "megnevezes": "Ebből megújuló", "mertekegyseg": "MWh", "tipus": "szam", "tizedes": 3, "suly": 3, "hivatkozas": "VSME B3"}, {"id": "E10", "megnevezes": "Ebből nem megújuló", "mertekegyseg": "MWh", "tipus": "szam", "tizedes": 3, "suly": 3, "hivatkozas": "VSME B3"}, {"id": "E11", "megnevezes": "Megújuló energia aránya", "mertekegyseg": "%", "tipus": "szam", "tizedes": 1, "suly": 3, "hivatkozas": "VSME B3 · kérdőív K04"}, {"id": "G01", "megnevezes": "Scope 1 kibocsátás", "mertekegyseg": "tCO2e", "tipus": "szam", "tizedes": 2, "suly": 3, "hivatkozas": "VSME B3 · kérdőív K05"}, {"id": "G02", "megnevezes": "Scope 2 kibocsátás (helyalapú)", "mertekegyseg": "tCO2e", "tipus": "szam", "tizedes": 2, "suly": 3, "hivatkozas": "VSME B3 · kérdőív K06"}, {"id": "G03", "megnevezes": "Scope 1 + 2 összesen", "mertekegyseg": "tCO2e", "tipus": "szam", "tizedes": 2, "suly": 3, "hivatkozas": "VSME B3"}, {"id": "G04", "megnevezes": "ÜHG-intenzitás", "mertekegyseg": "tCO2e / millió Ft árbevétel", "tipus": "szam", "tizedes": 4, "suly": 3, "hivatkozas": "VSME B3"}, {"id": "T01", "megnevezes": "Telephely összterülete", "mertekegyseg": "m²", "tipus": "egesz", "tizedes": 0, "suly": 1, "hivatkozas": "VSME B5"}, {"id": "T02", "megnevezes": "Beépített vagy burkolt terület", "mertekegyseg": "m²", "tipus": "egesz", "tizedes": 0, "suly": 1, "hivatkozas": "VSME B5"}, {"id": "T03", "megnevezes": "Telephely védett terület közelében (1 km-en belül)", "mertekegyseg": "–", "tipus": "logikai", "tizedes": null, "suly": 1, "hivatkozas": "VSME B5 · kérdőív K11"}, {"id": "V01", "megnevezes": "Vízkivétel", "mertekegyseg": "m³", "tipus": "egesz", "tizedes": 0, "suly": 1, "hivatkozas": "VSME B6 · kérdőív K07"}, {"id": "H01", "megnevezes": "Keletkezett hulladék összesen", "mertekegyseg": "t", "tipus": "szam", "tizedes": 3, "suly": 1, "hivatkozas": "VSME B7 · kérdőív K08"}, {"id": "H02", "megnevezes": "Ebből veszélyes", "mertekegyseg": "t", "tipus": "szam", "tizedes": 3, "suly": 1, "hivatkozas": "VSME B7 · kérdőív K09"}, {"id": "H03", "megnevezes": "Ebből nem veszélyes", "mertekegyseg": "t", "tipus": "szam", "tizedes": 3, "suly": 1, "hivatkozas": "VSME B7"}, {"id": "H04", "megnevezes": "Újrahasznosításra átadott (R2–R11)", "mertekegyseg": "t", "tipus": "szam", "tizedes": 3, "suly": 1, "hivatkozas": "VSME B7"}, {"id": "H05", "megnevezes": "Energetikai hasznosításra átadott (R1)", "mertekegyseg": "t", "tipus": "szam", "tizedes": 3, "suly": 1, "hivatkozas": "VSME B7"}, {"id": "H06", "megnevezes": "Ártalmatlanított (D kódok)", "mertekegyseg": "t", "tipus": "szam", "tizedes": 3, "suly": 1, "hivatkozas": "VSME B7"}, {"id": "H07", "megnevezes": "Újrahasznosítási arány", "mertekegyseg": "%", "tipus": "szam", "tizedes": 1, "suly": 1, "hivatkozas": "kérdőív K10"}, {"id": "M01", "megnevezes": "Létszám 2025.12.31-én", "mertekegyseg": "fő", "tipus": "egesz", "tizedes": 0, "suly": 1, "hivatkozas": "VSME B8 · kérdőív K12"}, {"id": "M02", "megnevezes": "Ebből férfi", "mertekegyseg": "fő", "tipus": "egesz", "tizedes": 0, "suly": 1, "hivatkozas": "VSME B8"}, {"id": "M03", "megnevezes": "Ebből nő", "mertekegyseg": "fő", "tipus": "egesz", "tizedes": 0, "suly": 1, "hivatkozas": "VSME B8"}, {"id": "M04", "megnevezes": "A nők aránya", "mertekegyseg": "%", "tipus": "szam", "tizedes": 1, "suly": 1, "hivatkozas": "kérdőív K13"}, {"id": "M05", "megnevezes": "Határozatlan idejű szerződéssel", "mertekegyseg": "fő", "tipus": "egesz", "tizedes": 0, "suly": 1, "hivatkozas": "VSME B8"}, {"id": "M06", "megnevezes": "Határozott idejű szerződéssel", "mertekegyseg": "fő", "tipus": "egesz", "tizedes": 0, "suly": 1, "hivatkozas": "VSME B8"}, {"id": "M07", "megnevezes": "Teljes munkaidős", "mertekegyseg": "fő", "tipus": "egesz", "tizedes": 0, "suly": 1, "hivatkozas": "VSME B8"}, {"id": "M08", "megnevezes": "Részmunkaidős", "mertekegyseg": "fő", "tipus": "egesz", "tizedes": 0, "suly": 1, "hivatkozas": "VSME B8"}, {"id": "M09", "megnevezes": "2025-ben kilépők", "mertekegyseg": "fő", "tipus": "egesz", "tizedes": 0, "suly": 1, "hivatkozas": "VSME B8"}, {"id": "M10", "megnevezes": "Fluktuáció", "mertekegyseg": "%", "tipus": "szam", "tizedes": 1, "suly": 1, "hivatkozas": "VSME B8"}, {"id": "S01", "megnevezes": "Munkabalesetek száma", "mertekegyseg": "db", "tipus": "egesz", "tizedes": 0, "suly": 1, "hivatkozas": "VSME B9 · kérdőív K14"}, {"id": "S02", "megnevezes": "Halálos munkabalesetek", "mertekegyseg": "db", "tipus": "egesz", "tizedes": 0, "suly": 1, "hivatkozas": "VSME B9 · kérdőív K15"}, {"id": "S03", "megnevezes": "Ledolgozott órák", "mertekegyseg": "óra", "tipus": "egesz", "tizedes": 0, "suly": 1, "hivatkozas": "VSME B9"}, {"id": "S04", "megnevezes": "Baleseti ráta", "mertekegyseg": "eset / 1 000 000 óra", "tipus": "szam", "tizedes": 2, "suly": 1, "hivatkozas": "VSME B9"}, {"id": "J01", "megnevezes": "Minden munkavállaló legalább minimálbért kap", "mertekegyseg": "–", "tipus": "logikai", "tizedes": null, "suly": 1, "hivatkozas": "VSME B10"}, {"id": "J02", "megnevezes": "Nemek közötti bérszakadék", "mertekegyseg": "%", "tipus": "szam", "tizedes": 1, "suly": 1, "hivatkozas": "VSME B10"}, {"id": "J03", "megnevezes": "Kollektív szerződés lefedettsége", "mertekegyseg": "%", "tipus": "szam", "tizedes": 1, "suly": 1, "hivatkozas": "VSME B10 · kérdőív K17"}, {"id": "J04", "megnevezes": "Átlagos képzési óra – férfiak", "mertekegyseg": "óra/fő", "tipus": "szam", "tizedes": 1, "suly": 1, "hivatkozas": "VSME B10"}, {"id": "J05", "megnevezes": "Átlagos képzési óra – nők", "mertekegyseg": "óra/fő", "tipus": "szam", "tizedes": 1, "suly": 1, "hivatkozas": "VSME B10"}, {"id": "J06", "megnevezes": "Átlagos képzési óra – összesen", "mertekegyseg": "óra/fő", "tipus": "szam", "tizedes": 1, "suly": 1, "hivatkozas": "kérdőív K18"}, {"id": "C01", "megnevezes": "Korrupció/vesztegetés miatti elítélések", "mertekegyseg": "db", "tipus": "egesz", "tizedes": 0, "suly": 1, "hivatkozas": "VSME B11"}, {"id": "C02", "megnevezes": "Korrupció/vesztegetés miatti bírságok", "mertekegyseg": "Ft", "tipus": "egesz", "tizedes": 0, "suly": 1, "hivatkozas": "VSME B11"}, {"id": "P01", "megnevezes": "Írásos környezetvédelmi szabályzat", "mertekegyseg": "–", "tipus": "logikai", "tizedes": null, "suly": 1, "hivatkozas": "VSME B2 · kérdőív K01"}, {"id": "P02", "megnevezes": "ISO 14001 tanúsítás", "mertekegyseg": "–", "tipus": "logikai", "tizedes": null, "suly": 1, "hivatkozas": "VSME B2 · kérdőív K02"}, {"id": "P03", "megnevezes": "Írásos munkavédelmi szabályzat", "mertekegyseg": "–", "tipus": "logikai", "tizedes": null, "suly": 1, "hivatkozas": "kérdőív K16"}, {"id": "P04", "megnevezes": "Etikai kódex / korrupcióellenes szabályzat", "mertekegyseg": "–", "tipus": "logikai", "tizedes": null, "suly": 1, "hivatkozas": "kérdőív K19"}, {"id": "P05", "megnevezes": "Visszaélés-bejelentési rendszer", "mertekegyseg": "–", "tipus": "logikai", "tizedes": null, "suly": 1, "hivatkozas": "kérdőív K21"}, {"id": "P06", "megnevezes": "Beszállítói magatartási kódex", "mertekegyseg": "–", "tipus": "logikai", "tizedes": null, "suly": 1, "hivatkozas": "kérdőív K22"}], "refs": {"01": {"v": {"E01": 78.512, "E02": 0.0, "E03": 402.44, "E04": 0.0, "E05": 96.0685, "E06": 10.353069999999999, "E07": 0.0, "E08": 587.37357, "E09": 0.0, "E10": 587.37357, "E11": 0.0, "G01": 109.475188, "G02": 18.057760000000002, "G03": 127.532948, "G04": 0.4082360691421255, "T01": 1850, "T02": 1420, "T03": false, "V01": 733, "H01": 19.432, "H02": 0.0, "H03": 19.432, "H04": 13.254, "H05": 0.0, "H06": 6.178, "H07": 68.20708110333472, "M01": 18, "M02": 12, "M03": 6, "M04": 33.33333333333333, "M05": 14, "M06": 4, "M07": 17, "M08": 1, "M09": 3, "M10": 16.216216216216218, "S01": 1, "S02": 0, "S03": 34227, "S04": 29.21670026587197, "J01": true, "J02": 11.004482136547063, "J03": 0.0, "J04": 15.666666666666666, "J05": 13.333333333333334, "J06": 14.88888888888889, "C01": 0, "C02": 0, "P01": false, "P02": false, "P03": true, "P04": false, "P05": false, "P06": false}, "a": ["HELYESBITO_SZAMLA", "HIANYZO_SZAMLA"]}, "02": {"v": {"E01": 432.149, "E02": 47.644, "E03": 222.71, "E04": 0.0, "E05": 29.293, "E06": 21.929634999999998, "E07": 12.217600000000001, "E08": 765.943235, "E09": 47.644, "E10": 718.299235, "E11": 6.220304302315563, "G01": 61.15234150000001, "G02": 99.39427, "G03": 160.5466115, "G04": 0.20454403299783414, "T01": 6200, "T02": 4300, "T03": false, "V01": 1401, "H01": 65.324, "H02": 5.357, "H03": 59.967, "H04": 54.689, "H05": 0.772, "H06": 9.863, "H07": 83.71961300593962, "M01": 42, "M02": 33, "M03": 9, "M04": 21.428571428571427, "M05": 35, "M06": 7, "M07": 42, "M08": 0, "M09": 4, "M10": 9.63855421686747, "S01": 2, "S02": 0, "S03": 77831, "S04": 25.696701828320336, "J01": true, "J02": 20.06050676583535, "J03": 92.85714285714286, "J04": 14.909090909090908, "J05": 17.77777777777778, "J06": 15.523809523809524, "C01": 0, "C02": 0, "P01": true, "P02": false, "P03": true, "P04": true, "P05": false, "P06": true}, "a": ["KIUGRO_ERTEK", "MERTEKEGYSEG_DARAB_KG", "MERTEKEGYSEG_TONNA", "NEM_UZEMANYAG_TETEL"]}, "03": {"v": {"E01": 28.5615, "E02": 0.0, "E03": 47.739, "E04": 0.0, "E05": 3440.6247, "E06": 13.454531999999999, "E07": 0.0, "E08": 3530.379732, "E09": 0.0, "E10": 3530.379732, "E11": 0.0, "G01": 928.2648293999999, "G02": 6.569145000000001, "G03": 934.8339744, "G04": 1.4561276859813084, "T01": 9800, "T02": 7600, "T03": true, "V01": 411, "H01": 13.684, "H02": 3.702, "H03": 9.982, "H04": 10.598, "H05": 0.0, "H06": 3.086, "H07": 77.44811458637825, "M01": 26, "M02": 24, "M03": 2, "M04": 7.6923076923076925, "M05": 25, "M06": 1, "M07": 26, "M08": 0, "M09": 5, "M10": 18.867924528301888, "S01": 1, "S02": 0, "S03": 51166, "S04": 19.544228589297582, "J01": true, "J02": 15.272421237513264, "J03": 0.0, "J04": 13.666666666666666, "J05": 16.0, "J06": 13.846153846153847, "C01": 0, "C02": 0, "P01": true, "P02": true, "P03": true, "P04": true, "P05": false, "P06": false}, "a": ["FLOTTA_VALTOZAS", "IDOSZAK_ATNYULIK", "NEM_UZEMANYAG_TETEL", "SZKENNELT_DOKUMENTUM"]}}, "anom": [{"kod": "HIANYZO_SZAMLA", "jelentes": "Egy időszak számlája hiányzik"}, {"kod": "HELYESBITO_SZAMLA", "jelentes": "Helyesbítő számla – nem szabad kétszer beszámítani"}, {"kod": "IDOSZAK_ATNYULIK", "jelentes": "A számla időszaka átnyúlik a tárgyéven"}, {"kod": "KIUGRO_ERTEK", "jelentes": "Szokatlanul magas vagy alacsony havi érték"}, {"kod": "SZKENNELT_DOKUMENTUM", "jelentes": "Csak képként elérhető dokumentum (OCR kell)"}, {"kod": "NEM_UZEMANYAG_TETEL", "jelentes": "Nem üzemanyag tétel az üzemanyag-kivonaton"}, {"kod": "FLOTTA_VALTOZAS", "jelentes": "Év közben megszűnt vagy új jármű"}, {"kod": "MERTEKEGYSEG_MJ", "jelentes": "MJ-ban elszámolt gáz"}, {"kod": "MERTEKEGYSEG_GJ", "jelentes": "GJ-ban elszámolt távhő"}, {"kod": "MERTEKEGYSEG_TONNA", "jelentes": "Tonnában megadott hulladéktétel"}, {"kod": "MERTEKEGYSEG_DARAB_KG", "jelentes": "Darabszámban (palack) számlázott PB-gáz"}, {"kod": "MINIMALBER_ALATT", "jelentes": "Munkavállaló alapbére a minimálbér alatt"}]};
+const GROUPS = {
+  E:["Energy","var(--c-E)"], G:["GHG emissions","var(--c-G)"], T:["Land & biodiversity","var(--c-T)"],
+  V:["Water","var(--c-V)"], H:["Waste","var(--c-H)"], M:["Workforce","var(--c-M)"],
+  S:["Health & safety","var(--c-S)"], J:["Pay & training","var(--c-J)"], C:["Anti-corruption","var(--c-C)"], P:["Policies","var(--c-P)"]
+};
+const EN = {
+E01:["Grid electricity purchased","Sum grid kWh on all 2025 electricity invoices ÷ 1000. Rebuild a missing month from meter readings."],
+E02:["Own solar, used on site","Solar production minus what was fed into the grid (egyeb/ sheet)."],
+E03:["Natural gas","Billed kWh. MJ ÷ 3.6, or m³ × calorific value ÷ 3.6. Use corrected invoice only."],
+E04:["District heating","GJ × 277.78 kWh ÷ 1000."],
+E05:["Diesel","Litres × 10.0 kWh. Skip AdBlue and shop items. Include sold vehicles' fuel."],
+E06:["Petrol","Litres × 9.1 kWh."],
+E07:["LPG / PB gas","Litres × 6.9 kWh, or bottles × 11.5 kg × 12.8 kWh."],
+E08:["Total energy use","E01 + E02 + E03 + E04 + E05 + E06 + E07."],
+E09:["of which renewable","E02 + grid power with guarantee of origin."],
+E10:["of which non-renewable","E08 − E09."],
+E11:["Renewable share","E09 ÷ E08 × 100."],
+G01:["Scope 1 emissions","Gas kWh × 0.202 + diesel L × 2.66 + petrol L × 2.31 + LPG; kg ÷ 1000."],
+G02:["Scope 2 (location-based)","Grid kWh × 0.23 + district heat kWh × 0.18; kg ÷ 1000. Green contract doesn't reduce it."],
+G03:["Scope 1 + 2 total","G01 + G02."],
+G04:["GHG intensity","G03 ÷ net revenue in million Ft (00_cegadatok.json)."],
+T01:["Total site area","From company data / owner."],
+T02:["Built-up or paved area","From company data / owner."],
+T03:["Site within 1 km of protected area","Ask the owner."],
+V01:["Water withdrawal","Sum m³ on the quarterly water bills."],
+H01:["Total waste generated","Sum of transfer certificates, in tonnes (watch kg vs t)."],
+H02:["of which hazardous","Waste codes with *."],
+H03:["of which non-hazardous","H01 − H02."],
+H04:["Sent for recycling (R2–R11)","Sum where treatment code is R2–R11."],
+H05:["Sent for energy recovery (R1)","Sum where treatment code is R1."],
+H06:["Disposed (D codes)","Sum where treatment code starts with D."],
+H07:["Recycling rate","H04 ÷ H01 × 100."],
+M01:["Headcount on 31 Dec 2025","Employees without a leave date before year end."],
+M02:["of which male","Year-end staff, gender = férfi."],
+M03:["of which female","Year-end staff, gender = nő."],
+M04:["Share of women","M03 ÷ M01 × 100."],
+M05:["Permanent contracts","Year-end staff, contract = határozatlan."],
+M06:["Fixed-term contracts","Year-end staff, contract = határozott."],
+M07:["Full-time","Year-end staff, 40 weekly hours."],
+M08:["Part-time","Year-end staff, under 40 weekly hours."],
+M09:["Leavers in 2025","Leave date within 2025."],
+M10:["Turnover","M09 ÷ ((1 Jan headcount + M01) ÷ 2) × 100."],
+S01:["Work accidents","Register entries with ≥ 1 lost day. First aid only doesn't count."],
+S02:["Fatal accidents","From accident register."],
+S03:["Hours worked","Sum of the monthly hours sheet."],
+S04:["Accident rate","S01 ÷ S03 × 1 000 000."],
+J01:["Everyone earns ≥ minimum wage","Base pay ≥ 290 800 × weekly h ÷ 40 for every year-end employee."],
+J02:["Gender pay gap","(male avg hourly − female avg hourly) ÷ male avg hourly × 100."],
+J03:["Collective agreement coverage","Year-end staff covered ÷ M01 × 100."],
+J04:["Avg training hours, men","Year-end male staff average."],
+J05:["Avg training hours, women","Year-end female staff average."],
+J06:["Avg training hours, all","Year-end staff average."],
+C01:["Corruption convictions","Ask the owner."],
+C02:["Corruption fines","Ask the owner (Ft)."],
+P01:["Written environmental policy","Ask the owner."],
+P02:["ISO 14001 certified","Ask the owner."],
+P03:["Written H&S policy","Ask the owner."],
+P04:["Code of ethics / anti-corruption","Ask the owner."],
+P05:["Whistleblowing system","Ask the owner."],
+P06:["Supplier code of conduct","Ask the owner."]
+};
+const ANOM = {
+HIANYZO_SZAMLA:["Missing invoice","Rebuild from meter readings on neighbouring invoices; otherwise flag to the user."],
+HELYESBITO_SZAMLA:["Corrective invoice","Use the corrected quantity only. Don't double count."],
+IDOSZAK_ATNYULIK:["Period crosses the year","Split pro rata by days; keep only the 2025 share."],
+KIUGRO_ERTEK:["Outlier month","Flag it and check against neighbouring months and meter readings."],
+SZKENNELT_DOKUMENTUM:["Scanned document","Image only. OCR it (e.g. 03's Aug fuel statement, 3 JPG pages)."],
+NEM_UZEMANYAG_TETEL:["Non-fuel item on fuel card","Exclude AdBlue, car wash, screen wash, shop items."],
+FLOTTA_VALTOZAS:["Fleet change","Vehicle sold or added mid-year. Its 2025 fuel still counts."],
+MERTEKEGYSEG_MJ:["Gas billed in MJ","kWh = MJ ÷ 3.6."],
+MERTEKEGYSEG_GJ:["District heat in GJ","kWh = GJ × 277.78."],
+MERTEKEGYSEG_TONNA:["Waste item in tonnes","Normalise kg and t before summing."],
+MERTEKEGYSEG_DARAB_KG:["LPG billed per bottle","bottles × 11.5 kg, then the kg factor."],
+MINIMALBER_ALATT:["Below minimum wage","Someone's base pay is under the pro-rated minimum. J01 = false."]
+};
+const COS = [
+ {id:"01",name:"Kovászos Kenyér Kft.",what:"Bakery, Kecskemét · NACE 1071",rev:"312.4",story:"Gas ovens, small delivery fleet. May electricity bill lost; one gas invoice corrected."},
+ {id:"02",name:"Precízfém Kft.",what:"Metalworking · NACE 2562",rev:"784.9",story:"50 kWp rooftop solar, LPG forklifts billed per bottle, hazardous waste."},
+ {id:"03",name:"Tiszaút Trans Kft.",what:"Road freight · NACE 4941",rev:"642.0",story:"Diesel dominates. One tractor sold 30 Jun. Scanned August statement. 400 m from Natura 2000."},
+];
+
+const fmt=(v,f)=>{
+  if(typeof v==="boolean") return `<span class="${v?"bool-t":"bool-f"}">${v?"true":"false"}</span>`;
+  if(v==null) return "–";
+  const d=f.tizedes||0;
+  return Number(v).toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d});
+};
+const typeLbl={szam:"number",egesz:"integer",logikai:"boolean"};
+
+function renderFields(group,q){
+  q=(q||"").toLowerCase();
+  const rows=DATA.fields.filter(f=>(!group||f.id[0]===group)&&(!q||(f.id+f.megnevezes+EN[f.id][0]+EN[f.id][1]).toLowerCase().includes(q)));
+  document.getElementById("ftable").innerHTML=rows.map(f=>{
+    const g=GROUPS[f.id[0]];
+    return `<tr><td><span class="fid"><i style="background:${g[1]}"></i>${f.id}</span>${f.suly===3?' <span class="w3">×3</span>':''}<br><b>${EN[f.id][0]}</b><span class="hu">${f.megnevezes}</span></td>
+    <td>${f.mertekegyseg}</td><td class="mono" style="white-space:nowrap">${typeLbl[f.tipus]}${f.tizedes!=null?" · "+f.tizedes:""}</td>
+    <td class="how">${EN[f.id][1]}<span class="hu">${f.hivatkozas}</span></td>
+    ${["01","02","03"].map(c=>`<td class="n">${fmt(DATA.refs[c].v[f.id],f)}</td>`).join("")}</tr>`;
+  }).join("")||`<tr><td colspan="7" class="sub">No field matches “${q}”.</td></tr>`;
+}
+let curG="";
+const fl=document.getElementById("filters");
+fl.innerHTML=`<button class="chip" aria-pressed="true" data-g="">All 54</button>`+
+  Object.entries(GROUPS).map(([k,[n,c]])=>`<button class="chip" aria-pressed="false" data-g="${k}"><i style="background:${c}"></i>${k} · ${n}</button>`).join("")+
+  `<input id="q" type="search" placeholder="Search fields…" aria-label="Search fields">`;
+fl.addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;curG=b.dataset.g;fl.querySelectorAll(".chip").forEach(x=>x.setAttribute("aria-pressed",x===b));renderFields(curG,document.getElementById("q").value)});
+document.getElementById("q").addEventListener("input",e=>renderFields(curG,e.target.value));
+renderFields("");
+
+document.getElementById("atable").innerHTML=DATA.anom.map(a=>`<tr><td class="fid">${a.kod}</td><td><b>${ANOM[a.kod][0]}</b><span class="hu">${a.jelentes}</span></td><td class="how">${ANOM[a.kod][1]}</td>${["01","02","03"].map(c=>`<td class="n">${DATA.refs[c].a.includes(a.kod)?'<span class="bool-t">✓</span>':'<span class="bool-f">·</span>'}</td>`).join("")}</tr>`).join("");
+
+document.getElementById("cos").innerHTML=COS.map(c=>{const v=DATA.refs[c.id].v;return `<div class="co"><span class="id">ceg ${c.id}</span><h3>${c.name}</h3><p class="sub" style="font-size:13px">${c.what}</p><p style="font-size:13.5px">${c.story}</p>
+<dl><dt>Revenue</dt><dd>${c.rev} M Ft</dd><dt>Headcount</dt><dd>${v.M01}</dd><dt>Total energy</dt><dd>${v.E08.toFixed(1)} MWh</dd><dt>Scope 1 + 2</dt><dd>${v.G03.toFixed(1)} t</dd><dt>Intensity</dt><dd>${v.G04.toFixed(3)}</dd></dl>
+<div class="pills">${DATA.refs[c.id].a.map(x=>`<span class="pill">${x}</span>`).join("")}</div></div>`}).join("")+
+`<div class="co hidden"><span class="id">ceg 04 · hidden</span><h3>PapírPont Nyomda Kft.</h3><p class="sub" style="font-size:13px">Printing company</p><p style="font-size:13.5px">Its documents arrive at evaluation time. The format example for company 04 lists <code>MERTEKEGYSEG_MJ</code> and <code>MERTEKEGYSEG_GJ</code>, neither of which appears in the samples. So does <code>MINIMALBER_ALATT</code>. Test gas in MJ, district heat (E04) and a below-minimum-wage employee before evaluation.</p></div>`;
+
+const CHECK=["Output contains all 54 fields and no unknown IDs","Numbers are JSON numbers, not strings","Intermediate values are never rounded","Corrective invoices replace, never add","Year-crossing invoices are split by days","Missing months are rebuilt from meter readings","AdBlue, car wash and shop items are excluded from fuel","Gas in MJ ÷ 3.6, district heat GJ × 277.78, LPG bottles × 11.5 kg","Only on-site solar counts; fed-in power doesn't","Scope 2 is location-based, green contracts ignored","Waste kg and t are normalised; * codes are hazardous","Headcount is as of 31 Dec; first-aid-only events aren't accidents","Owner questions are asked interactively, not read from the file","The question set is configurable for the official questionnaire","Anomaly codes and source notes are filled in for the jury","ellenorzo.py passes against all three references"];
+const ck=document.getElementById("check");let saved={};try{saved=JSON.parse(localStorage.getItem("esgck")||"{}")}catch(e){}
+ck.innerHTML=CHECK.map((t,i)=>`<li><input type="checkbox" id="ck${i}" ${saved[i]?"checked":""}><label for="ck${i}">${t}</label></li>`).join("");
+ck.addEventListener("change",e=>{saved[e.target.id.slice(2)]=e.target.checked;try{localStorage.setItem("esgck",JSON.stringify(saved))}catch(err){}});
+
+const links=[...document.querySelectorAll("#toc a")];
+const io=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){links.forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+en.target.id))}}),{rootMargin:"-20% 0px -70% 0px"});
+links.forEach(a=>{const s=document.querySelector(a.getAttribute("href"));if(s)io.observe(s)});
+</script>
+
+</body>
+</html>

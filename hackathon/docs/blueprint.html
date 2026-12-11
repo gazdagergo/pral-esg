@@ -1,0 +1,686 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+</head>
+<body>
+<title>ESG Assistant Blueprint</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: one architectural drawing sheet. Title block, the main system drawing with red-ink revision markers, then three supporting sheets (paper trail, cascade simulator, schedule). Deliberately single-theme: blueprint paper. */
+:root{
+  color-scheme:dark;
+  --paper:#0b2440; --paper-2:#0f2d50; --paper-3:#143a64;
+  --grid:rgba(150,195,255,.07); --grid-2:rgba(150,195,255,.14);
+  --ink:#e8f1ff; --dim:#8fb0d6; --line:#6f9fd6;
+  --cyan:#7fdcff; --red:#ff5d4f; --amber:#ffc65c; --green:#6fe3a1;
+  --display:"Barlow Condensed","Arial Narrow",sans-serif;
+  --body:"IBM Plex Sans",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 15px/1.55 var(--body);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px),linear-gradient(var(--grid-2) 1px,transparent 1px),linear-gradient(90deg,var(--grid-2) 1px,transparent 1px);
+  background-size:20px 20px,20px 20px,100px 100px,100px 100px}
+.sheet{max-width:1240px;margin:0 auto;padding-inline:20px;padding-block:28px 80px;display:flex;flex-direction:column;gap:56px}
+@media (max-width:600px){.sheet{padding-inline:16px}}
+h1,h2,h3{font-family:var(--display);font-weight:600;letter-spacing:.01em;margin:0;line-height:1.05;text-wrap:balance}
+h2{font-size:34px;text-transform:uppercase}
+h3{font-size:21px}
+p{margin:0}
+.lbl{font:500 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+.sub{color:var(--dim);max-width:70ch}
+code{font:500 .88em var(--mono);color:var(--cyan)}
+:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+button{font:inherit;color:inherit}
+
+/* title block */
+.tb{display:grid;grid-template-columns:minmax(0,1fr) auto;border:1.5px solid var(--line)}
+.tb .main{padding:20px 22px;display:flex;flex-direction:column;gap:10px;border-right:1.5px solid var(--line);min-width:0}
+.tb h1{font-size:clamp(36px,6vw,64px);font-weight:700;text-transform:uppercase;line-height:.95}
+.tb h1 em{font-style:normal;color:var(--cyan)}
+.tb .meta{display:grid;grid-template-columns:auto auto;font:500 12px var(--mono)}
+.tb .meta div{padding:8px 14px;border-bottom:1px solid var(--line)}
+.tb .meta div:nth-child(odd){color:var(--dim);border-right:1px solid var(--line)}
+.tb .meta div:nth-last-child(-n+2){border-bottom:0}
+@media (max-width:760px){.tb{grid-template-columns:minmax(0,1fr)}.tb .main{border-right:0;border-bottom:1.5px solid var(--line)}}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font:500 12px var(--mono);color:var(--dim)}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.legend i{display:inline-block;width:14px;height:3px}
+
+/* drawing */
+.drawing{border:1.5px solid var(--line);background:rgba(11,36,64,.6);position:relative}
+.dbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line)}
+.btn{background:transparent;border:1px solid var(--line);padding:6px 12px;font:600 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;cursor:pointer;color:var(--ink)}
+.btn:hover{border-color:var(--cyan);color:var(--cyan)}
+.btn.on{background:var(--cyan);color:var(--paper);border-color:var(--cyan)}
+.caption{flex:1 1 300px;min-width:0;font:500 13px var(--mono);color:var(--amber);min-height:20px}
+.svgwrap{overflow-x:auto}
+svg.bp{display:block;width:100%;min-width:920px;height:auto}
+svg text{font-family:var(--mono);fill:var(--ink)}
+.box{fill:var(--paper-2);stroke:var(--line);stroke-width:1.3}
+.ghost .box{stroke-dasharray:5 4;fill:transparent}
+.t1{font-size:12.5px;font-weight:600}
+.t2{font-size:10px;fill:var(--dim)}
+.t3{font-family:var(--display)!important;font-size:22px;font-weight:600;letter-spacing:.04em}
+.wire{fill:none;stroke:var(--line);stroke-width:1.3;opacity:.75}
+.wire.h{stroke:var(--amber);stroke-dasharray:4 4}
+.g{transition:opacity .35s}
+.dimmed .g:not(.lit){opacity:.15}
+.pk{fill:var(--cyan)}
+.pk.h{fill:var(--amber)}
+.mk{cursor:pointer}
+.mk polygon{fill:var(--paper);stroke:var(--red);stroke-width:2}
+.mk text{fill:var(--red);font-size:11px;font-weight:600;text-anchor:middle}
+.mk .ring{fill:none;stroke:var(--red);stroke-width:1.5;opacity:0;transform-box:fill-box;transform-origin:center;animation:ping 2.4s infinite}
+.mk:hover polygon,.mk.sel polygon{fill:var(--red)}
+.mk:hover text,.mk.sel text{fill:var(--paper)}
+@keyframes ping{0%{opacity:.8;transform:scale(.6)}80%,100%{opacity:0;transform:scale(2.2)}}
+.hidemk .mk{display:none}
+@media (prefers-reduced-motion:reduce){.mk .ring{animation:none}}
+
+/* redline panel */
+.rl{display:grid;grid-template-columns:260px minmax(0,1fr);border-top:1px solid var(--line)}
+@media (max-width:820px){.rl{grid-template-columns:minmax(0,1fr)}}
+.idx{border-right:1px solid var(--line);max-height:520px;overflow:auto}
+@media (max-width:820px){.idx{border-right:0;border-bottom:1px solid var(--line);max-height:220px}}
+.idx button{display:flex;gap:10px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid rgba(111,159,214,.25);padding:9px 14px;cursor:pointer;font:500 13px var(--body);align-items:baseline}
+.idx button b{font:600 12px var(--mono);color:var(--red);min-width:24px}
+.idx button:hover{background:var(--paper-2)}
+.idx button.sel{background:var(--paper-3)}
+.det{padding:20px 22px;display:flex;flex-direction:column;gap:16px;min-width:0}
+.det .hd{display:flex;gap:14px;align-items:flex-start}
+.delta{flex:none;width:44px;height:40px;display:grid;place-items:center;font:700 15px var(--mono);color:var(--paper);background:var(--red);clip-path:polygon(50% 0,100% 100%,0 100%);padding-top:12px}
+.det h3{font-size:28px}
+.sev{font:600 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;padding:2px 8px;border:1px solid}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media (max-width:700px){.cols{grid-template-columns:minmax(0,1fr)}}
+.cell{border:1px solid rgba(111,159,214,.4);padding:12px 14px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.cell.bad{border-color:var(--red)}
+.cell.bad .lbl{color:var(--red)}
+.ex{background:var(--paper-3);border-left:3px solid var(--cyan);padding:12px 14px;font:13px/1.6 var(--mono);overflow-x:auto}
+.ex .r{color:var(--red)}.ex .g2{color:var(--green)}.ex .a{color:var(--amber)}
+.ftags{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.ft{font:600 11px var(--mono);padding:2px 6px;border:1px solid var(--line)}
+.ft.w3{border-color:var(--amber);color:var(--amber)}
+.risk{font:600 13px var(--mono);color:var(--red);margin-left:6px}
+
+/* cast */
+.cast{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.who{border:1px solid var(--line);padding:14px 16px;display:flex;flex-direction:column;gap:6px;background:rgba(15,45,80,.7)}
+.who .lbl{color:var(--cyan)}
+.who.h .lbl{color:var(--amber)}
+.who.r .lbl{color:var(--red)}
+
+/* paper trail */
+.tabs{display:flex;flex-wrap:wrap;gap:6px}
+.trail{border:1.5px solid var(--line);overflow-x:auto;background:rgba(11,36,64,.6)}
+.tg{display:grid;grid-template-columns:150px repeat(13,minmax(44px,1fr));min-width:780px}
+.tg>div{border-bottom:1px solid rgba(111,159,214,.25);border-right:1px solid rgba(111,159,214,.12);padding:6px 4px;min-height:44px;display:flex;align-items:center;justify-content:center;font:500 11px var(--mono)}
+.tg .rh{justify-content:flex-start;padding-left:12px;font:600 12px var(--mono);color:var(--ink)}
+.tg .ch{color:var(--dim);min-height:30px}
+.tg .ch.prev{color:var(--red)}
+.d{width:100%;height:24px;display:flex;align-items:center;justify-content:center;font:600 10px var(--mono);cursor:default;position:relative}
+.d.ok{background:rgba(127,220,255,.16);border:1px solid rgba(127,220,255,.45)}
+.d.miss{border:1.5px dashed var(--red);color:var(--red)}
+.d.corr{background:rgba(127,220,255,.16);border:1px solid var(--red);color:var(--red);box-shadow:3px -3px 0 -1px var(--paper),3px -3px 0 0 var(--red)}
+.d.cross{background:repeating-linear-gradient(90deg,rgba(255,93,79,.25) 0 50%,rgba(127,220,255,.16) 50% 100%);border:1px solid var(--red);color:var(--ink)}
+.d.scan{background:repeating-linear-gradient(45deg,rgba(255,198,92,.35) 0 4px,transparent 4px 8px);border:1px solid var(--amber);color:var(--amber)}
+.d.out{background:rgba(255,198,92,.2);border:1px solid var(--amber);color:var(--amber)}
+.d.nf::after{content:"";position:absolute;top:3px;right:3px;width:6px;height:6px;border-radius:50%;background:var(--red)}
+.d.flt{border-right:3px solid var(--amber)}
+.tkey{display:flex;flex-wrap:wrap;gap:14px;font:500 12px var(--mono);color:var(--dim);padding:10px 14px;border-top:1px solid var(--line)}
+.tkey span{display:inline-flex;gap:6px;align-items:center}
+.tkey .d{width:28px;height:14px}
+.tnote{padding:12px 14px;border-top:1px solid var(--line);font-size:14px;min-height:46px}
+
+/* simulator */
+.sim{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:0;border:1.5px solid var(--line);background:rgba(11,36,64,.6)}
+@media (max-width:860px){.sim{grid-template-columns:minmax(0,1fr)}}
+.mist{padding:14px;display:flex;flex-direction:column;gap:4px;border-right:1px solid var(--line);min-width:0}
+@media (max-width:860px){.mist{border-right:0;border-bottom:1px solid var(--line)}}
+.mist label{display:flex;gap:10px;align-items:flex-start;padding:7px 8px;cursor:pointer;font-size:14px}
+.mist label:hover{background:var(--paper-2)}
+.mist input{accent-color:var(--red);margin-top:4px;flex:none}
+.mist small{display:block;color:var(--dim);font:11px var(--mono)}
+.board{padding:16px;display:flex;flex-direction:column;gap:14px}
+.gauge{display:flex;align-items:baseline;gap:8px}
+.gauge b{font:700 64px/1 var(--display);font-variant-numeric:tabular-nums;color:var(--green);transition:color .3s}
+.gauge span{font:500 13px var(--mono);color:var(--dim)}
+.meter{height:8px;background:var(--paper-3);position:relative}
+.meter i{position:absolute;inset:0 auto 0 0;background:var(--green);transition:width .5s,background .3s}
+.fgrid{display:flex;flex-direction:column;gap:6px}
+.frow{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+.frow .k{font:600 11px var(--mono);color:var(--dim);width:14px}
+.fc{font:600 9.5px var(--mono);padding:3px 0;width:34px;text-align:center;border:1px solid rgba(111,159,214,.5);color:var(--dim);transition:background .3s,color .3s,border-color .3s}
+.fc.w3{border-color:var(--amber);color:var(--amber)}
+.fc.hit{background:var(--red);border-color:var(--red);color:var(--paper);animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-2px)}75%{transform:translateX(2px)}}
+.rej{font:700 14px var(--mono);color:var(--red);letter-spacing:.06em}
+
+/* schedule */
+.sched{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1.5px solid var(--line)}
+@media (max-width:760px){.sched{grid-template-columns:minmax(0,1fr)}}
+.ph{padding:16px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:8px;position:relative}
+.ph:last-child{border-right:0}
+@media (max-width:760px){.ph{border-right:0;border-bottom:1px solid var(--line)}}
+.ph .n{font:700 40px/1 var(--display);color:var(--paper-3);-webkit-text-stroke:1px var(--line)}
+.ph p{font-size:14px;color:var(--dim)}
+.ph p b{color:var(--ink);font-weight:600}
+</style>
+
+<div class="sheet">
+
+<header class="tb">
+  <div class="main">
+    <span class="lbl">MKIK AI hackathon · Task 1 · system drawing</span>
+    <h1>From a shoebox of invoices to <em>54 exact numbers</em></h1>
+    <p class="sub">A small company has a year of paperwork scattered across utilities, fuel cards, contractors and payroll. A big customer wants its ESG data. Your tool sits in the middle. The red triangles mark where it can go wrong. Click any of them.</p>
+    <div class="legend">
+      <span><i style="background:var(--cyan)"></i>documents flowing</span>
+      <span><i style="background:var(--amber)"></i>human conversation</span>
+      <span><i style="background:var(--red)"></i>redline: pain point</span>
+      <span><i style="background:var(--line);height:1px;border-top:1px dashed var(--line)"></i>not in samples, maybe in 04</span>
+    </div>
+  </div>
+  <div class="meta">
+    <div>DWG</div><div>MKIK-ESG-2026</div>
+    <div>Period</div><div>2025-01-01 → 12-31</div>
+    <div>Outputs</div><div>54 fields</div>
+    <div>Auto score</div><div>30 pts</div>
+    <div>Redlines</div><div id="rlcount">16</div>
+    <div>Sheet</div><div>1 of 4</div>
+  </div>
+</header>
+
+<section style="display:flex;flex-direction:column;gap:14px">
+  <div class="drawing" id="drawing">
+    <div class="dbar">
+      <button class="btn" id="play" type="button">▶ Walk me through it</button>
+      <button class="btn" id="toggleMk" type="button">Hide redlines</button>
+      <div class="caption" id="caption">Press play for a guided tour, or click a red triangle.</div>
+    </div>
+    <div class="svgwrap"><svg class="bp" id="bp" viewBox="0 0 1200 640" role="img" aria-label="System drawing: document sources feed the ESG assistant, which talks to the owner and produces a scored output"></svg></div>
+    <div class="rl">
+      <div class="idx" id="idx" aria-label="Redline index"></div>
+      <div class="det" id="det" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+
+<section style="display:flex;flex-direction:column;gap:16px">
+  <span class="lbl">Sheet 2 · cast</span>
+  <h2>Who is involved</h2>
+  <div class="cast">
+    <div class="who r"><span class="lbl">Big customer / bank</span><p>Under the Hungarian ESG law, large companies must collect ESG data from their suppliers. They send the small company a questionnaire (K01–K22). This is why the tool exists.</p></div>
+    <div class="who h"><span class="lbl">Owner / managing director</span><p>Knows the things no invoice says: policies, site area, protected areas nearby, why a bill is missing, which truck was sold. Has little time and no ESG expertise.</p></div>
+    <div class="who"><span class="lbl">Utilities &amp; suppliers</span><p>Electricity, gas, water, fuel card issuer, LPG dealer. Each uses its own layout, units and billing periods. Some send corrections.</p></div>
+    <div class="who"><span class="lbl">Contractors &amp; back office</span><p>The waste contractor issues transfer certificates. The payroll provider keeps headcount, pay and training hours. Someone keeps the accident log and fleet list.</p></div>
+    <div class="who"><span class="lbl">Your tool</span><p>Reads every document, asks the owner what's missing, applies the hackathon's methodology and writes the 54 values with sources and anomaly codes.</p></div>
+    <div class="who"><span class="lbl">Auto-checker &amp; jury</span><p>The checker compares each field exactly at its precision (30 pts, E and G fields count triple). The jury spot-checks sources and anomaly codes for traceability.</p></div>
+  </div>
+</section>
+
+<section style="display:flex;flex-direction:column;gap:16px">
+  <span class="lbl">Sheet 3 · paper trail</span>
+  <h2>A year of documents, month by month</h2>
+  <p class="sub">What actually sits in each sample company's folder. Every red or amber cell is a trap. Hover or tap a cell for the detail.</p>
+  <div class="tabs" id="cotabs"></div>
+  <div class="trail">
+    <div class="tg" id="tg"></div>
+    <div class="tkey">
+      <span><i class="d ok"></i>normal</span>
+      <span><i class="d miss"></i>missing</span>
+      <span><i class="d corr"></i>corrected</span>
+      <span><i class="d cross"></i>crosses year</span>
+      <span><i class="d scan"></i>scanned image</span>
+      <span><i class="d out"></i>outlier</span>
+      <span><i class="d ok nf"></i>non-fuel items inside</span>
+      <span><i class="d ok flt"></i>fleet change</span>
+    </div>
+    <div class="tnote" id="tnote">Pick a cell.</div>
+  </div>
+</section>
+
+<section style="display:flex;flex-direction:column;gap:16px">
+  <span class="lbl">Sheet 4 · failure analysis</span>
+  <h2>Break it on purpose: the error cascade</h2>
+  <p class="sub">Tick a mistake and watch which of the 54 fields it takes down. Totals and ratios are derived from raw values, so one slip upstream turns several cells red. Amber-bordered fields weigh three times as much.</p>
+  <div class="sim">
+    <div class="mist" id="mist"></div>
+    <div class="board">
+      <span class="lbl">Automatic score</span>
+      <div class="gauge"><b id="score">30.00</b><span>/ 30 pts</span></div>
+      <div class="meter"><i id="meter" style="width:100%"></i></div>
+      <div id="lost" class="sub" style="font:500 12px var(--mono)">0 of 54 fields wrong</div>
+      <div class="fgrid" id="fgrid"></div>
+    </div>
+  </div>
+</section>
+
+<section style="display:flex;flex-direction:column;gap:16px">
+  <span class="lbl">Schedule</span>
+  <h2>How the event plays out</h2>
+  <div class="sched">
+    <div class="ph"><span class="n">A</span><h3>Build</h3><p>Develop against companies <b>01–03</b>. Upload their outputs any time for <b>instant per-field results</b>. Run <code>ellenorzo.py</code> locally.</p></div>
+    <div class="ph"><span class="n">B</span><h3>Hidden company</h3><p><b>04 · PapírPont Nyomda Kft.</b>, a printing company, arrives with new documents. Your tool must work on paperwork it has never seen.</p></div>
+    <div class="ph"><span class="n">C</span><h3>Submit</h3><p>Upload the 04 output. Results stay <b>hidden until judging closes</b>, so there's no feedback loop.</p></div>
+    <div class="ph"><span class="n">D</span><h3>Judging</h3><p><b>30 auto points</b> from exact matches, plus jury criteria such as source traceability, checked through <code>anomaliak</code> and <code>forrasok</code>.</p></div>
+  </div>
+</section>
+</div>
+
+<script>
+const NS="http://www.w3.org/2000/svg";
+const svg=document.getElementById("bp");
+const el=(t,a={},p=svg)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e};
+const txt=(p,x,y,s,c,anchor)=>{const t=el("text",{x,y,class:c,"text-anchor":anchor||"start"},p);t.textContent=s;return t};
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ---------- sources ---------- */
+const SRC=[
+ ["elec","Electricity utility","monthly PDF · kWh","E01 G02"],
+ ["gas","Gas utility","monthly PDF · kWh / MJ / m³","E03 G01"],
+ ["heat","District heating","GJ · not in samples","E04 G02",1],
+ ["fuel","Fuel-card issuer","monthly PDF / JPG · litres","E05 E06 G01"],
+ ["lpg","LPG bottle dealer","quarterly · bottles","E07 G01"],
+ ["solar","Solar inverter log","xlsx · produced / fed in","E02 E09"],
+ ["water","Water utility","quarterly PDF · m³","V01"],
+ ["waste","Waste contractor","xlsx · kg / t · codes","H01–H07"],
+ ["hr","Payroll &amp; HR files","xlsx · staff · hours · log","M S J"],
+ ["rec","Company record","json · revenue · site","G04 T01"]
+];
+const defs=el("defs");
+const mk=el("marker",{id:"ar",viewBox:"0 0 10 10",refX:"9",refY:"5",markerWidth:"7",markerHeight:"7",orient:"auto-start-reverse"},defs);
+el("path",{d:"M0,0 L10,5 L0,10 z",fill:"#6f9fd6"},mk);
+
+const gWires=el("g");
+const gNodes=el("g");
+const gPk=el("g");
+const gMk=el("g");
+const PATHS={};
+const SY=26, SH=44, SG=58;
+SRC.forEach((s,i)=>{
+  const y=SY+i*SG;
+  const g=el("g",{class:"g"+(s[4]?" ghost":""),"data-k":"src"},gNodes);
+  el("rect",{x:20,y,width:220,height:SH,class:"box"},g);
+  const t=txt(g,32,y+19,"","t1");t.innerHTML=s[1];
+  txt(g,32,y+34,s[2],"t2");
+  txt(g,232,y+19,s[3],"t2","end");
+  const ty=232+i*16.5, cy=y+SH/2;
+  const p=el("path",{d:`M240 ${cy} C 310 ${cy}, 310 ${ty}, 385 ${ty}`,class:"wire g","data-k":"src",id:"w-"+s[0],"marker-end":"url(#ar)","stroke-dasharray":s[4]?"5 4":""},gWires);
+  PATHS[s[0]]=p;
+});
+
+/* customer */
+let g=el("g",{class:"g","data-k":"cust"},gNodes);
+el("rect",{x:455,y:22,width:290,height:62,class:"box",stroke:"#ff5d4f"},g);
+txt(g,470,44,"BIG CUSTOMER / BANK","t1");
+txt(g,470,60,"ESG law → supplier questionnaire","t2");
+txt(g,470,74,"K01–K22 · may be replaced by official one","t2");
+PATHS.cust=el("path",{d:"M600 84 L600 168",class:"wire g","data-k":"cust","marker-end":"url(#ar)"},gWires);
+txt(el("g",{class:"g","data-k":"cust"},gNodes),608,130,"what must be answered","t2");
+
+/* tool frame */
+g=el("g",{class:"g","data-k":"tool"},gNodes);
+el("rect",{x:370,y:170,width:460,height:280,fill:"none",stroke:"#7fdcff","stroke-width":2},g);
+txt(g,382,192,"YOUR ESG ASSISTANT","t3");
+const ST=[["ingest","INGEST","PDF · XLSX · JPG","OCR for scans","read every file"],
+          ["extract","EXTRACT","qty · unit · period","meter readings","detect anomalies"],
+          ["ask","ASK","owner interview","fill the gaps","log the answers"],
+          ["compute","COMPUTE","methodology rules","emission factors","no early rounding"]];
+ST.forEach((s,i)=>{
+  const x=385+i*112;
+  const sg=el("g",{class:"g","data-k":s[0]},gNodes);
+  el("rect",{x,y:212,width:98,height:200,class:"box"},sg);
+  txt(sg,x+49,236,s[1],"t1","middle");
+  el("line",{x1:x+10,x2:x+88,y1:246,y2:246,stroke:"#6f9fd6","stroke-width":.6},sg);
+  [2,3,4].forEach((j,k)=>txt(sg,x+49,268+k*18,s[j],"t2","middle"));
+  if(i<3) el("path",{d:`M${x+98} 312 L${x+112} 312`,class:"wire","marker-end":"url(#ar)"},sg);
+});
+
+/* owner */
+g=el("g",{class:"g","data-k":"owner"},gNodes);
+el("rect",{x:540,y:528,width:240,height:70,class:"box",stroke:"#ffc65c"},g);
+el("circle",{cx:568,cy:552,r:9,fill:"none",stroke:"#ffc65c","stroke-width":1.5},g);
+el("path",{d:"M553 585 q15 -26 30 0",fill:"none",stroke:"#ffc65c","stroke-width":1.5},g);
+txt(g,594,551,"OWNER","t1");
+txt(g,594,566,"policies · site · gaps","t2");
+txt(g,594,580,"answers in plain words","t2");
+PATHS.ownerQ=el("path",{d:"M645 412 C 645 470, 640 480, 640 526",class:"wire h g","data-k":"owner"},gWires);
+PATHS.ownerA=el("path",{d:"M680 526 C 680 480, 675 470, 675 412",class:"wire h g","data-k":"owner"},gWires);
+txt(el("g",{class:"g","data-k":"owner"},gNodes),690,478,"questions ↕ answers","t2");
+
+/* output */
+g=el("g",{class:"g","data-k":"out"},gNodes);
+el("path",{d:"M872 236 h78 l18 18 v122 h-96 z",class:"box"},g);
+el("path",{d:"M950 236 v18 h18",fill:"none",stroke:"#6f9fd6"},g);
+txt(g,882,272,"kimenet.json","t1");
+["54 values","anomaliak[]","forrasok{}"].forEach((s,i)=>txt(g,882,296+i*18,s,"t2"));
+PATHS.out=el("path",{d:"M830 310 L870 310",class:"wire g","data-k":"out","marker-end":"url(#ar)"},gWires);
+
+/* checker & jury */
+g=el("g",{class:"g","data-k":"check"},gNodes);
+el("rect",{x:1010,y:150,width:170,height:84,class:"box"},g);
+txt(g,1024,174,"AUTO-CHECKER","t1");
+txt(g,1024,192,"exact match per field","t2");
+txt(g,1024,208,"E, G weigh ×3","t2");
+txt(g,1024,224,"→ 30 points","t2");
+PATHS.check=el("path",{d:"M968 280 C 990 280, 985 200, 1008 196",class:"wire g","data-k":"check","marker-end":"url(#ar)"},gWires);
+g=el("g",{class:"g","data-k":"jury"},gNodes);
+el("rect",{x:1010,y:388,width:170,height:84,class:"box"},g);
+txt(g,1024,412,"JURY","t1");
+txt(g,1024,430,"source traceability","t2");
+txt(g,1024,446,"anomaly codes","t2");
+txt(g,1024,462,"→ judged criteria","t2");
+PATHS.jury=el("path",{d:"M968 350 C 990 350, 985 426, 1008 430",class:"wire g","data-k":"jury","marker-end":"url(#ar)"},gWires);
+/* answer returns to customer */
+PATHS.back=el("path",{d:"M1095 150 C 1095 50, 900 52, 748 52",class:"wire g","data-k":"check","stroke-dasharray":"2 5","marker-end":"url(#ar)"},gWires);
+txt(el("g",{class:"g","data-k":"check"},gNodes),900,40,"in real life: answers go back to the customer","t2");
+
+/* packets */
+function packet(path,dur,begin,cls){
+  if(reduce)return;
+  const c=el("circle",{r:3.2,class:"pk "+(cls||"")},gPk);
+  const a=el("animateMotion",{dur:dur+"s",begin:begin+"s",repeatCount:"indefinite",rotate:"auto"},c);
+  el("mpath",{href:"#"+path.id},a);
+}
+SRC.forEach((s,i)=>{if(!s[4]){packet(PATHS[s[0]],3.4,i*.37);packet(PATHS[s[0]],3.4,i*.37+1.7)}});
+["ownerQ","ownerA"].forEach((k,i)=>{PATHS[k].id="w-"+k;packet(PATHS[k],2.2,i*1.1,"h")});
+["out","check","jury","cust","back"].forEach((k,i)=>{PATHS[k].id="w-"+k;packet(PATHS[k],k==="back"?4:2,i*.5)});
+
+/* ---------- redlines ---------- */
+const W3=new Set("E01 E02 E03 E04 E05 E06 E07 E08 E09 E10 E11 G01 G02 G03 G04".split(" "));
+const RL=[
+ {at:["elec",.42],t:"Missing invoice",sev:"high",area:"Electricity · company 01",
+  hap:"Kovászos Kenyér's May electricity bill is gone. The folder has 11 bills, not 12.",
+  wrong:"Summing what's there silently drops a month of power. E01 comes out about 7 MWh low and every total derived from it is wrong.",
+  ex:`June bill → opening meter <span class="a">247 476 kWh</span>
+April bill → closing meter  <span class="a">x kWh</span>
+May = June opening − April closing  <span class="g2">✓ rebuildable</span>`,
+  fix:"Rebuild from neighbouring meter readings. If that's impossible, tell the user. Flag HIANYZO_SZAMLA.",
+  f:"E01 E08 E10 E11 G02 G03 G04"},
+ {at:["elec",.78],t:"Bill crosses the year",sev:"high",area:"Electricity · company 03",
+  hap:"Tiszaút Trans' first bill covers 2024-12-01 → 2025-01-31: one bill, two years.",
+  wrong:"Counting the full 5 305 kWh adds December 2024 to the 2025 report.",
+  ex:`5 305 kWh over 62 days
+2025 share = 5 305 × <span class="a">31 / 62</span> = <span class="g2">2 652.5 kWh</span>
+not 5 305 kWh <span class="r">✗</span>`,
+  fix:"Split pro rata by days and keep only the 2025 part. Flag IDOSZAK_ATNYULIK.",
+  f:"E01 E08 E10 E11 G02 G03 G04"},
+ {at:["gas",.38],t:"Corrective invoice",sev:"high",area:"Gas · company 01",
+  hap:"March gas was billed with a misread meter, then corrected by a second invoice (HELYESBITO).",
+  wrong:"Reading both files as normal bills double counts March. Adding the original plus the −8 092 kWh correction only works if you read the sign right.",
+  ex:`original   4 475 m³ / <span class="r">42 600 kWh</span>
+corrected  3 625 m³ / <span class="g2">34 508 kWh</span>  ← use this
+difference −850 m³ / −8 092 kWh`,
+  fix:"Use the corrected quantity only. Never add the original and the correction together. Flag HELYESBITO_SZAMLA.",
+  f:"E03 E08 E10 E11 G01 G03 G04"},
+ {at:["gas",.74],t:"Gas in MJ or m³",sev:"high",area:"Gas · likely in 04",
+  hap:"Sample gas bills show kWh with MJ in brackets. Another supplier may bill only MJ, or only m³ and a calorific value.",
+  wrong:"Reading 28 763 MJ as kWh inflates gas 3.6 times, which is the biggest single source of Scope 1 for many firms.",
+  ex:`843 m³ × 34.12 MJ/m³ = 28 763 MJ
+28 763 MJ <span class="a">÷ 3.6</span> = <span class="g2">7 990 kWh</span>`,
+  fix:"kWh = MJ ÷ 3.6, or m³ × MJ/m³ ÷ 3.6. Flag MERTEKEGYSEG_MJ.",
+  f:"E03 E08 E10 E11 G01 G03 G04"},
+ {at:["heat",.5],t:"District heat in GJ",sev:"med",area:"District heating · not in samples",
+  hap:"None of the sample companies use district heating, but the format example for company 04 lists MERTEKEGYSEG_GJ.",
+  wrong:"A tool that never saw a heat bill has no code path for E04, and the GJ value gets ignored or put in the wrong field.",
+  ex:`1 GJ = <span class="a">277.78 kWh</span>
+Scope 2 factor 0.18 kg CO2e / kWh`,
+  fix:"Support district heat: GJ × 277.78 → E04, and add it to Scope 2. Flag MERTEKEGYSEG_GJ.",
+  f:"E04 E08 E10 E11 G02 G03 G04"},
+ {at:["fuel",.3],t:"Non-fuel items on the fuel card",sev:"high",area:"Fuel · companies 02, 03",
+  hap:"Fuel card statements mix diesel and petrol with car washes, screen wash, AdBlue and shop items.",
+  wrong:"Summing the quantity column adds pieces (db) and AdBlue litres to diesel.",
+  ex:`2025.01.09  MNT-201  Autómosó – prémium   <span class="r">1,00 db</span>  ✗
+2025.01.10  MNT-201  Téli ablakmosó     <span class="r">2,00 db</span>  ✗
+...         ...      Gázolaj            <span class="g2">412,30 l</span> ✓`,
+  fix:"Keep only diesel, petrol and LPG lines. Flag NEM_UZEMANYAG_TETEL.",
+  f:"E05 E06 E08 E10 E11 G01 G03 G04"},
+ {at:["fuel",.72],t:"Truck sold mid-year",sev:"med",area:"Fuel · company 03",
+  hap:"Tractor MNT-399 was sold on 30 June. It's missing from the year-end fleet list, but its fuel is on the card statements until then.",
+  wrong:"Filtering fuel lines by the year-end fleet list drops half a year of a truck's diesel.",
+  ex:`fleet list 2025-12-31: MNT-399 <span class="r">absent</span>
+fuel card Jan–Jun:     MNT-399 <span class="g2">fuelled</span> → counts`,
+  fix:"Count all 2025 fuel bought for company vehicles. Ask the owner about plates that aren't on the fleet list. Flag FLOTTA_VALTOZAS.",
+  f:"E05 E08 E10 E11 G01 G03 G04"},
+ {xy:[434,212],t:"Scanned statement",sev:"high",area:"Ingest · company 03",
+  hap:"August's fuel statement for Tiszaút Trans exists only as three JPG photos, with no text layer.",
+  wrong:"A PDF-text pipeline skips it, so a month of diesel for a trucking company vanishes. That's roughly 8% of its largest emission source.",
+  ex:`2025-08_..._SZKENNELT_1.oldal.jpg
+2025-08_..._SZKENNELT_2.oldal.jpg
+2025-08_..._SZKENNELT_3.oldal.jpg  → <span class="a">OCR / vision model</span>`,
+  fix:"Use OCR or a vision model for images, and check totals against neighbouring months. Flag SZKENNELT_DOKUMENTUM.",
+  f:"E05 E06 E08 E10 E11 G01 G03 G04"},
+ {at:["lpg",.5],t:"LPG billed per bottle",sev:"med",area:"LPG forklifts · company 02",
+  hap:"Precízfém's forklift gas is invoiced as bottle swaps, not litres or kilograms.",
+  wrong:"Treating 23 bottles as 23 litres or 23 kg makes E07 meaningless.",
+  ex:`Targoncagáz palack 11,5 kg   23 db
+23 × <span class="a">11.5 kg</span> = 264.5 kg
+264.5 × 12.8 kWh = <span class="g2">3 385.6 kWh</span>  · × 2.94 kg CO2e`,
+  fix:"bottles × 11.5 kg, then the per-kg factor. Flag MERTEKEGYSEG_DARAB_KG.",
+  f:"E07 E08 E10 E11 G01 G03 G04"},
+ {at:["solar",.5],t:"Solar: used vs fed in",sev:"high",area:"Solar · company 02",
+  hap:"The inverter log shows produced, fed-in and self-used kWh. In August the factory shut down, so over half the output went to the grid.",
+  wrong:"Counting production instead of self-use overstates renewable energy. The odd August is an outlier worth flagging.",
+  ex:`August: produced 7 236 · fed in <span class="r">3 980</span> · used <span class="g2">3 256</span>
+other months: fed in ≈ 18% of production`,
+  fix:"E02 = self-used kWh only. Flag KIUGRO_ERTEK for the unusual month.",
+  f:"E02 E08 E09 E10 E11"},
+ {at:["waste",.5],t:"Waste: units and codes",sev:"med",area:"Waste certificates",
+  hap:"Transfer certificates mix kg and tonnes, carry EWC codes (* = hazardous) and treatment codes (R1, R2–R11, D).",
+  wrong:"Adding kg to tonnes, or treating R1 as recycling, breaks the totals and the recycling rate.",
+  ex:`15 01 01  paper      <span class="a">1 240 kg</span>  R3 → recycled
+13 02 05* waste oil  <span class="a">0.36 t</span>    R1 → energy recovery · hazardous
+20 03 01  mixed      2.1 t     D1 → disposed`,
+  fix:"Normalise to tonnes. * → hazardous. R2–R11 recycled, R1 energy recovery, D disposed. Flag MERTEKEGYSEG_TONNA.",
+  f:"H01 H02 H03 H04 H05 H06 H07"},
+ {at:["hr",.5],t:"HR: who counts?",sev:"med",area:"Payroll & accident log",
+  hap:"The payroll sheet lists everyone employed during 2025, including leavers. The accident log includes first-aid-only events.",
+  wrong:"Counting all rows inflates headcount and skews every ratio. Counting first aid as an accident inflates the accident rate.",
+  ex:`headcount = staff on <span class="a">2025-12-31</span> (no earlier leave date)
+turnover  = leavers / ((Jan 1 + Dec 31) / 2) × 100
+accident  = ≥ 1 lost day · "csak elsősegély" <span class="r">✗</span>
+min wage  = base ≥ 290 800 × weekly h / 40`,
+  fix:"Filter to year-end staff for M, J. Exclude first-aid-only events. Check every person against the pro-rated minimum (MINIMALBER_ALATT).",
+  f:"M01 M02 M03 M04 M05 M06 M07 M08 M10 S01 S04 J01 J02 J03 J04 J05 J06"},
+ {at:["ownerQ",.5],t:"Owner interview",sev:"med",area:"Ask stage",
+  hap:"Twelve fields come only from the owner, and the owner's answers are plain conversational Hungarian.",
+  wrong:"Reading the answers file directly breaks the rules. Misreading an answer flips a boolean.",
+  ex:`"…a Natura 2000 terület határától kb. <span class="a">400 méterre</span>"
+→ within 1 km → T03 = <span class="g2">true</span>
+"…legközelebbi Natura 2000 kb. <span class="a">6 km</span>" → T03 = false`,
+  fix:"Ask the questions in the tool's UI, interpret the answers carefully and keep the answers as sources.",
+  f:"T01 T02 T03 C01 C02 P01 P02 P03 P04 P05 P06"},
+ {xy:[770,212],t:"Rounding too early",sev:"high",area:"Compute stage",
+  hap:"Fields are checked exactly at 1–4 decimals, and many fields are ratios of other fields.",
+  wrong:"Rounding E08 before computing E11, or G03 before G04, can shift the last decimal and fail the match.",
+  ex:`G04 = 127.532948 / 312.4 = <span class="g2">0.40824</span> (4 dp)
+round G03 first → 127.53 / 312.4 = <span class="r">0.40823</span> ✗`,
+  fix:"Keep full precision all the way. Round only when writing the output, or submit unrounded.",
+  f:"E11 G03 G04 H07 M04 M10 S04 J02 J06"},
+ {at:["check",.5],t:"Format rejection",sev:"high",area:"Output → checker",
+  hap:"The checker is strict: 54 fields, known IDs, real JSON numbers and booleans.",
+  wrong:"One \"244.032\" sent as a string or one unknown key rejects the whole upload. A missing field scores 0.",
+  ex:`"E01": <span class="r">"244.032"</span>   ✗ rejected
+"E01": <span class="g2">244.032</span>     ✓
+"T03": <span class="g2">false</span>       ✓  (CSV: igen / nem)`,
+  fix:"Generate from mezok.json, validate types and run ellenorzo.py before every upload.",
+  f:"ALL"},
+ {at:["cust",.5],t:"Questionnaire will change",sev:"med",area:"Big customer",
+  hap:"The K01–K22 questionnaire is a hackathon model. The chamber may issue the official structure later.",
+  wrong:"Hard-coding questions and field mappings means rewriting the tool when the official version lands.",
+  ex:`esg_kerdoiv_verseny_valtozat.json
+"…a csapatok azzal cseréljék le (<span class="a">ezért legyen konfigurálható!</span>)"`,
+  fix:"Drive questions and field mappings from config files, not code.",
+  f:""}
+];
+document.getElementById("rlcount").textContent=RL.length;
+
+const mkEls=[];
+RL.forEach((r,i)=>{
+  let x,y;
+  if(r.xy){[x,y]=r.xy}else{const p=PATHS[r.at[0]];const L=p.getTotalLength();const pt=p.getPointAtLength(L*r.at[1]);x=pt.x;y=pt.y}
+  const m=el("g",{class:"mk",transform:`translate(${x},${y})`,tabindex:"0",role:"button","aria-label":"Redline "+(i+1)+": "+r.t},gMk);
+  el("circle",{r:10,class:"ring"},m);
+  el("polygon",{points:"0,-11 11,8 -11,8"},m);
+  txt(m,0,5,String(i+1),"");
+  m.addEventListener("click",()=>select(i));
+  m.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();select(i)}});
+  mkEls.push(m);
+});
+
+const idx=document.getElementById("idx");
+idx.innerHTML=RL.map((r,i)=>`<button type="button" data-i="${i}"><b>Δ${i+1}</b><span>${r.t}</span></button>`).join("");
+idx.addEventListener("click",e=>{const b=e.target.closest("button");if(b)select(+b.dataset.i)});
+
+function fieldList(f){return f==="ALL"?["ALL 54"]:f?f.split(" "):[]}
+function select(i){
+  const r=RL[i];
+  mkEls.forEach((m,j)=>m.classList.toggle("sel",j===i));
+  idx.querySelectorAll("button").forEach((b,j)=>b.classList.toggle("sel",j===i));
+  const fl=fieldList(r.f);
+  const pts=r.f==="ALL"?30:fl.reduce((s,x)=>s+(W3.has(x)?3:1),0)*30/84;
+  document.getElementById("det").innerHTML=`
+   <div class="hd"><div class="delta">${i+1}</div><div style="display:flex;flex-direction:column;gap:6px;min-width:0">
+     <span class="lbl">${r.area}</span><h3>${r.t}</h3>
+     <span class="sev" style="align-self:flex-start;color:${r.sev==="high"?"var(--red)":"var(--amber)"}">${r.sev==="high"?"High impact":"Medium impact"}</span></div></div>
+   <div class="cols">
+     <div class="cell"><span class="lbl">What happens</span><p>${r.hap}</p></div>
+     <div class="cell bad"><span class="lbl">What goes wrong</span><p>${r.wrong}</p></div>
+   </div>
+   <pre class="ex">${r.ex}</pre>
+   <div class="cell"><span class="lbl">How to handle it</span><p>${r.fix}</p></div>
+   ${fl.length?`<div class="ftags"><span class="lbl" style="margin-right:6px">Fields at risk</span>${fl.map(x=>`<span class="ft ${W3.has(x)?"w3":""}">${x}</span>`).join("")}<span class="risk">up to −${pts.toFixed(2)} pts</span></div>`:`<div class="ftags"><span class="lbl">No direct points at risk now. It decides whether the tool survives contact with reality.</span></div>`}`;
+}
+select(0);
+
+document.getElementById("toggleMk").addEventListener("click",e=>{
+  const d=document.getElementById("drawing");d.classList.toggle("hidemk");
+  e.target.textContent=d.classList.contains("hidemk")?"Show redlines":"Hide redlines";
+});
+
+/* ---------- guided tour ---------- */
+const TOUR=[
+ [["cust"],"1 · A big customer, bound by the ESG law, sends a supplier questionnaire to a small company."],
+ [["src"],"2 · The answers are buried in a year of paperwork from up to ten different sources, each with its own format."],
+ [["ingest","tool"],"3 · INGEST: your tool reads every PDF, Excel sheet and scanned JPG in the folder."],
+ [["extract","tool"],"4 · EXTRACT: quantities, units, billing periods and meter readings. Corrections, gaps and odd units must be spotted here."],
+ [["ask","owner","tool"],"5 · ASK: anything the paper doesn't say comes from the owner: policies, site, protected areas, missing bills."],
+ [["compute","tool"],"6 · COMPUTE: methodology plus fixed emission factors. Full precision until the very end."],
+ [["out"],"7 · OUTPUT: kimenet.json with all 54 values, the anomaly codes found and a source for each number."],
+ [["check","jury"],"8 · SCORING: the checker matches every field exactly (30 pts). The jury checks traceability. In real life the answers go back to the customer."]
+];
+let tourT=null,ti=0;
+const drawing=document.getElementById("drawing"),cap=document.getElementById("caption"),play=document.getElementById("play");
+function showStep(k){
+  svg.classList.add("dimmed");
+  svg.querySelectorAll(".g").forEach(n=>n.classList.toggle("lit",TOUR[k][0].includes(n.dataset.k)));
+  cap.textContent=TOUR[k][1];
+}
+function stopTour(){clearInterval(tourT);tourT=null;svg.classList.remove("dimmed");play.textContent="▶ Walk me through it";play.classList.remove("on");cap.textContent="Click a red triangle to see what can go wrong there."}
+play.addEventListener("click",()=>{
+  if(tourT){stopTour();return}
+  ti=0;showStep(0);play.textContent="■ Stop";play.classList.add("on");
+  tourT=setInterval(()=>{ti++;if(ti>=TOUR.length){stopTour();return}showStep(ti)},4200);
+});
+
+/* ---------- paper trail ---------- */
+const MON=["Dec ’24","Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const N="Contains car wash, screen wash or other non-fuel lines.";
+const CO={
+ "01":{name:"01 · Kovászos Kenyér (bakery)",rows:[
+   ["Electricity","m",{5:["miss","May bill lost. Rebuild from the April closing and June opening meter readings."]}],
+   ["Natural gas","m",{3:["corr","March corrected: 42 600 → 34 508 kWh. Use the corrected value only."]}],
+   ["Fuel card","m",{}],
+   ["Water","q",{}]]},
+ "02":{name:"02 · Precízfém (metalworking)",rows:[
+   ["Electricity","m",{8:["ok","August 31 002 kWh, the lowest month: factory shutdown."]}],
+   ["Natural gas","m",{}],
+   ["Fuel card","m",Object.fromEntries([1,3,4,5,6,7,8,9,10,11,12].map(m=>[m,["ok nf",N]]))],
+   ["LPG bottles","q",{1:["ok","Q1: 23 bottles × 11.5 kg = 264.5 kg. Billed per bottle, not litres."]}],
+   ["Solar log","m",{8:["out","August: 7 236 produced, 3 980 fed in, only 3 256 used on site. Outlier."]}],
+   ["Water","q",{}]]},
+ "03":{name:"03 · Tiszaút Trans (road freight)",rows:[
+   ["Electricity","m",{0:["cross","Bill covers 2024-12-01 → 2025-01-31. Keep 31/62 of 5 305 kWh."],1:["cross","Same bill as December 2024. Only the January half belongs to 2025."]}],
+   ["Natural gas","m",{}],
+   ["Fuel card","m",Object.assign(Object.fromEntries([1,2,3,4,5,7,9,10,11,12].map(m=>[m,["ok nf",N]])),{6:["ok nf flt","June: MNT-399 tractor sold on 30 June. Its fuel until then still counts."],8:["scan","August: three JPG photos only. Needs OCR."]})],
+   ["Water","q",{}]]}
+};
+let curCo="01";
+const tabs=document.getElementById("cotabs");
+tabs.innerHTML=Object.entries(CO).map(([k,c])=>`<button class="btn${k===curCo?" on":""}" type="button" data-c="${k}">${c.name}</button>`).join("");
+tabs.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;curCo=b.dataset.c;tabs.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));renderTrail()});
+function renderTrail(){
+  const c=CO[curCo];let h=`<div class="rh ch">Source</div>`+MON.map((m,i)=>`<div class="ch${i===0?" prev":""}">${m}</div>`).join("");
+  c.rows.forEach(([name,fr,cells])=>{
+    h+=`<div class="rh">${name}</div>`;
+    if(fr==="m"){
+      for(let i=0;i<13;i++){
+        const s=cells[i];
+        if(i===0){h+=s?`<div><span class="d ${s[0]}" tabindex="0" data-n="${esc(s[1])}">’24</span></div>`:`<div></div>`;continue}
+        const cls=s?s[0]:"ok";
+        const lab=cls.includes("miss")?"—":cls.includes("corr")?"×2":cls.includes("scan")?"JPG":cls.includes("out")?"!":"";
+        h+=`<div><span class="d ${cls}" tabindex="0" data-n="${esc(s?s[1]:name+", "+MON[i]+": normal monthly document.")}">${lab}</span></div>`;
+      }
+    }else{
+      h+=`<div></div>`;
+      for(let q=1;q<=4;q++){const s=cells[q];h+=`<div style="grid-column:span 3"><span class="d ${s?s[0]:"ok"}" tabindex="0" data-n="${esc(s?s[1]:name+", Q"+q+": quarterly document.")}">Q${q}</span></div>`}
+    }
+  });
+  document.getElementById("tg").innerHTML=h;
+  document.getElementById("tnote").textContent=curCo==="01"?"Kovászos Kenyér: one missing bill and one correction. Anomalies: HIANYZO_SZAMLA, HELYESBITO_SZAMLA.":curCo==="02"?"Precízfém: solar self-use, LPG bottles, non-fuel items on 11 statements, an August outlier, waste in tonnes. Anomalies: KIUGRO_ERTEK, MERTEKEGYSEG_DARAB_KG, MERTEKEGYSEG_TONNA, NEM_UZEMANYAG_TETEL.":"Tiszaút Trans: year-crossing bill, a scanned month, a sold truck, non-fuel items. Anomalies: FLOTTA_VALTOZAS, IDOSZAK_ATNYULIK, NEM_UZEMANYAG_TETEL, SZKENNELT_DOKUMENTUM.";
+}
+function esc(s){return s.replace(/"/g,"&quot;")}
+const tg=document.getElementById("tg"),tn=document.getElementById("tnote");
+["mouseover","focusin","click"].forEach(ev=>tg.addEventListener(ev,e=>{const d=e.target.closest(".d");if(d)tn.textContent=d.dataset.n}));
+renderTrail();
+
+/* ---------- simulator ---------- */
+const ALL=["E01","E02","E03","E04","E05","E06","E07","E08","E09","E10","E11","G01","G02","G03","G04","T01","T02","T03","V01","H01","H02","H03","H04","H05","H06","H07","M01","M02","M03","M04","M05","M06","M07","M08","M09","M10","S01","S02","S03","S04","J01","J02","J03","J04","J05","J06","C01","C02","P01","P02","P03","P04","P05","P06"];
+const MIST=[
+ ["Add the corrective gas invoice on top of the original","Δ3","E03 E08 E10 E11 G01 G03 G04"],
+ ["Ignore the missing May electricity bill","Δ1","E01 E08 E10 E11 G02 G03 G04"],
+ ["Keep the December 2024 half of a bill","Δ2","E01 E08 E10 E11 G02 G03 G04"],
+ ["Read MJ as kWh on a gas bill","Δ4","E03 E08 E10 E11 G01 G03 G04"],
+ ["Sum car washes and AdBlue as fuel","Δ6","E05 E08 E10 E11 G01 G03 G04"],
+ ["Skip the scanned fuel statement","Δ8","E05 E06 E08 E10 E11 G01 G03 G04"],
+ ["Count LPG bottles as litres","Δ9","E07 E08 E10 E11 G01 G03 G04"],
+ ["Count all solar production, including fed-in","Δ10","E02 E08 E09 E11"],
+ ["Let a green power contract cut Scope 2","GHG rule","G02 G03 G04"],
+ ["Mix kg and tonnes in waste","Δ11","H01 H02 H03 H04 H05 H06 H07"],
+ ["Count first-aid-only events as accidents","Δ12","S01 S04"],
+ ["Count leavers in year-end headcount","Δ12","M01 M02 M03 M04 M05 M06 M07 M08 M10 J02 J03 J04 J05 J06"],
+ ["Misread \"400 m from Natura 2000\"","Δ13","T03"],
+ ["Round G03 before computing G04","Δ14","G04"],
+ ["Send one number as a string","Δ15","REJECT"]
+];
+const mist=document.getElementById("mist");
+mist.innerHTML=MIST.map((m,i)=>`<label for="m${i}"><input type="checkbox" id="m${i}"><span>${m[0]}<small>${m[1]} · ${m[2]==="REJECT"?"whole upload":m[2].split(" ").length+" fields"}</small></span></label>`).join("");
+const groups={};ALL.forEach(f=>(groups[f[0]]=groups[f[0]]||[]).push(f));
+document.getElementById("fgrid").innerHTML=Object.entries(groups).map(([k,fs])=>`<div class="frow"><span class="k">${k}</span>${fs.map(f=>`<span class="fc ${W3.has(f)?"w3":""}" id="fc-${f}">${f}</span>`).join("")}</div>`).join("");
+let shown=30;
+function anim(to){
+  const from=shown,t0=performance.now(),sc=document.getElementById("score");
+  const step=t=>{const k=reduce?1:Math.min(1,(t-t0)/500);const v=from+(to-from)*k;sc.textContent=v.toFixed(2);if(k<1)requestAnimationFrame(step);else shown=to};
+  requestAnimationFrame(step);
+}
+mist.addEventListener("change",()=>{
+  const hit=new Set();let rej=false;
+  MIST.forEach((m,i)=>{if(document.getElementById("m"+i).checked){if(m[2]==="REJECT")rej=true;else m[2].split(" ").forEach(f=>hit.add(f))}});
+  ALL.forEach(f=>{const c=document.getElementById("fc-"+f);const on=rej||hit.has(f);if(on&&!c.classList.contains("hit")){c.classList.remove("hit");void c.offsetWidth}c.classList.toggle("hit",on)});
+  const lostW=rej?84:[...hit].reduce((s,f)=>s+(W3.has(f)?3:1),0);
+  const sc=30*(84-lostW)/84;
+  anim(sc);
+  const col=sc>24?"var(--green)":sc>15?"var(--amber)":"var(--red)";
+  document.getElementById("score").style.color=col;
+  const m=document.getElementById("meter");m.style.width=(sc/30*100)+"%";m.style.background=col;
+  document.getElementById("lost").innerHTML=rej?`<span class="rej">UPLOAD REJECTED · type error</span>`:`${hit.size} of 54 fields wrong · −${(30-sc).toFixed(2)} pts`;
+});
+</script>
+
+</body>
+</html>
