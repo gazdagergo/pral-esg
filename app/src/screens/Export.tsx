@@ -7,6 +7,7 @@ import { FIELDS } from '../mocks/fields'
 import { activeReviews, buildExport, FIELD_BY_ID, fieldStatus, fieldValue, useStore } from '../store'
 import { submissionFileName, validateSubmission } from '../engine/folyamat'
 import type { AppState } from '../store'
+import { AiInfo } from '../ai/AiInfo'
 
 export function download(name: string, content: string, type: string) {
   const url = URL.createObjectURL(new Blob([content], { type }))
@@ -163,6 +164,8 @@ export function Export() {
         <summary className="cursor-pointer px-4 py-3 text-[13px] font-medium text-muted">JSON előnézet</summary>
         <pre className="max-h-80 overflow-auto border-t border-line p-4 font-mono text-xs leading-relaxed">{json}</pre>
       </details>
+
+      <AiInfo />
 
       <Footer>
         <Button variant="ghost" onClick={() => go('results')}>Vissza</Button>
