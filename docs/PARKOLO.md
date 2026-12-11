@@ -33,3 +33,8 @@ Formátum: `- 18:40 Kérdés? → Választás: … (miért: …)`
 - 19:00 Helyi modell alapneve? → llama3.2-vision (Ollama képet értő modellje; AI_MODEL felülírja).
 - 19:00 Külső OpenAI-kompatibilis szerver kulcsa? → AI_API_KEY.
 - 19:00 Kép küldés előtt? → 1600 px-re kicsinyítve (jpeg), kisebb forgalom.
+- 19:05 Anomália/kérdésszöveg nyelve a számláknál? → opcionális `lang` paraméter (alap: hu); a buildReport most magyarul kéri.
+- 19:05 Szkennelt kivonat oldalai? → oldalanként egy kérdés a kép mellett.
+- 19:05 KIUGRO_ERTEK küszöbe? → villany és üzemanyag havi értéke > 2× vagy < 0,5× a többi hónap mediánja (gáz kihagyva, évszakos).
+- 19:05 Üres bemenetnél az E01–E08 0, nem hiányzó → a buildReport-teszt elvárását igazítottam; a pontosságot az 5. kártya méri.
+- 19:05 Távhő formátuma kitalált (egyik mintában sincs), és a 04-es cégnél MJ-os gáz + GJ-os távhő várható → az 5. kártya teszt-szövegekkel felkészít rá.

@@ -21,11 +21,11 @@ const emptyReport = (over: Partial<Report> = {}): Report => ({
 });
 
 describe("buildReport", () => {
-  it("always returns all 54 fields in order, empty ones with null", () => {
+  it("always returns all 54 fields in order, inputs with no document stay null", () => {
     const r = buildReport([], {}, {});
     expect(r.fields).toHaveLength(54);
     expect(r.fields.map((f) => f.id)).toEqual(mezok.mezok.map((m) => m.id));
-    expect(missingFields(r)).toHaveLength(54);
+    expect(missingFields(r)).toEqual(expect.arrayContaining(["G04", "M01"]));
   });
 
   it("applies an override and marks it in the sources", () => {

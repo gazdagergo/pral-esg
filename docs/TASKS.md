@@ -6,11 +6,11 @@ A vezető munkamenet frissíti, mindig egy commitban a munkával.
 
 - [x] Terv (hk-tervezo) → docs/PLAN.md és ez a lista
 - [x] 0. kártya – váz: takarítás, csomagok (unpdf, read-excel-file), közös típusok + adatok + convert.ts, dump-szkript, stubok, 3 üres oldal, menü, MI-felirat, főoldal, színek (hk-epito, haiku)
-- [~] 1. kártya – Számlák: E01–E11, G01–G04, V01 + számla-anomáliák (src/features/szamlak)
+- [x] 1. kártya – Számlák: E01–E11, G01–G04, V01 + számla-anomáliák (src/features/szamlak)
 - [x] 2. kártya – Táblázatok és tulajdonosi kérdések: T, H, M, S, J, C, P + anomáliák (src/features/tablazatok)
 - [x] 3. kártya – Lámpa-pult /pult: kérdések, figyelmeztetések, értékek „Honnan?”-nal
 - [x] 4. kártya – Feltöltés, folyamat, kimenetek: /feltoltes, buildReport, beadandó JSON, /jelentes (PDF + kérdőív)
-- [ ] 5. kártya – Pontosság-vadász: 01–03 teljes futás a referenciára, 54/54 (kötelező)
+- [~] 5. kártya – Pontosság-vadász: 01–03 teljes futás a referenciára, 54/54 (kötelező)
 - [x] 6. kártya – Telepítés: Dockerfile, docker-compose.yml, README, .env.example, LICENSE (kötelező)
 - [x] 7. kártya – Cserélhető modell (src/ai/server.ts) + képolvasás /api/ai/ocr (kötelező a modellcsere)
 - [ ] 8. kártya – Fejlesztési javaslatok /javaslatok (tartalék)
