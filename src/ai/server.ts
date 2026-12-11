@@ -14,7 +14,7 @@ import {
   OCR_PROMPT,
   OCR_SYSTEM,
   isLocalUrl,
-  parseOcrItems,
+  parseOcrPage,
   splitDataUrl,
 } from "@/features/ocr/logic";
 
@@ -174,14 +174,14 @@ async function askRoute(req: Request) {
   return json({ text: await ask(ASK_SYSTEM, prompt) });
 }
 
-/** A scanned fuel statement in, `{ liter, termek, datum }[]` out (or null when unreadable). */
+/** One scanned statement page in, `{ sorok, vegosszeg }` out (or null when unreadable). */
 async function ocrRoute(req: Request) {
   const body = (await req.json().catch(() => null)) as { image?: unknown } | null;
   const image = typeof body?.image === "string" ? splitDataUrl(body.image) : null;
   if (!image) return json({ error: "Send an image as a data URL (jpeg, png or webp)." }, 400);
   if (image.data.length > 8_000_000) return json({ error: "Image is too large." }, 413);
-  const text = await ask(OCR_SYSTEM, OCR_PROMPT, 1200, image);
-  return json(parseOcrItems(text));
+  const text = await ask(OCR_SYSTEM, OCR_PROMPT, 6000, image);
+  return json(parseOcrPage(text));
 }
 
 const ROUTES: Record<string, (req: Request) => Promise<Response>> = {

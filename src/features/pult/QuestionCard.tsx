@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import type { Question } from "../shared/types";
 import { getPreview } from "../feltoltes/previews";
 import { OcrButton } from "../ocr/OcrButton";
+import { ocrGroup } from "../ocr/store";
 import { useS as useOcrS } from "../ocr/strings";
 import { sumLines } from "./logic";
 import { useS } from "./strings";
@@ -13,6 +14,9 @@ type Props = {
   preview?: string | undefined;
   onAnswer: (value: boolean | number) => void;
 };
+
+/** The invoice part's id prefix of the petrol question (kept in sync with szamlak/szamol.ts). */
+const PETROL_PREFIX = "szamlak.scanbenzin.";
 
 const fmt = (n: number) => n.toLocaleString("hu-HU", { maximumFractionDigits: 3 });
 
@@ -30,6 +34,11 @@ export function QuestionCard({ question, preview, onAnswer }: Props) {
   // Full-size image while this upload is in memory; the small stored thumbnail after a reload.
   const full = question.imageFile ? getPreview(question.imageFile) : undefined;
   const src = full ?? preview;
+  // The petrol question of a scanned statement: offer what the approved pages held.
+  const petrolGroup = question.id.startsWith(PETROL_PREFIX)
+    ? question.id.slice(PETROL_PREFIX.length)
+    : null;
+  const petrol = petrolGroup ? (ocrGroup(petrolGroup)?.petrol ?? null) : null;
   const total = sumLines(text);
   const lines = text.split(/[\n+;]/).filter((l) => l.trim() !== "").length;
 
@@ -114,14 +123,24 @@ export function QuestionCard({ question, preview, onAnswer }: Props) {
         </form>
       )}
       {question.type === "szam" && question.imageFile && (
-        <OcrButton
-          imageUrl={src}
-          onRead={(n) => {
-            setText(String(n).replace(".", ","));
-            setBad(false);
-            setByAi(true);
-          }}
-        />
+        <OcrButton imageUrl={full} file={question.imageFile} onApprove={(n) => onAnswer(n)} />
+      )}
+      {petrol !== null && petrol > 0 && (
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          <p className="text-sm">{ocr("petrolFound", { n: fmt(petrol) })}</p>
+          <Button
+            type="button"
+            variant="outline"
+            className="min-h-11"
+            onClick={() => {
+              setText(String(petrol).replace(".", ","));
+              setBad(false);
+              setByAi(true);
+            }}
+          >
+            {ocr("petrolUse")}
+          </Button>
+        </div>
       )}
     </li>
   );
