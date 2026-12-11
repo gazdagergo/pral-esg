@@ -1,23 +1,30 @@
 import clsx from 'clsx'
 import { Check, RotateCcw } from 'lucide-react'
 import type { ReactNode } from 'react'
-import { useStore } from '../store'
+import { activeReviews, canonicalStep, isUnknownQ, uiQuestions, useStore } from '../store'
+import type { AppState } from '../store'
 import type { Step } from '../types'
 import { AiBadge } from '../ai/AiInfo'
 
 export const STEPS: { id: Step; label: string }[] = [
-  { id: 'company', label: 'Vállalkozás' },
-  { id: 'docs', label: 'Dokumentumok' },
-  { id: 'processing', label: 'Feldolgozás' },
-  { id: 'questions', label: 'Hiánypótlás' },
-  { id: 'review', label: 'Ellenőrzés' },
-  { id: 'results', label: 'Eredmények' },
-  { id: 'export', label: 'Export' },
+  { id: 'docs', label: 'Papírok' },
+  { id: 'questions', label: 'Kérdések' },
+  { id: 'review', label: 'Átnézés' },
+  { id: 'results', label: 'Jelentés' },
 ]
+
+/** A step gets its tick only when its work is really done, not when it was merely opened. */
+function stepDone(s: AppState, id: Step): boolean {
+  if (!s.processingDone) return false
+  if (id === 'docs') return true
+  if (id === 'questions') return uiQuestions(s).filter((q) => !q.optional).every((q) => q.id in s.answers || isUnknownQ(s, q.id))
+  if (id === 'review') return activeReviews(s).every((r) => s.resolved.includes(r.id))
+  return false
+}
 
 export function Logo({ onClick }: { onClick?: () => void }) {
   return (
-    <button onClick={onClick} className="flex items-center gap-2 text-[15px] font-semibold tracking-tight">
+    <button onClick={onClick} className="flex items-center gap-1.5 font-serif text-[19px] font-semibold">
       <span className="grid size-7 place-items-center rounded-lg bg-primary text-white">
         <svg viewBox="0 0 20 20" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.8">
           <circle cx="9" cy="9" r="5.5" />
@@ -31,35 +38,35 @@ export function Logo({ onClick }: { onClick?: () => void }) {
 
 function Stepper() {
   const { s, go } = useStore()
-  const cur = STEPS.findIndex((x) => x.id === s.step)
+  const cur = canonicalStep(s.step)
   return (
     <nav aria-label="Lépések" className="overflow-x-auto border-b border-line bg-surface">
       <ol className="mx-auto flex max-w-6xl items-center gap-1 px-4 py-2 sm:px-6">
         {STEPS.map((st, i) => {
-          const done = s.visited.includes(st.id) && i < cur
-          const active = st.id === s.step
-          const reachable = s.visited.includes(st.id)
+          const done = stepDone(s, st.id)
+          const active = st.id === cur
+          const reachable = st.id === 'docs' || s.processingDone
           return (
             <li key={st.id} className="flex items-center gap-1">
-              {i > 0 && <span className={clsx('h-px w-4 sm:w-6', i <= cur ? 'bg-primary/40' : 'bg-line')} />}
+              {i > 0 && <span className="h-px w-4 bg-line sm:w-8" />}
               <button
                 disabled={!reachable}
                 onClick={() => go(st.id)}
                 aria-current={active ? 'step' : undefined}
                 className={clsx(
-                  'flex items-center gap-2 whitespace-nowrap rounded-full px-2.5 py-1.5 text-[13px] transition-colors',
-                  active && 'bg-primary/[.08] font-semibold text-primary',
-                  !active && reachable && 'text-ink hover:bg-ink/5',
+                  'flex items-center gap-2 rounded-md px-2.5 py-1.5 text-[15px] whitespace-nowrap',
+                  active && 'font-semibold text-ink underline decoration-2 decoration-primary underline-offset-[9px]',
+                  !active && reachable && 'text-muted hover:text-ink',
                   !reachable && 'text-faint',
                 )}
               >
                 <span
                   className={clsx(
-                    'grid size-5 place-items-center rounded-full text-[11px] font-semibold',
-                    done ? 'bg-primary text-white' : active ? 'border-[1.5px] border-primary text-primary' : 'border border-line text-faint',
+                    'grid size-6 place-items-center rounded-full font-mono text-[12px] font-semibold',
+                    done ? 'bg-stamp text-white' : active ? 'border-[1.5px] border-primary text-primary' : 'border border-line',
                   )}
                 >
-                  {done ? <Check className="size-3" strokeWidth={3} /> : i + 1}
+                  {done ? <Check className="size-3.5" strokeWidth={3} /> : i + 1}
                 </span>
                 {st.label}
               </button>
@@ -75,7 +82,7 @@ export function Shell({ children }: { children: ReactNode }) {
   const { s, reset, toastMsg, go } = useStore()
   return (
     <div className="flex min-h-full flex-col">
-      <header className="sticky top-0 z-30 border-b border-line bg-bg/90 backdrop-blur">
+      <header className="sticky top-0 z-30 border-b border-line bg-bg">
         <div className="mx-auto flex h-14 max-w-6xl items-center gap-4 px-4 sm:px-6">
           <Logo onClick={() => go('landing')} />
           {s.companyName && (
@@ -87,21 +94,22 @@ export function Shell({ children }: { children: ReactNode }) {
           )}
           <div className="ml-auto flex items-center gap-1">
             <AiBadge />
-            <button
-              onClick={reset}
+            {s.step !== 'landing' && <button
+              onClick={() => window.confirm('Minden feltöltött adat és válasz törlődik. Biztosan újrakezdi?') && reset()}
               className="flex h-8 items-center gap-2 rounded-lg px-3 text-[13px] text-muted hover:bg-ink/5 hover:text-ink"
               title="Minden adat törlése és újrakezdés"
             >
               <RotateCcw className="size-4" />
               <span className="hidden sm:inline">Újrakezdés</span>
-            </button>
+            </button>}
           </div>
         </div>
         {s.step !== 'landing' && <Stepper />}
       </header>
       <main className="flex-1">{children}</main>
-      <footer className="border-t border-line px-4 py-4 text-center text-xs text-faint">
-        A fájlok a böngészőben dolgozódnak fel, nem töltjük fel őket sehova
+      <footer className="border-t border-line px-4 py-5 text-center text-[13px] leading-relaxed text-muted">
+        <p>A fájlok a gépén maradnak: a feldolgozás a böngészőben fut, semmit nem küldünk harmadik félnek.</p>
+        <p>Az ESG Lens automatikus segédeszköz. Kimenete nem szakértői (jogi, könyvelői vagy fenntarthatósági) tanácsadás; beadás előtt nézze át.</p>
       </footer>
       {toastMsg && (
         <div role="status" className="fade-in fixed bottom-5 left-1/2 z-50 -translate-x-1/2 rounded-lg bg-ink px-4 py-2.5 text-sm text-white shadow-lg">
@@ -114,11 +122,11 @@ export function Shell({ children }: { children: ReactNode }) {
 
 export function Page({ title, lede, children, actions, wide }: { title: string; lede?: ReactNode; children: ReactNode; actions?: ReactNode; wide?: boolean }) {
   return (
-    <div className={clsx('fade-in mx-auto flex flex-col gap-8 px-4 py-10 sm:px-6', wide ? 'max-w-6xl' : 'max-w-3xl')}>
+    <div className={clsx('mx-auto flex flex-col gap-8 px-4 py-10 sm:px-6', wide ? 'max-w-6xl' : 'max-w-3xl')}>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="flex max-w-2xl flex-col gap-2">
-          <h1 className="text-[28px] font-semibold tracking-tight text-balance">{title}</h1>
-          {lede && <p className="text-[15px] leading-relaxed text-muted">{lede}</p>}
+          <h1 className="font-serif text-[32px] leading-tight font-semibold text-balance">{title}</h1>
+          {lede && <p className="text-[16px] leading-relaxed text-muted">{lede}</p>}
         </div>
         {actions}
       </div>

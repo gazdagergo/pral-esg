@@ -15,6 +15,9 @@
     "build:server": "vite build -c server/vite.config.ts"
   },
   "dependencies": {
+    "@fontsource/ibm-plex-mono": "^5.3.2",
+    "@fontsource/ibm-plex-sans": "^5.3.1",
+    "@fontsource/source-serif-4": "^5.3.2",
     "clsx": "^2.1.1",
     "lucide-react": "^1.90.0",
     "react": "^19.3.1",

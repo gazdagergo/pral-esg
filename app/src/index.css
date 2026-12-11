@@ -1,26 +1,60 @@
 @import "tailwindcss";
 
+/*
+ * "Accountant's file" look: warm paper, ink, a ballpoint-blue for links and sources,
+ * red pencil for problems, a highlighter for the number we read, a green stamp for approval.
+ * The old token names (primary, env, review, error…) stay so every screen picks up the new look.
+ */
 @theme {
-  --color-primary: #244B42;
-  --color-primary-hover: #1B3A33;
-  --color-bg: #F7F8F5;
-  --color-ink: #182923;
-  --color-muted: #5C6B65;
-  --color-faint: #8A9690;
-  --color-line: #E2E6E0;
-  --color-surface: #FFFFFF;
-  --color-env: #DDEDE3;
-  --color-env-ink: #1F5A3A;
-  --color-soc: #DFE9F7;
-  --color-soc-ink: #24497D;
-  --color-gov: #E9E1F5;
-  --color-gov-ink: #563C82;
-  --color-review: #F6E9CE;
-  --color-review-ink: #7D5410;
-  --color-error: #F2DAD8;
-  --color-error-ink: #9A2B22;
-  --font-sans: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-mono: "Geist Mono", ui-monospace, Menlo, monospace;
+  /* paper and ink */
+  --color-bg: #F5F2EA;          /* paper */
+  --color-surface: #FFFDF8;     /* a sheet on the paper */
+  --color-ink: #1D1C1A;
+  --color-muted: #4A4740;
+  --color-faint: #6B665B;       /* still AA on paper */
+  --color-line: #DAD4C6;
+
+  /* actions and sources: ballpoint blue */
+  --color-primary: #1E3A8A;
+  --color-primary-hover: #172E6E;
+  --color-blue: #1E3A8A;
+
+  /* states */
+  --color-env: #E4EEE4;         /* approved / ok wash */
+  --color-env-ink: #2E6B3F;     /* stamp green */
+  --color-stamp: #2E6B3F;
+  --color-review: #FBF1C7;      /* needs a look */
+  --color-review-ink: #6B4E00;
+  --color-error: #FBE9E6;       /* red pencil wash */
+  --color-error-ink: #B42318;   /* red pencil */
+  --color-red: #B42318;
+  --color-marker: #FFE873;      /* highlighter: only for the number we read from a document */
+
+  /* E/S/G no longer get their own colours */
+  --color-soc: #ECE8DE;
+  --color-soc-ink: #4A4740;
+  --color-gov: #ECE8DE;
+  --color-gov-ink: #4A4740;
+
+  /* chart categories (colour-blind safe, not shades of one hue) */
+  --color-c1: #1E3A8A;  /* földgáz */
+  --color-c2: #C2410C;  /* gázolaj */
+  --color-c3: #0E7490;  /* villany */
+  --color-c4: #A16207;  /* benzin */
+  --color-c5: #7E22CE;  /* PB-gáz */
+  --color-c6: #BE185D;  /* távhő */
+  --color-c7: #4D7C0F;  /* napelem */
+
+  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+  --font-serif: "Source Serif 4", Georgia, "Times New Roman", serif;
+
+  /* sheets of paper, not pills */
+  --radius-sm: 2px;
+  --radius-md: 3px;
+  --radius-lg: 4px;
+  --radius-xl: 6px;
+  --radius-2xl: 8px;
 }
 
 html, body, #root { height: 100%; }
@@ -28,12 +62,49 @@ body {
   background: var(--color-bg);
   color: var(--color-ink);
   font-family: var(--font-sans);
+  font-size: 16px;
   -webkit-font-smoothing: antialiased;
 }
 .num { font-variant-numeric: tabular-nums; }
 :focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
-@keyframes fade-in { from { opacity: 0; transform: translateY(4px) } to { opacity: 1; transform: none } }
-.fade-in { animation: fade-in .25s ease-out both; }
-@keyframes slide-in { from { transform: translateX(24px); opacity: 0 } to { transform: none; opacity: 1 } }
-.slide-in { animation: slide-in .22s ease-out both; }
-@media (prefers-reduced-motion: reduce) { .fade-in, .slide-in { animation: none; } }
+
+/* pages no longer fade in; only the source drawer slides, briefly */
+.fade-in { }
+@keyframes slide-in { from { transform: translateX(16px); opacity: 0 } to { transform: none; opacity: 1 } }
+.slide-in { animation: slide-in .15s ease-out both; }
+@media (prefers-reduced-motion: reduce) { .slide-in { animation: none; } }
+
+/* the highlighter: a slightly uneven yellow stroke behind the number we read */
+.marker {
+  background: color-mix(in srgb, var(--color-marker) 85%, transparent);
+  border-radius: 3px 6px 4px 7px / 6px 3px 7px 4px;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-marker) 55%, transparent);
+}
+
+/* the approval stamp */
+.stamp {
+  display: inline-flex; align-items: center; gap: .25rem;
+  border: 1.5px solid currentColor; border-radius: 3px;
+  padding: 0 .35rem; color: var(--color-stamp);
+  font: 600 11px/1.6 var(--font-mono); letter-spacing: .08em; text-transform: uppercase;
+  transform: rotate(-4deg);
+}
+
+/* ---------- print: only the document being printed ---------- */
+.print-area { display: none; }
+@media print {
+  @page {
+    size: A4;
+    margin: 16mm 16mm 18mm;
+    @bottom-right { content: counter(page) " / " counter(pages); font: 9pt "IBM Plex Sans", sans-serif; color: #6B665B; }
+  }
+  html, body, #root { height: auto; background: #fff; }
+  body { font-size: 10pt; }
+  #root > :not(.print-area) { display: none !important; }
+  .print-area { display: block; }
+  .print-area article { background: #fff; }
+  .print-area * { box-shadow: none !important; }
+  .print-area tr, .print-area .avoid-break { break-inside: avoid; }
+  .print-area h2, .print-area h3 { break-after: avoid; }
+  .print-area a { color: inherit; text-decoration: none; }
+}

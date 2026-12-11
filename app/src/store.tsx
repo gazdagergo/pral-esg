@@ -80,6 +80,11 @@ const CUR: { report: Report | null; files: InputFile[] } = { report: null, files
 export const currentReport = () => CUR.report
 export const currentFiles = () => CUR.files
 
+/** company and processing live on the documents screen, export on the report screen */
+export function canonicalStep(step: Step): Step {
+  return step === 'company' || step === 'processing' ? 'docs' : step === 'export' ? 'results' : step
+}
+
 /* ---------- reading files ---------- */
 
 export const KIND_LABEL: Record<DocKind | 'unsupported', string> = {
@@ -101,6 +106,14 @@ export const KIND_LABEL: Record<DocKind | 'unsupported', string> = {
 
 /** raw files picked on the upload page, kept in memory until processing reads them */
 const PENDING = new Map<string, File>()
+
+/** The uploaded file itself (for showing the original page). In memory only: gone after a reload. */
+export function rawFile(ref: string): File | undefined {
+  const direct = PENDING.get(ref)
+  if (direct) return direct
+  for (const [path, file] of PENDING) if (path.endsWith('/' + ref)) return file
+  return undefined
+}
 
 interface Ctx {
   s: AppState
@@ -169,7 +182,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, [report])
 
   const update = useCallback((fn: (s: AppState) => Partial<AppState>) => setS((p) => ({ ...p, ...fn(p) })), [])
-  const go = useCallback((step: Step) => {
+  const go = useCallback((to: Step) => {
+    // four steps for the user: the old names still work (the tour and saved sessions use them)
+    const step = canonicalStep(to)
     setS((p) => ({ ...p, step, visited: p.visited.includes(step) ? p.visited : [...p.visited, step] }))
     window.scrollTo({ top: 0 })
   }, [])
@@ -380,13 +395,36 @@ export function fieldValue(_s: AppState, id: string): number | boolean | null {
 
 const ANOMALY_LABEL: Record<string, string> = Object.fromEntries(ANOMALY_CODES.map((a) => [a.kod, a.jelentes]))
 
+/** Titles in the owner's words; the code itself stays in the submission. */
+const ANOMALY_TITLE: Record<string, string> = {
+  HIANYZO_SZAMLA: 'Hiányzik egy számla',
+  HELYESBITO_SZAMLA: 'Helyesbítő számla: a helyesbített mennyiséggel számoltunk',
+  IDOSZAK_ATNYULIK: 'A számla időszaka átnyúlik az éven',
+  KIUGRO_ERTEK: 'Szokatlanul magas vagy alacsony havi érték',
+  SZKENNELT_DOKUMENTUM: 'Beszkennelt dokumentum: a számot kézzel kell megadni',
+  NEM_UZEMANYAG_TETEL: 'Nem üzemanyag tétel a kártyakivonaton',
+  FLOTTA_VALTOZAS: 'Év közben változott a járműpark',
+  MERTEKEGYSEG_MJ: 'Eltérő mértékegység: MJ, kWh-ra váltottuk',
+  MERTEKEGYSEG_GJ: 'Eltérő mértékegység: GJ, kWh-ra váltottuk',
+  MERTEKEGYSEG_TONNA: 'Eltérő mértékegység: tonna',
+  MERTEKEGYSEG_DARAB_KG: 'Eltérő mértékegység: darab, kg-ra váltottuk',
+  MINIMALBER_ALATT: 'Valaki a minimálbér alatt keres',
+}
+
+/** "a(z)" templates -> the right Hungarian article ("az" before a vowel, 1 and 5). */
+export function fixArticles(text: string): string {
+  return text.replace(/\b([Aa])\(z\) (\S)/g, (_m, a: string, next: string) =>
+    (/[aáeéiíoóöőuúüű15]/i.test(next) ? a + 'z ' : a + ' ') + next,
+  )
+}
+
 export function activeReviews(_s: AppState): ReviewItem[] {
   const r = CUR.report
   if (!r) return []
   return r.anomalies.map((a) => ({
     id: [a.code, a.file ?? '', a.fields.join(',')].join('|'),
-    title: ANOMALY_LABEL[a.code] ?? a.code,
-    detail: a.message,
+    title: ANOMALY_TITLE[a.code] ?? ANOMALY_LABEL[a.code] ?? a.code,
+    detail: fixArticles(a.message),
     anomaly: a.code,
     field: a.fields[0] ?? '',
     fields: a.fields,

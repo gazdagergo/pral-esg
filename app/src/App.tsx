@@ -1,33 +1,34 @@
 import { EvidenceDrawer } from './components/EvidenceDrawer'
+import { PrintArea } from './components/Print'
 import { Shell } from './components/Shell'
-import { Company } from './screens/Company'
 import { Documents } from './screens/Documents'
-import { Export } from './screens/Export'
 import { Landing } from './screens/Landing'
-import { Processing } from './screens/Processing'
 import { Questions } from './screens/Questions'
-import { Results } from './screens/Results'
+import { Report } from './screens/Report'
 import { Review } from './screens/Review'
-import { useStore } from './store'
+import { canonicalStep, useStore } from './store'
 
 export default function App() {
   const { s } = useStore()
   const screen = (
     {
       landing: <Landing />,
-      company: <Company />,
+      company: <Documents />,
       docs: <Documents />,
-      processing: <Processing />,
+      processing: <Documents />,
       questions: <Questions />,
       review: <Review />,
-      results: <Results />,
-      export: <Export />,
-    }[s.step]
+      results: <Report />,
+      export: <Report />,
+    }[canonicalStep(s.step)]
   )
   return (
-    <Shell>
-      {screen}
-      <EvidenceDrawer />
-    </Shell>
+    <>
+      <Shell>
+        {screen}
+        <EvidenceDrawer />
+      </Shell>
+      <PrintArea />
+    </>
   )
 }
