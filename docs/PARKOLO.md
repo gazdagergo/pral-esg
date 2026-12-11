@@ -43,3 +43,6 @@ Formátum: `- 18:40 Kérdés? → Választás: … (miért: …)`
 - 19:15 Napelem-kiugrás küszöbe? → havi betáplálási arány > 2× vagy < 0,5× a többi hónap mediánja (mint a villanynál).
 - 19:15 A 03-as szkennelt augusztusi gázolaj (27 892,66 l) a tesztben a referenciából visszaszámolt válasz → a 21:30-as próbán a képről kézzel olvassuk be, és nézzük meg, kijön-e ugyanez.
 - 19:25 Képolvasó? → Zsombor: Claude Haiku a platform API-n (olcsó), megbízhatósági szinttel és figyelmeztetéssel; a kulcsot ő teszi be a set-key.ps1-gyel.
+- 19:45 Sor-ellenőrzés tűrése? → 1 Ft + 0,5‰ az egységárból (a szigorú ±1 Ft a valódi mintakivonaton hamis hibát adott, mert a litert 2 tizedesre kerekítik).
+- 19:45 A jóváhagyott kiolvasás adatai? → böngészőtároló (esg.ocr), a „Honnan?” szövege innen jön; Node/tesztben a régi szöveg marad.
+- 19:45 Benzin a kiolvasás után? → „Beírom” gombbal ajánlja fel, nem tölti ki magától.

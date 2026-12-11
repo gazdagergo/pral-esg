@@ -14,6 +14,6 @@ A vezető munkamenet frissíti, mindig egy commitban a munkával.
 - [x] 6. kártya – Telepítés: Dockerfile, docker-compose.yml, README, .env.example, LICENSE (kötelező)
 - [x] 7. kártya – Cserélhető modell (src/ai/server.ts) + képolvasás /api/ai/ocr (kötelező a modellcsere)
 - [x] 8. kártya – Fejlesztési javaslatok /javaslatok (tartalék)
-- [~] 9. kártya – Képolvasás sorokkal, soronkénti ellenőrzés (liter × egységár = összeg), megbízhatóság + figyelmeztetés (Zsombor kérése)
+- [x] 9. kártya – Képolvasás sorokkal, soronkénti ellenőrzés (liter × egységár = összeg), megbízhatóság + figyelmeztetés (Zsombor kérése)
 - [ ] Feature freeze 20:45 után: hk-ux + hk-demo
 - [ ] Élesítés (hk-kiado)
