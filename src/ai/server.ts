@@ -194,10 +194,21 @@ async function extractRoute(req: Request) {
   return json(parseExtractReply(reply));
 }
 
+/** One scanned invoice image in (any utility kind), the model's JSON reading out; the browser checks it. */
+async function scanRoute(req: Request) {
+  const body = (await req.json().catch(() => null)) as { image?: unknown } | null;
+  const image = typeof body?.image === "string" ? splitDataUrl(body.image) : null;
+  if (!image) return json({ error: "Send an image as a data URL (jpeg, png or webp)." }, 400);
+  if (image.data.length > 8_000_000) return json({ error: "Image is too large." }, 413);
+  const reply = await ask(EXTRACT_SYSTEM, "Read the invoice in the image. JSON:", 300, image);
+  return json(parseExtractReply(reply));
+}
+
 const ROUTES: Record<string, (req: Request) => Promise<Response>> = {
   "/api/ai/ask": askRoute,
   "/api/ai/ocr": ocrRoute,
   "/api/ai/extract": extractRoute,
+  "/api/ai/scan": scanRoute,
 };
 
 export async function handleAi(req: Request): Promise<Response | null> {
