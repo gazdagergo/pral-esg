@@ -3,11 +3,11 @@
  * 31 Dec means a vehicle left (or joined) during the year. Pure.
  */
 import type { Anomaly, InputFile } from "../shared/types";
-import { firstOfKind, norm, pickSheet, readTable } from "./tabla";
+import { findTable, firstOfKind, norm } from "./tabla";
 import { tText } from "./texts";
 
 export function fleetPlates(file: InputFile): string[] | null {
-  const t = readTable(pickSheet(file), "rendszam", { plate: "rendszam" });
+  const t = findTable(file, undefined, "rendszam|forgalmi", { plate: "rendszam|forgalmi" }).table;
   if (!t) return null;
   return t.rows.map((r) => String(r.cells[t.col.plate] ?? "").trim()).filter(Boolean);
 }

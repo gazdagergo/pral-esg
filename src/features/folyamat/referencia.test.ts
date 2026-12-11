@@ -73,7 +73,6 @@ const SCAN_03: Record<string, number> = {
 
 const OWNER: Record<string, Record<string, boolean | number>> = {
   "01": {
-    "szamlak.zold_aram": false,
     T03: false,
     P01: false,
     P02: false,
@@ -84,7 +83,6 @@ const OWNER: Record<string, Record<string, boolean | number>> = {
     C00: false,
   },
   "02": {
-    "szamlak.zold_aram": false,
     T03: false,
     P01: true,
     P02: false,
@@ -95,7 +93,6 @@ const OWNER: Record<string, Record<string, boolean | number>> = {
     C00: false,
   },
   "03": {
-    "szamlak.zold_aram": false,
     T03: true,
     P01: true,
     P02: true,

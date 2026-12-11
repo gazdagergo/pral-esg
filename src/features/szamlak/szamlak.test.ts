@@ -5,6 +5,7 @@ import { toInputFile } from "../shared/convert";
 import type { Answers, InputFile } from "../shared/types";
 import { fuelClass, parseFuelRows, parseHuNumber, parsePeriod, parsePb } from "./parse";
 import { processSzamlak } from "./index";
+import { findGreenLine } from "./szamol";
 
 const value = (r: ReturnType<typeof processSzamlak>, id: string) =>
   r.fields.find((f) => f.id === id)?.value;
@@ -138,9 +139,18 @@ describe("synthetic invoices", () => {
       {},
       "en",
     );
-    expect(r.questions.find((q) => q.id === "szamlak.zold_aram")!.text).toMatch(
-      /green electricity/i,
-    );
+    expect(r.questions.find((q) => q.id === "szamlak.zold_aram")).toBeUndefined();
+    const e09 = r.fields.find((f) => f.id === "E09")!;
+    expect(e09.value).toBe(0);
+    expect(e09.sources[0]!.where).toMatch(/guarantee of origin/);
+  });
+
+  it("green electricity only when the invoice says so", () => {
+    const green = invoice("villamos", "g.pdf", "2025.01.01. – 2025.01.31.", "1 000");
+    green.text += "\nSzármazási garancia: 1 000 kWh megújuló forrásból";
+    expect(findGreenLine(green.text!)).toMatch(/Származási garancia/);
+    expect(findGreenLine("Elszámolt fogyasztás 1 000 kWh")).toBeNull();
+    expect(value(processSzamlak([green], {}), "E09")).toBeCloseTo(1);
   });
 });
 
@@ -174,7 +184,7 @@ describe("sample company 01 against the reference", () => {
         "utf8",
       ),
     ).ertekek as Record<string, number>;
-    const r = processSzamlak(files, { "szamlak.zold_aram": false });
+    const r = processSzamlak(files, {});
     const mine = [
       "E01",
       "E02",
@@ -239,7 +249,7 @@ describe("sample company 02 and 03", () => {
       },
     };
     const files = (await loadCompany("02")).filter((f) => f.kind !== "napelem");
-    const r = processSzamlak([...files, solar], { "szamlak.zold_aram": false });
+    const r = processSzamlak([...files, solar], {});
     expect(value(r, "E02")).toBeCloseTo(47.644, 3);
     expect(value(r, "E07")).toBeCloseTo((954.5 * 12.8) / 1000, 3);
     expect(codes(r)).toEqual(
@@ -249,7 +259,7 @@ describe("sample company 02 and 03", () => {
 
   it("03: scanned statement asks for the numbers and blocks the fuel fields until answered", async () => {
     const files = await loadCompany("03");
-    const r = processSzamlak(files, { "szamlak.zold_aram": false });
+    const r = processSzamlak(files, {});
     const scans = r.questions.filter((q) => q.imageFile);
     expect(scans).toHaveLength(3);
     expect(scans.every((q) => q.type === "szam")).toBe(true);
@@ -260,7 +270,7 @@ describe("sample company 02 and 03", () => {
     expect(value(r, "G03")).toBeNull();
     expect(value(r, "E01")).not.toBeNull();
 
-    const answers: Answers = { "szamlak.zold_aram": false };
+    const answers: Answers = {};
     for (const q of scans) answers[q.id] = 1000;
     // the scanned statement also asks once for its petrol litres (no image, answer 0 = none)
     const petrol = r.questions.filter((q) => q.id.startsWith("szamlak.scanbenzin."));

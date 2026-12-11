@@ -78,8 +78,8 @@ const hu = {
   "q.gap.hint": "Ez a számla hiányzik, és a szomszédos mérőállásokból sem számolható.",
   "q.gap.uzemanyag.hint":
     "A kártya havi kivonatát nem találjuk. Ha benzint is tankoltak, azt a pulton javíthatja.",
-  "q.zold": "Van zöldáram-szerződésük (származási garanciával igazolt megújuló villany)?",
-  "q.zold.hint": "Ha igen, a megvásárolt villamos energia megújulónak számít.",
+  "src.zold.nincs":
+    "A villanyszámlákon nincs származási garanciával igazolt megújuló termék, ezért a vásárolt áram nem megújuló.",
   "q.arbevetel": "Mekkora volt a tavalyi nettó árbevételük (millió Ft)?",
   "q.arbevetel.hint": "A cégadatok fájlban nem találtuk. A kibocsátás-intenzitáshoz kell.",
 
@@ -92,8 +92,8 @@ const hu = {
   "f.E06": "Σ benzin liter × 9,1 kWh/l / 1000",
   "f.E07": "Σ PB-gáz kg × 12,8 kWh/kg / 1000 (palack: darab × 11,5 kg)",
   "f.E08": "E01 + E02 + E03 + E04 + E05 + E06 + E07",
-  "f.E09.nem": "E02 (saját napelem). Nincs zöldáram-szerződés.",
-  "f.E09.igen": "E02 + E01 (zöldáram-szerződés, származási garancia)",
+  "f.E09.nem": "E02 (saját napelem). A számlákon nincs származási garancia.",
+  "f.E09.igen": "E02 + E01 (a számlán származási garancia szerepel)",
   "f.E10": "E08 − E09",
   "f.E11": "E09 / E08 × 100",
   "f.G01":
@@ -113,6 +113,9 @@ const hu = {
     "mérőállás-különbség {diff} m³ × átlagos hőérték {heat} MJ/m³ / 3,6 = {qty} kWh",
   "src.fuel": "{n} {product} tétel: {liters} liter",
   "src.scan": "begépelt érték a képről: {qty} {unit}",
+  "src.ai": "MI olvasta a számla szövegéből: {qty} {unit}. Ellenőrizze a számlán!",
+  "an.ai":
+    "A(z) {file} számla elrendezését nem ismertük, a mennyiséget a modell olvasta ki a szövegből. Nézze meg a számlán, és hagyja jóvá.",
   "src.scan.ocr":
     "MI olvasta a képről, {ok}/{n} sor ellenőrizve, a felhasználó jóváhagyta: {qty} {unit}",
   "src.gap": "begépelt érték a hiányzó időszakra: {qty} {unit}",
@@ -195,9 +198,8 @@ const en: Record<keyof typeof hu, string> = {
     "This invoice is missing and cannot be worked out from the neighbouring meter readings.",
   "q.gap.uzemanyag.hint":
     "We cannot find the monthly card statement. If petrol was bought too, you can correct it on the dashboard.",
-  "q.zold":
-    "Do you have a green electricity contract (renewable power proven by guarantees of origin)?",
-  "q.zold.hint": "If yes, the electricity you buy counts as renewable.",
+  "src.zold.nincs":
+    "The electricity invoices show no renewable product proven by a guarantee of origin, so the purchased power is not renewable.",
   "q.arbevetel": "What was your net revenue last year (million HUF)?",
   "q.arbevetel.hint":
     "We did not find it in the company data file. It is needed for the emission intensity.",
@@ -231,6 +233,10 @@ const en: Record<keyof typeof hu, string> = {
     "meter difference {diff} m³ × average heat value {heat} MJ/m³ / 3.6 = {qty} kWh",
   "src.fuel": "{n} {product} items: {liters} litres",
   "src.scan": "typed from the image: {qty} {unit}",
+  "src.ai":
+    "Read by the AI model from the invoice text: {qty} {unit}. Please check it on the invoice.",
+  "an.ai":
+    "We did not know the layout of {file}; the quantity was read from its text by the model. Check it on the invoice and approve it.",
   "src.scan.ocr":
     "Read from the image by AI, {ok}/{n} lines checked, approved by the user: {qty} {unit}",
   "src.gap": "typed for the missing period: {qty} {unit}",

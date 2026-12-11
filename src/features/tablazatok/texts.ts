@@ -67,6 +67,8 @@ export const texts = {
     "f.P04": "A cégvezető válasza",
     "f.P05": "A cégvezető válasza",
     "f.P06": "A cégvezető válasza",
+    "a.OSZLOP_HIANYZIK":
+      "A(z) {file} fájlban nem találtuk ezeket az oszlopokat: {cols}. Ezért a hozzájuk tartozó értékeket nem számoltuk. Nevezze át az oszlopfejlécet, vagy írja be az értéket kézzel.",
     "f.missing": "Hiányzik hozzá a feltöltött fájl, ezért nem számolható",
     // Anomalies. The Hungarian ones carry the details ({...}); the English ones are generic.
     "a.FLOTTA_VALTOZAS":
@@ -135,6 +137,8 @@ export const texts = {
     "f.P04": "The manager's answer",
     "f.P05": "The manager's answer",
     "f.P06": "The manager's answer",
+    "a.OSZLOP_HIANYZIK":
+      "We could not find these columns in {file}: {cols}. The values that need them were not calculated. Rename the column headers or type the value in by hand.",
     "f.missing": "The file it needs was not uploaded, so it cannot be calculated",
     "a.FLOTTA_VALTOZAS":
       "A vehicle appears on the fuel statements but not on the fleet list of 31 Dec 2025. It was probably sold or retired during the year, but its fuel still counts towards Scope 1.",

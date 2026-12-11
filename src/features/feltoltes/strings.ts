@@ -21,6 +21,21 @@ export const useS = defineStrings({
     empty: "Ebben a mappában nem találtunk számlát vagy kimutatást. Próbáljon másik mappát.",
     saveFail:
       "A fájlok nem fértek el a böngésző tárhelyén, ezért az ellenőrzés nem látná őket. Próbáljon kisebb mappát.",
+    unknownTitle: "Ezeket nem ismertük fel",
+    unknownHint: "Válassza ki, mi ez a fájl. Ha nem választ, nem számolunk belőle.",
+    kindChoose: "Mi ez?",
+    aiTitle: "{n} számla elrendezését nem ismerjük, a mennyiséget nem találtuk meg.",
+    aiConfirmCloud:
+      "Ezeknek a számláknak a szövege a(z) {provider} modellhez kerül, hogy kiolvassa a mennyiséget. Mehet?",
+    aiConfirmLocal:
+      "Ezeknek a számláknak a szövege a(z) {provider} modellnek megy, de a gépén marad. Mehet?",
+    aiGo: "Mehet",
+    aiNo: "Inkább kézzel írom be",
+    aiBusy: "Olvasás...",
+    aiDone:
+      "A modell {ok} / {total} számlából olvasott ki értéket. Ezeket a következő oldalon sárgán jelöljük, nézze meg őket. A többinél Ön írja be a számot.",
+    aiOff:
+      "{n} számla elrendezését nem ismerjük. Modell nincs bekapcsolva, ezért a következő oldalon Ön írja be a mennyiséget.",
     "kind.villamos": "villamosenergia-számla",
     "kind.foldgaz": "földgázszámla",
     "kind.tavho": "távhőszámla",
@@ -54,6 +69,21 @@ export const useS = defineStrings({
     empty: "We found no invoice or statement in this folder. Try another folder.",
     saveFail:
       "The files did not fit in the browser storage, so the check could not see them. Try a smaller folder.",
+    unknownTitle: "We did not recognise these",
+    unknownHint: "Choose what each file is. If you do not, it is not used in the calculation.",
+    kindChoose: "What is it?",
+    aiTitle: "We do not know the layout of {n} invoice(s) and found no quantity in them.",
+    aiConfirmCloud:
+      "The text of these invoices will be sent to the {provider} model to read the quantity. Go ahead?",
+    aiConfirmLocal:
+      "The text of these invoices goes to the {provider} model, but stays on your computer. Go ahead?",
+    aiGo: "Go ahead",
+    aiNo: "I will type it in",
+    aiBusy: "Reading...",
+    aiDone:
+      "The model read a value from {ok} of {total} invoices. They are marked yellow on the next page: please check them. For the rest you type the number.",
+    aiOff:
+      "We do not know the layout of {n} invoice(s). No model is switched on, so on the next page you type the quantity.",
     "kind.villamos": "electricity invoice",
     "kind.foldgaz": "natural gas invoice",
     "kind.tavho": "district heating invoice",

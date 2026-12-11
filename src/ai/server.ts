@@ -1,5 +1,5 @@
 /**
- * The server-side model routes (server only): /api/ai/ask and /api/ai/ocr. The key lives in the
+ * The server-side model routes (server only): /api/ai/ask, /api/ai/ocr and /api/ai/extract. The key lives in the
  * server's environment and never reaches the client. The model is swappable, see `provider()`.
  *
  * - Model: Haiku by default (cheap, fast). Set AI_MODEL=claude-sonnet-5-5 to switch, no code change.
@@ -10,6 +10,7 @@
  * its own system prompt and calls `ask()`. Keep prompts here, never in the browser.
  */
 import Anthropic from "@anthropic-ai/sdk";
+import { EXTRACT_SYSTEM, extractPrompt, parseExtractReply } from "@/features/szamlak/ai";
 import {
   OCR_PROMPT,
   OCR_SYSTEM,
@@ -184,9 +185,19 @@ async function ocrRoute(req: Request) {
   return json(parseOcrPage(text));
 }
 
+/** The text of one invoice in, the model's JSON reading out (the browser's code checks it). */
+async function extractRoute(req: Request) {
+  const body = (await req.json().catch(() => null)) as { text?: unknown } | null;
+  const text = typeof body?.text === "string" ? body.text.trim() : "";
+  if (!text || text.length > 40_000) return json({ error: "Send the invoice text." }, 400);
+  const reply = await ask(EXTRACT_SYSTEM, extractPrompt(text), 300);
+  return json(parseExtractReply(reply));
+}
+
 const ROUTES: Record<string, (req: Request) => Promise<Response>> = {
   "/api/ai/ask": askRoute,
   "/api/ai/ocr": ocrRoute,
+  "/api/ai/extract": extractRoute,
 };
 
 export async function handleAi(req: Request): Promise<Response | null> {
