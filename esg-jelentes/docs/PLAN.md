@@ -467,3 +467,37 @@ jelentési kötelezettség, LAIR/E-PRTR** (igen/nem) · **tervezett fenntarthat�
 `shared/convert.ts` és `src/ai/server.ts` fájlokhoz (a 10. kártya dolgozik bennük).
 
 **Idő:** 40 perc. **MI:** nem kell.
+
+### 12. kártya – Egyszerű pult: kevés kérdés, csak a fontos figyelmeztetés, összefoglaló a végén (Zsombor kérése, 20:05)
+
+**Cél:** a cégvezető ne kapjon falat. Most 12 kérdés és tucatnyi egyforma figyelmeztetés jön
+(pl. minden üzemanyag-kivonatra külön „nem üzemanyag tétel”, mindegyikre „Rendben” kell). Ez túl
+sok. A cégvezető csak a lényeget lássa, és a végén egy rövid kivonatot kapjon.
+
+**Kész, ha:**
+
+- **Figyelmeztetések csoportosítva, kódonként egy sor:** pl. „12 üzemanyag-kivonaton összesen 27
+  nem üzemanyag tételt (AdBlue, autómosás) kihagytunk.” Részletek lenyitva (fájlonként).
+- **Két szint:** *Tájékoztatás* (a gép már kezelte: NEM_UZEMANYAG_TETEL, HELYESBITO_SZAMLA,
+  IDOSZAK_ATNYULIK, MERTEKEGYSEG_*, SZKENNELT_DOKUMENTUM ha ki van olvasva, FLOTTA_VALTOZAS) –
+  nem kell elfogadni, alapból összecsukva, nem blokkolja a jelentést. *Nézze meg* (döntés kellhet:
+  KIUGRO_ERTEK, HIANYZO_SZAMLA ha nem pótolható, MINIMALBER_ALATT, MI által olvasott, nem
+  ellenőrzött érték) – ezek látszanak elöl, legfeljebb néhány, „Rendben” gombbal.
+- **Kérdések tömören:** az igen/nem kérdések egy kompakt listában (egy sor = kérdés + Igen/Nem
+  kapcsoló), a szöveges, nem kötelező kérdések („Milyen tanúsítványaik vannak”, „Milyen
+  fenntarthatósági lépéseket terveznek”, járműmagyarázat) egy összecsukott „Ha van kedve, írjon
+  még…” részben, nem kötelezők. A számos (kép) kérdések maradnak elöl.
+- **Haladás:** fent egy sor: „Még 3 kérdés, aztán kész a jelentés.” Ha minden kötelező megvan,
+  nagy gomb a jelentéshez.
+- **Kivonat a végén:** a `/jelentes` tetején egy rövid, közérthető összefoglaló (5–7 sor, sima
+  szöveg): energia összesen, ebből megújuló %, kibocsátás tonnában (saját: jármű/kazán, vásárolt
+  áram), víz, hulladék és újrahasznosítás %, létszám és nők aránya, balesetek; plusz „ezekre
+  figyeltünk” 2–3 pontban a fontos figyelmeztetésekből. Alatta a meglévő részletes jelentés.
+- A beadandó JSON és a 01–03 referencia (54/54) nem változik; az anomálialista ugyanaz marad
+  (csak a megjelenítés csoportosít).
+
+**Saját fájlok:** `src/features/pult/**` (a `QuestionCard.tsx`-et is beleértve),
+`src/features/jelentes/**`. **Ne nyúlj** a számoló részekhez (`szamlak/`, `tablazatok/`,
+`tulajdonos/`, `folyamat/`).
+
+**Idő:** 35 perc. **MI:** nem kell.

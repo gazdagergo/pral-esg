@@ -21,7 +21,7 @@ import {
   type Overrides,
 } from "../shared/types";
 import { ownerRows } from "../tulajdonos";
-import { formatValue, groupFields, META, questionnaire, sourceLine } from "./logic";
+import { formatValue, groupFields, META, questionnaire, sourceLine, summarize } from "./logic";
 import { useS } from "./strings";
 
 /** On paper only the report stays: no menu bar, no buttons. The legal footer line stays. */
@@ -65,6 +65,7 @@ export function Report() {
   const missing = missingFields(report).length;
   const rows = questionnaire(report, lang);
   const owner = ownerRows(report, lang);
+  const sum = summarize(report, lang);
 
   return (
     <article className="py-8">
@@ -110,6 +111,29 @@ export function Report() {
           </Link>
         </p>
       )}
+
+      <section className="mt-8 max-w-2xl break-inside-avoid">
+        <h2 className="text-2xl font-extrabold">{s("summary")}</h2>
+        <p className="mt-1 text-sm text-muted-foreground">{s("summaryNote")}</p>
+        <ul className="mt-3 space-y-1">
+          <li>{s("sumEnergy", sum.v)}</li>
+          <li>{s("sumGhg", sum.v)}</li>
+          <li>{s("sumWater", sum.v)}</li>
+          <li>{s("sumWaste", sum.v)}</li>
+          <li>{s("sumPeople", sum.v)}</li>
+          <li>{s("sumAccidents", sum.v)}</li>
+        </ul>
+        {sum.watch.length > 0 && (
+          <>
+            <h3 className="mt-4 font-extrabold">{s("watchTitle")}</h3>
+            <ul className="mt-1 list-disc space-y-1 pl-5">
+              {sum.watch.map((w) => (
+                <li key={w.code}>{s(`watch_${w.code}` as "watch_KIUGRO_ERTEK", { n: w.n })}</li>
+              ))}
+            </ul>
+          </>
+        )}
+      </section>
 
       <h2 className="mt-10 text-2xl font-extrabold">{s("values")}</h2>
       {groupFields(report.fields).map((g) => (
