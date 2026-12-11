@@ -35,7 +35,7 @@ window.TOUR_STEPS = [
     title: 'Nyitás: ESG Lens',
     time: 15,
     notes:
-      '<p>Sziasztok, mi vagyunk a <b>[csapatnév]</b>.</p>' +
+      '<p>Sziasztok, mi vagyunk a <b>PRAL</b> csapat.</p>' +
       '<p>Az <b>ESG Lens</b>-t hoztuk: egy kisvállalkozás egyéves papírhalmazából elkészíti azt az ESG-jelentést, amit a nagy partnerei és a bankja kérnek tőle.</p>' +
       '<p class="do">→ lapozz</p>',
   }),
