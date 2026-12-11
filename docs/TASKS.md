@@ -11,7 +11,7 @@ A vezető munkamenet frissíti, mindig egy commitban a munkával.
 - [~] 3. kártya – Lámpa-pult /pult: kérdések, figyelmeztetések, értékek „Honnan?”-nal
 - [~] 4. kártya – Feltöltés, folyamat, kimenetek: /feltoltes, buildReport, beadandó JSON, /jelentes (PDF + kérdőív)
 - [ ] 5. kártya – Pontosság-vadász: 01–03 teljes futás a referenciára, 54/54 (kötelező)
-- [ ] 6. kártya – Telepítés: Dockerfile, docker-compose.yml, README, .env.example, LICENSE (kötelező)
+- [~] 6. kártya – Telepítés: Dockerfile, docker-compose.yml, README, .env.example, LICENSE (kötelező)
 - [ ] 7. kártya – Cserélhető modell (src/ai/server.ts) + képolvasás /api/ai/ocr (kötelező a modellcsere)
 - [ ] 8. kártya – Fejlesztési javaslatok /javaslatok (tartalék)
 - [ ] Feature freeze 20:45 után: hk-ux + hk-demo
