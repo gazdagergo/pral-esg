@@ -32,6 +32,8 @@ import {
   type AnomalyGroup,
 } from "./logic";
 import { useS } from "./strings";
+import { useS as useUploadS } from "../feltoltes/strings";
+import { fileState, fixOf, isFailed } from "../feltoltes/logic";
 import mezok from "../shared/data/mezok.json";
 
 const KEY_ACK = "esg.pult.ack";
@@ -73,6 +75,7 @@ function GroupDetails({ group }: { group: AnomalyGroup }) {
 
 export function Pult() {
   const s = useS();
+  const us = useUploadS();
   const { lang } = useT();
   const [files, , filesReady] = useLocal<InputFile[]>(KEY_INPUTS, []);
   const [answers, setAnswers] = useLocal<Answers>(KEY_ANSWERS, {});
@@ -103,6 +106,9 @@ export function Pult() {
     );
   }
 
+  const failedFiles = files.filter(isFailed);
+  const states = files.map(fileState);
+  const count = (k: string) => states.filter((x) => x === k).length;
   const handled = handledScans(report.questions, answers);
   const groups = groupAnomalies(report.anomalies, handled);
   const checkGroups = groups.filter((g) => g.level === "check");
@@ -170,6 +176,9 @@ export function Pult() {
         <p className="text-lg font-semibold">{progressLine}</p>
         {status.missing > 0 && (
           <p className="text-muted-foreground">{s("statusMissing", { n: status.missing })}</p>
+        )}
+        {failedFiles.length > 0 && (
+          <p className="font-medium">{s("filesFailed", { n: failedFiles.length })}</p>
         )}
         {status.ready && (
           <Button asChild size="lg" className="ml-auto">
@@ -266,6 +275,27 @@ export function Pult() {
         <div>
           <h2 className="text-xl font-bold">{s("checkTitle")}</h2>
           <p className="mt-1 text-sm text-muted-foreground">{s("checkLead")}</p>
+          <p className="mt-2 text-sm text-muted-foreground">
+            {s("filesLine", {
+              total: files.length,
+              ok: count("ok"),
+              ai: count("ai"),
+              scan: count("scan"),
+            })}
+          </p>
+          {failedFiles.length > 0 && (
+            <div className="mt-3 border-l-4 border-lampa-sarga py-2 pl-4">
+              <p className="font-medium">{s("failedGroup", { n: failedFiles.length })}</p>
+              <ul className="mt-1 space-y-1 text-sm">
+                {failedFiles.map((f) => (
+                  <li key={f.path}>
+                    <span className="num break-all">{f.path}</span>
+                    <span className="block text-muted-foreground">{us(`fix.${fixOf(f)}`)}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
           {checkGroups.length === 0 ? (
             <p className="mt-3 text-muted-foreground">{s("noCheck")}</p>
           ) : (

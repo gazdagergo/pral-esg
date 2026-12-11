@@ -13,7 +13,7 @@ export function getAiStatus(): Promise<AiStatus | null> {
 }
 
 /** Turns an image URL (blob: or data:) into a data URL, shrunk to at most `max` px wide/high. */
-async function toDataUrl(url: string, max = 1600): Promise<string> {
+export async function toDataUrl(url: string, max = 1600): Promise<string> {
   const blob = await (await fetch(url)).blob();
   try {
     const bmp = await createImageBitmap(blob);

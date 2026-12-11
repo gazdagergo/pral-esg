@@ -1,5 +1,5 @@
 import type { InputFile } from "../shared/types";
-import { cegFromFolder, isSupported, stripRoot, summarize } from "./logic";
+import { cegFromFolder, fileState, fixOf, isSupported, stripRoot, summarize } from "./logic";
 
 const f = (kind: InputFile["kind"], isImage = false): InputFile => ({
   path: "x",
@@ -46,5 +46,25 @@ describe("feltoltes logic", () => {
     expect(s.images).toBe(1);
     expect(s.unknown).toBe(1);
     expect(s.total).toBe(5);
+  });
+});
+
+describe("file states and fixes", () => {
+  const mk = (name: string, extra: Record<string, unknown> = {}) =>
+    ({ path: name, name, kind: "ismeretlen", isImage: false, ...extra }) as never;
+  it("tells read, AI-read, scanned and failed files apart", () => {
+    expect(fileState(mk("a.pdf", { read: "ok", text: "x" }))).toBe("ok");
+    expect(fileState(mk("a.pdf", { json: { ai: {} } }))).toBe("ai");
+    expect(fileState(mk("a.jpg", { isImage: true }))).toBe("scan");
+    expect(fileState(mk("a.pdf", { read: "scan" }))).toBe("scan");
+    expect(fileState(mk("a.docx", { read: "unsupported" }))).toBe("failed");
+    expect(summarize([mk("a.docx", { read: "unsupported" }), mk("b.xlsx")]).failed).toBe(1);
+  });
+  it("names what to do with a file we could not open", () => {
+    expect(fixOf(mk("a.xls", { read: "unsupported" }))).toBe("xlsx");
+    expect(fixOf(mk("a.docx", { read: "unsupported" }))).toBe("pdf");
+    expect(fixOf(mk("a.heic", { read: "unsupported" }))).toBe("image");
+    expect(fixOf(mk("a.zip", { read: "unsupported" }))).toBe("unzip");
+    expect(fixOf(mk("a.pdf", { read: "broken" }))).toBe("broken");
   });
 });

@@ -208,6 +208,37 @@ function utilitySeries(
     if (!f.isImage && f.text === undefined) continue; // unreadable, nothing to say about it
     const mo = monthFromName(f.name);
     const qu = quarterFromName(f.name);
+    // A scanned invoice the model read (user agreed, code checked): usable, flagged for the user.
+    const aiImg = aiReadOf(f);
+    const imgPeriod =
+      aiImg?.period ?? (mo ? { start: monthStart(mo.m), end: monthEnd(mo.m) } : null);
+    if (aiImg && imgPeriod) {
+      const line = ctx.t("src.ai.img", { qty: fmt(ctx.lang, aiImg.printed, 3), unit: aiImg.unit });
+      ctx.anomalies.push({
+        code: "SZKENNELT_DOKUMENTUM",
+        message: ctx.t("an.ai.img", { file: f.name }),
+        file: f.path,
+        fields,
+      });
+      aiLine.set(f.path, line);
+      docs.push({
+        file: f.path,
+        kind,
+        period: imgPeriod,
+        qty: aiImg.qty,
+        unitUsed: kind === "viz" ? "m3" : "kWh",
+        open: null,
+        close: null,
+        heat: null,
+        invoiceNo: null,
+        isCorrection: false,
+        correctedNo: null,
+        correctedQty: null,
+        diffQty: null,
+        line,
+      });
+      continue;
+    }
     if (mo) scans.push({ file: f, start: monthStart(mo.m), end: monthEnd(mo.m) });
     else if (qu) scans.push({ file: f, start: monthStart(qu.q * 3 - 2), end: monthEnd(qu.q * 3) });
     else scans.push({ file: f, start: null, end: null });

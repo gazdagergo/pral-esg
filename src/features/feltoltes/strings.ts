@@ -26,9 +26,9 @@ export const useS = defineStrings({
     kindChoose: "Mi ez?",
     aiTitle: "{n} számla elrendezését nem ismerjük, a mennyiséget nem találtuk meg.",
     aiConfirmCloud:
-      "Ezeknek a számláknak a szövege a(z) {provider} modellhez kerül, hogy kiolvassa a mennyiséget. Mehet?",
+      "Ezeknek a számláknak a szövege (a szkenneltnél a képe) a(z) {provider} modellhez kerül, hogy kiolvassa a mennyiséget. Mehet?",
     aiConfirmLocal:
-      "Ezeknek a számláknak a szövege a(z) {provider} modellnek megy, de a gépén marad. Mehet?",
+      "Ezeknek a számláknak a szövege (a szkenneltnél a képe) a(z) {provider} modellnek megy, de a gépén marad. Mehet?",
     aiGo: "Mehet",
     aiNo: "Inkább kézzel írom be",
     aiBusy: "Olvasás...",
@@ -36,6 +36,23 @@ export const useS = defineStrings({
       "A modell {ok} / {total} számlából olvasott ki értéket. Ezeket a következő oldalon sárgán jelöljük, nézze meg őket. A többinél Ön írja be a számot.",
     aiOff:
       "{n} számla elrendezését nem ismerjük. Modell nincs bekapcsolva, ezért a következő oldalon Ön írja be a mennyiséget.",
+    allFiles: "Minden fájl egyenként ({n})",
+    "state.ok": "feldolgozva",
+    "state.ai": "MI olvasta – ellenőrizze",
+    "state.scan": "szkennelt kép, a számot a következő oldalon kérdezzük",
+    "state.scanPdf":
+      "szkennelt PDF (csak az első oldalát olvassuk), a számot a következő oldalon kérdezzük",
+    "state.failed": "nem tudtuk megnyitni",
+    failedTitle: "{n} fájlt nem tudtunk megnyitni",
+    failedHint:
+      "Ezekből most nem számolunk. Írja be a számokat kézzel a következő oldalon, vagy adja meg a fájlt másik formában.",
+    "fix.xlsx": "Mentse el xlsx formátumban.",
+    "fix.pdf": "Mentse el PDF-ben.",
+    "fix.image": "Mentse el JPG vagy PNG képként.",
+    "fix.unzip": "Csomagolja ki, és húzza be a kicsomagolt mappát.",
+    "fix.eml": "Mentse el a mellékletet PDF-ben vagy xlsx-ben.",
+    "fix.other": "Mentse el PDF-ben vagy xlsx-ben.",
+    "fix.broken": "A fájl sérültnek tűnik. Mentse el újra PDF-ben vagy xlsx-ben.",
     "kind.villamos": "villamosenergia-számla",
     "kind.foldgaz": "földgázszámla",
     "kind.tavho": "távhőszámla",
@@ -74,9 +91,9 @@ export const useS = defineStrings({
     kindChoose: "What is it?",
     aiTitle: "We do not know the layout of {n} invoice(s) and found no quantity in them.",
     aiConfirmCloud:
-      "The text of these invoices will be sent to the {provider} model to read the quantity. Go ahead?",
+      "The text of these invoices (the image for scanned ones) will be sent to the {provider} model to read the quantity. Go ahead?",
     aiConfirmLocal:
-      "The text of these invoices goes to the {provider} model, but stays on your computer. Go ahead?",
+      "The text of these invoices (the image for scanned ones) goes to the {provider} model, but stays on your computer. Go ahead?",
     aiGo: "Go ahead",
     aiNo: "I will type it in",
     aiBusy: "Reading...",
@@ -84,6 +101,23 @@ export const useS = defineStrings({
       "The model read a value from {ok} of {total} invoices. They are marked yellow on the next page: please check them. For the rest you type the number.",
     aiOff:
       "We do not know the layout of {n} invoice(s). No model is switched on, so on the next page you type the quantity.",
+    allFiles: "Every file, one by one ({n})",
+    "state.ok": "processed",
+    "state.ai": "read by AI, please check",
+    "state.scan": "scanned image, we ask for the number on the next page",
+    "state.scanPdf":
+      "scanned PDF (only the first page is read), we ask for the number on the next page",
+    "state.failed": "could not be opened",
+    failedTitle: "{n} file(s) could not be opened",
+    failedHint:
+      "They are not used in the calculation. Type the numbers by hand on the next page, or give the file in another format.",
+    "fix.xlsx": "Save it as xlsx.",
+    "fix.pdf": "Save it as PDF.",
+    "fix.image": "Save it as a JPG or PNG image.",
+    "fix.unzip": "Unzip it and drop the unzipped folder.",
+    "fix.eml": "Save the attachment as PDF or xlsx.",
+    "fix.other": "Save it as PDF or xlsx.",
+    "fix.broken": "The file looks damaged. Save it again as PDF or xlsx.",
     "kind.villamos": "electricity invoice",
     "kind.foldgaz": "natural gas invoice",
     "kind.tavho": "district heating invoice",
