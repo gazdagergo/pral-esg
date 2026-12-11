@@ -18,3 +18,5 @@ Formátum: `- 18:40 Kérdés? → Választás: … (miért: …)`
 - 18:47 Licenc tulajdonosa? → „The hackathon-pentek contributors” (személyes név nem kerül a licencbe).
 - 18:47 README? → A kit-README helyett a termék magyar README-je (a kit parancsai a CLAUDE.md-ben).
 - 18:47 Docker nincs ezen a gépen → a `docker compose up` nincs kipróbálva; kérjük, egy csapattag Docker Desktoppal próbálja ki 21:00 előtt.
+- 18:52 A T (terület) mezők melyik csoportba kerülnek a pulton? → „Víz, hulladék, terület” (a terv öt csoportja közül egyikhez sem tartozik tisztán).
+- 18:52 A figyelmeztetések blokkolják a jelentést? → Igen, amíg mind nincs „Rendben”-nel elfogadva.
