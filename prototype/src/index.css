@@ -1,0 +1,39 @@
+@import "tailwindcss";
+
+@theme {
+  --color-primary: #244B42;
+  --color-primary-hover: #1B3A33;
+  --color-bg: #F7F8F5;
+  --color-ink: #182923;
+  --color-muted: #5C6B65;
+  --color-faint: #8A9690;
+  --color-line: #E2E6E0;
+  --color-surface: #FFFFFF;
+  --color-env: #DDEDE3;
+  --color-env-ink: #1F5A3A;
+  --color-soc: #DFE9F7;
+  --color-soc-ink: #24497D;
+  --color-gov: #E9E1F5;
+  --color-gov-ink: #563C82;
+  --color-review: #F6E9CE;
+  --color-review-ink: #7D5410;
+  --color-error: #F2DAD8;
+  --color-error-ink: #9A2B22;
+  --font-sans: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, Menlo, monospace;
+}
+
+html, body, #root { height: 100%; }
+body {
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+.num { font-variant-numeric: tabular-nums; }
+:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+@keyframes fade-in { from { opacity: 0; transform: translateY(4px) } to { opacity: 1; transform: none } }
+.fade-in { animation: fade-in .25s ease-out both; }
+@keyframes slide-in { from { transform: translateX(24px); opacity: 0 } to { transform: none; opacity: 1 } }
+.slide-in { animation: slide-in .22s ease-out both; }
+@media (prefers-reduced-motion: reduce) { .fade-in, .slide-in { animation: none; } }
