@@ -9,7 +9,7 @@ Ez a mappa a pénteki app. Benne van minden: az ügynökök, a szabályok, a rob
    Ha kérdezi, megbízol-e a mappában: igen.
 2. Írj egy rövid üzenetet („Szia, kész vagy?”), hogy elinduljon a friss keret.
 3. A szerverre a kulcs (ha még nincs fent), PowerShellben ebben a mappában:
-   `powershell -File scripts\set-server-key.ps1`. A kulcsot soha ne írd a chatbe.
+   a szerver-kulcs szkripttel (nincs a tárban). A kulcsot soha ne írd a chatbe.
 
 ## Amit beírsz a chatbe, sorban
 

@@ -18,7 +18,7 @@ are in plain Hungarian, short, no jargon. The runbook for humans is `docs/HACKAT
 | < 20:00 | `hk-epito` ×2–3     | Wave 2 from the plan's reserve cards, if wave 1 is merged.           |
 | 20:45   | —                   | **Feature freeze.** Nothing new after this.                          |
 | 20:45   | `hk-ux` + `hk-demo` | Together: hk-ux in the FOREGROUND (browser), hk-demo in background.  |
-| 21:00   | `hk-kiado` (haiku)  | Deploy main (`scripts/deploy.sh <sha>` or the tunnel fallback).      |
+| 21:00   | `hk-kiado` (haiku)  | Deploy main (server script, not in this repo; or the tunnel fallback).      |
 | 21:30   | humans              | Pitch rehearsal ×2 with the click-path. No agents.                   |
 
 ## Lead session rules (the session Zsombor talks to)
@@ -86,9 +86,9 @@ off (delete the file).
 ## Never
 
 - Secrets in the repo or in chat. The key goes into `.env` via `scripts/set-key.ps1` only.
-  Never read `.env` or `C:\Users\kasza\Projects\finora-access.txt`.
-- Force push. Touch the server outside `scripts/deploy.sh`. Touch anything of Éva's on
-  hetzner-eva (other services, containers, nginx files).
+  Never read `.env` or any server-access file.
+- Force push. Touch the server outside the deploy script (not in this repo). Touch other
+  people's services on the server.
 
 ## Run it
 

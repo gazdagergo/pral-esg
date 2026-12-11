@@ -110,7 +110,7 @@ fölött, a csiszolás és a demó-szövegek maradnak, a böngészős UX-kör el
 A Claude nélkül is be tudtok mutatni, ha ezek megvannak:
 
 1. **Ami a mainen zöld, az a demó.** Ne kezdj új dolgot; a félkész ágakat hagyd.
-2. **Élesítés kézzel:** `bash scripts/deploy.sh <sha>` (a sha: `git rev-parse origin/main`), vagy
+2. **Élesítés kézzel:** a szerver-szkripttel (nincs a tárban) (a sha: `git rev-parse origin/main`), vagy
    a szerver nélküli út: `bash scripts/deploy-local-tunnel.sh`. Ha semmi nem megy:
    `bun run dev`, és a saját gépedről mutatod be (`http://localhost:8080`).
 3. **Szövegek kézzel:** a `docs/PLAN.md` demó-történetéből te mondod el a pitch-et:
@@ -123,19 +123,10 @@ A Claude nélkül is be tudtok mutatni, ha ezek megvannak:
 
 ## Élesítés
 
-### Szerver: be van állítva (dec. 8.)
+### Szerver
 
-Élő cím: **https://hack.178-105-171-46.sslip.io** (nyilvános, a zsűri is eléri; az AI-hívásoknak
-van percenkénti és napi korlátja, `AI_DAILY_LIMIT`, alapból 300).
-
-- Élesítés: `bash scripts/deploy.sh <a main teljes sha-ja>` – a szerveren dobozban épít, a
-  `/opt/hackathon/releases/<sha>` mappába teszi, és a `/opt/hackathon/activate.sh` teszi élővé
-  (a végén `live <sha>: 200`). Visszaállás: `ssh hetzner-eva /opt/hackathon/activate.sh <régi sha>`.
-- Kulcs a szerverre (egyszer, pénteken a kezdés előtt): `powershell -File scripts\set-server-key.ps1`
-  – rejtetten kéri, soha nem kerül chatbe, és újraindítja az appot.
-- Ami a szerveren a hackathoné: `/opt/hackathon` (csak root olvassa), a `hackathon` konténer
-  (`127.0.0.1:3200`, 384 MB), és az `/etc/nginx/sites-available/hackathon.conf` + HTTPS-tanúsítvány.
-  Más szolgáltatáshoz (Finora, Éva) nem nyúl.
+A szerver elérése (cím, SSH, kiadó szkriptek) szándékosan nincs ebben a tárban; Zsombor kezeli és
+teszi ki a végén.
 
 ### Szerver nélkül (B-terv)
 

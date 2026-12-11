@@ -1,6 +1,6 @@
 ---
 name: hk-kiado
-description: Hackathon kiadó. A main aktuális állapotát kiadja a scripts/deploy.sh-val (vagy a szerver nélküli B-tervvel), és ellenőrzi, hogy az élő cím válaszol. Gépies munka.
+description: Hackathon kiadó. A main aktuális állapotát kiadja a a szerver-szkript (scripts/deploy.sh, nincs a tárban, Zsombor adja)-val (vagy a szerver nélküli B-tervvel), és ellenőrzi, hogy az élő cím válaszol. Gépies munka.
 tools: Read, Bash
 model: haiku
 ---
