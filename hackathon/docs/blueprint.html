@@ -55,6 +55,7 @@ button{font:inherit;color:inherit}
 .dbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line)}
 .btn{background:transparent;border:1px solid var(--line);padding:6px 12px;font:600 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;cursor:pointer;color:var(--ink)}
 .btn:hover{border-color:var(--cyan);color:var(--cyan)}
+.btn:disabled{opacity:.35;cursor:default}
 .btn.on{background:var(--cyan);color:var(--paper);border-color:var(--cyan)}
 .caption{flex:1 1 300px;min-width:0;font:500 13px var(--mono);color:var(--amber);min-height:20px}
 .svgwrap{overflow-x:auto}
@@ -199,6 +200,9 @@ svg text{font-family:var(--mono);fill:var(--ink)}
   <div class="drawing" id="drawing">
     <div class="dbar">
       <button class="btn" id="play" type="button">▶ Walk me through it</button>
+      <button class="btn" id="prev" type="button" hidden aria-label="Previous step">‹</button>
+      <button class="btn" id="pause" type="button" hidden>❚❚ Pause</button>
+      <button class="btn" id="next" type="button" hidden aria-label="Next step">›</button>
       <button class="btn" id="toggleMk" type="button">Hide redlines</button>
       <div class="caption" id="caption">Press play for a guided tour, or click a red triangle.</div>
     </div>
@@ -574,18 +578,42 @@ const TOUR=[
  [["out"],"7 · OUTPUT: kimenet.json with all 54 values, the anomaly codes found and a source for each number."],
  [["check","jury"],"8 · SCORING: the checker matches every field exactly (30 pts). The jury checks traceability. In real life the answers go back to the customer."]
 ];
-let tourT=null,ti=0;
+let tourT=null,ti=0,running=false,paused=false;
 const drawing=document.getElementById("drawing"),cap=document.getElementById("caption"),play=document.getElementById("play");
+const pauseB=document.getElementById("pause"),prevB=document.getElementById("prev"),nextB=document.getElementById("next");
 function showStep(k){
   svg.classList.add("dimmed");
   svg.querySelectorAll(".g").forEach(n=>n.classList.toggle("lit",TOUR[k][0].includes(n.dataset.k)));
-  cap.textContent=TOUR[k][1];
+  cap.textContent=TOUR[k][1]+(paused?"  (paused)":"");
+  prevB.disabled=k===0;nextB.disabled=k===TOUR.length-1;
 }
-function stopTour(){clearInterval(tourT);tourT=null;svg.classList.remove("dimmed");play.textContent="▶ Walk me through it";play.classList.remove("on");cap.textContent="Click a red triangle to see what can go wrong there."}
+function tick(){clearInterval(tourT);tourT=setInterval(()=>{if(ti>=TOUR.length-1){stopTour();return}ti++;showStep(ti)},6000)}
+function setPaused(p){
+  paused=p;pauseB.textContent=p?"▶ Resume":"❚❚ Pause";pauseB.classList.toggle("on",p);
+  if(p)clearInterval(tourT);else tick();
+  showStep(ti);
+}
+function stopTour(){
+  clearInterval(tourT);tourT=null;running=false;paused=false;
+  svg.classList.remove("dimmed");play.textContent="▶ Walk me through it";play.classList.remove("on");
+  [pauseB,prevB,nextB].forEach(b=>b.hidden=true);
+  cap.textContent="Click a red triangle to see what can go wrong there.";
+}
 play.addEventListener("click",()=>{
-  if(tourT){stopTour();return}
-  ti=0;showStep(0);play.textContent="■ Stop";play.classList.add("on");
-  tourT=setInterval(()=>{ti++;if(ti>=TOUR.length){stopTour();return}showStep(ti)},4200);
+  if(running){stopTour();return}
+  running=true;ti=0;play.textContent="■ Stop";play.classList.add("on");
+  [pauseB,prevB,nextB].forEach(b=>b.hidden=false);
+  setPaused(false);
+});
+pauseB.addEventListener("click",()=>setPaused(!paused));
+/* stepping manually pauses the tour so the text stays put */
+prevB.addEventListener("click",()=>{if(ti>0){ti--;setPaused(true)}});
+nextB.addEventListener("click",()=>{if(ti<TOUR.length-1){ti++;setPaused(true)}});
+document.addEventListener("keydown",e=>{
+  if(!running||e.target.closest("input,label"))return;
+  if(e.key===" "&&!e.target.closest("button,[role=button]")){e.preventDefault();setPaused(!paused)}
+  else if(e.key==="ArrowRight")nextB.click();
+  else if(e.key==="ArrowLeft")prevB.click();
 });
 
 /* ---------- paper trail ---------- */
