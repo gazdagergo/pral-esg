@@ -517,19 +517,29 @@ function fuelSeries(files: InputFile[], ctx: Ctx, fields: FieldId[]) {
       if (!petrolAsked.has(group)) {
         petrolAsked.add(group);
         const pid = qid.scanBenzin(group);
-        ctx.questions.push({
-          id: pid,
-          text: ctx.t("q.scan.benzin", { range: mo ? rangeText(ctx, mo.m, mo.m) : f.name }),
-          type: "szam",
-          fields,
-          hint: ctx.t("q.scan.benzin.hint"),
-        });
-        const b = numAnswer(ctx, pid);
+        // When every scanned page of this statement was read and approved, the petrol litres are
+        // already known from those lines: use them instead of asking (a typed 0 must not win).
+        const read = ocrGroup(group);
+        const scanPages = own.filter(
+          (g) =>
+            (g.isImage || (g.text !== undefined && !g.text.trim())) &&
+            (mo ? monthFromName(g.name)?.m === mo.m : g.path === f.path),
+        ).length;
+        const auto = read !== null && read.pages >= scanPages ? read.petrol : null;
+        if (auto === null)
+          ctx.questions.push({
+            id: pid,
+            text: ctx.t("q.scan.benzin", { range: mo ? rangeText(ctx, mo.m, mo.m) : f.name }),
+            type: "szam",
+            fields,
+            hint: ctx.t("q.scan.benzin.hint"),
+          });
+        const b = auto ?? numAnswer(ctx, pid);
         if (b === null) pending = true;
         else {
           liters.benzin += b;
           if (mo) monthly[mo.m] = (monthly[mo.m] ?? 0) + b;
-          const note = ocrGroup(group);
+          const note = read;
           const fromOcr = note !== null && Math.abs(note.petrol - b) < 0.005;
           if (b > 0)
             sources.benzin.push({
