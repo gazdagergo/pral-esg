@@ -10,10 +10,12 @@
 
 const slide = (html, extra) => Object.assign({ kind: 'slide', html }, extra);
 
-// The live demo is manual: the presenter clicks in the real app (upload, questions, navigation),
-// and each demo step is `manual: true`, so its bubble waits and then points at its element as soon
-// as that screen appears. The presenter window (N) says what to click next.
+// The live demo drives the real app: each → runs the step's actions (screen change, loading the
+// sample folder, the owner's answers, opening a source), then the bubble points at its element.
+// The presenter only presses →; clicking in the app still works for questions from the audience.
 const FOLDER = 'hackathon/MKIK_ESG_versenyzoi_csomag/mintacegek/01_Kovaszos_Kenyer_Kft';
+// the owner's answers for sample 01 (tulajdonosi_valaszok.md), typed in by the tour on the questions step
+const OWNER_ANSWERS = { T03: false, P01: false, P02: false, P03: true, P04: false, P05: false, P06: false, C00: false };
 
 window.TOUR_STEPS = [
   /* ---------------- nyitás ---------------- */
@@ -116,19 +118,19 @@ window.TOUR_STEPS = [
     notes: '<p>Nézzük meg, hogyan látja ezt a pék.</p><p class="do">→ lapozz</p>',
   }),
 
-  /* ---------------- élő bemutató (az előadó kattint) ---------------- */
+  /* ---------------- élő bemutató (a tour lépteti az appot, → minden lépésnél) ---------------- */
 
   {
     kicker: 'Kezdőlap',
     title: 'Egy cél, egy gomb',
     body: '<p>A tulajdonos nem dashboardot kap, hanem egy <strong>végigvezetett folyamatot</strong> – mint egy online adóbevallásnál.</p>',
-    manual: true,
+    actions: [{ app: ['reset'] }],
     target: { sel: 'h1', text: 'ESG-jelentés' },
     place: 'right',
     time: 15,
     notes:
       '<p>Ez a kezdőlap. Nincs dashboard, nincs ESG-szakszó: egy gomb.</p>' +
-      '<p class="do">KATTINTS: „Kezdjük a papírokkal” → lapozz (→)</p>',
+      '<p class="do">→ lapozz: a tour maga lép tovább az appban</p>',
   },
   {
     kicker: '1 · Papírok',
@@ -136,20 +138,20 @@ window.TOUR_STEPS = [
     body:
       '<p>PDF, Excel, szkennelt kép – az egész mappa egyben. A fájlokat <strong>a tartalmuk alapján</strong> ismerjük fel.</p>' +
       '<p>A fájlok <strong>nem hagyják el a gépet</strong>: a böngészőben dolgozzuk fel őket.</p>',
-    manual: true,
+    actions: [{ app: [{ step: 'docs', visited: ['landing', 'docs'] }] }],
     target: { sel: 'span', text: 'Húzza ide a mappát', closest: '.border-dashed' },
     place: 'bottom',
     time: 20,
     notes:
       '<p>A pék behúzza az egész mappát. A program a tartalom alapján felismeri, mi a villanyszámla, mi a bérösszesítő, mi a hulladékigazolás.</p>' +
       '<p>Fontos: <b>semmit nem töltünk fel</b> – minden a böngészőben fut.</p>' +
-      '<p class="do">HÚZD BE a Finderből: <b>' + FOLDER + '</b> (vagy „Mappa kiválasztása”) – a beolvasás magától indul → lapozz (→)</p>',
+      '<p class="do">Mondd: „itt húzza be a mappát” – a következő → betölti a mintacég mappáját (' + FOLDER + ') → lapozz (→)</p>',
   },
   {
     kicker: '1 · Papírok',
     title: '45 dokumentum, pár másodperc',
     body: '<p>Kinyerés, egységesítés, számítás, ellenőrzés – <strong>valódi feldolgozás</strong>, nem animáció. Egy hibás fájl nem állítja meg a többit.</p>',
-    manual: true,
+    actions: [{ app: [['ensureSample', '01'], { step: 'docs', visited: ['landing', 'docs', 'questions', 'review', 'results'] }] }, { wait: 400 }],
     target: { sel: 'span', text: 'Kiszámolt mező', closest: '.rounded-xl' },
     place: 'bottom',
     time: 15,
@@ -157,7 +159,7 @@ window.TOUR_STEPS = [
       '<p>Ez a valódi motor: a 45 dokumentumból <b>45 mezőt kiszámolt</b> az 54-ből, mindegyiket forrással.</p>' +
       '<p>Két figyelmeztetést is talált: egy <b>hiányzó</b> és egy <b>helyesbítő</b> számlát. Ami még hiányzik, azt csak a tulajdonos tudja.</p>' +
       '<p>Lejjebb a havi számlarács: egy pillantásra látszik a hiányzó májusi villany és a helyesbített márciusi gáz.</p>' +
-      '<p class="do">VÁRD MEG az összegző mondatot → „Jöhetnek a kérdések” → lapozz (→)</p>',
+      '<p class="do">A tour betölti és feldolgozza a mappát (pár mp) → lapozz (→)</p>',
   },
   {
     kicker: '2 · Kérdések',
@@ -165,33 +167,33 @@ window.TOUR_STEPS = [
     body:
       '<p>Minden kérdés mellett ott van, <strong>miért fontos</strong>. Igen/nem gombok, nem chatbot. A válasz után a mező azonnal újraszámolódik.</p>' +
       '<p>A „Nem tudom” soha nem lesz nulla vagy „nem”.</p>',
-    manual: true,
+    actions: [{ app: [{ step: 'questions' }] }, { wait: 1800 }, { app: [{ answers: OWNER_ANSWERS }] }],
     target: { sel: 'span', text: 'Miért kérdezzük', closest: '.rounded-xl' },
     place: 'left',
     time: 30,
     notes:
       '<p>Nyolc kérdés maradt – olyanok, amiket <b>semmilyen számla nem tud</b>: van-e védett terület a közelben, van-e környezetvédelmi szabályzat, volt-e korrupciós bírság.</p>' +
       '<p>Ha egy szkennelt kivonatot nem tud kiolvasni, megmutatja a képet, és a számot kérdezi meg.</p>' +
-      '<p class="do">VÁLASZOLJ (a tulajdonos válaszai): védett terület <b>Nem</b> · környezetvédelmi szabályzat <b>Nem</b> · ISO 14001 <b>Nem</b> · munkavédelmi szabályzat <b>Igen</b> · etikai kódex <b>Nem</b> · visszaélés-bejelentés <b>Nem</b> · beszállítói kódex <b>Nem</b> · korrupció <b>Nem</b>. Minden kérdés egy oldalon. → „Tovább az átnézéshez” → lapozz (→)</p>',
+      '<p class="do">A tour beírja a tulajdonos válaszait (védett terület Nem · szabályzat Nem · ISO Nem · munkavédelem Igen · etikai kódex Nem · bejelentő Nem · beszállítói kódex Nem · korrupció Nem) → lapozz (→)</p>',
   },
   {
     kicker: '3 · Átnézés',
     title: 'Ami figyelmet igényel, az elöl van',
     body: '<p>A program magától észrevette a <strong>hiányzó májusi villanyszámlát</strong> (mérőállásokból pótolta) és a <strong>helyesbítő gázszámlát</strong>.</p>',
-    manual: true,
+    actions: [{ app: [{ step: 'review' }] }],
     target: { sel: 'span', text: 'Helyesbítő számla', closest: '[data-review-card]' },
     place: 'bottom',
     time: 12,
     notes:
       '<p>Nem kell 54 sort végigkattintani. Felül az, ami <b>figyelmet igényel</b>: a májusi villanyszámla hiányzik – a program a mérőállásokból pótolta –, és a márciusi gázszámlát helyesbítették.</p>' +
-      '<p class="do">KATTINTS a „Helyesbítő számla” kártyán: „Megnézem a forrást” → lapozz (→)</p>',
+      '<p class="do">→ lapozz: a tour megnyitja a helyesbítő számla forrását</p>',
   },
   {
     kicker: '3 · Átnézés',
     title: 'Minden szám mögött ott a forrás',
     body:
       '<p>Bal oldalt <strong>az eredeti számla</strong>, sárgával kiemelve a sor, amiből számoltunk. Jobb oldalt a képlet – és <strong>mire hat</strong> ez a szám.</p>',
-    manual: true,
+    actions: [{ click: { sel: 'button', text: 'Megnézem a forrást', nth: 1 } }, { wait: 600 }],
     target: '[data-highlight]',
     place: 'bottom',
     wide: true,
@@ -199,13 +201,13 @@ window.TOUR_STEPS = [
     notes:
       '<p>Ez a lényeg: <b>minden szám visszakövethető</b>. Itt a helyesbítő gázszámla, kiemelve a sor: 34 508 kWh – nem az eredeti 42 600.</p>' +
       '<p>Alatta mind a 13 gázszámla, jobbra a képlet és a függő mezők.</p>' +
-      '<p class="do">ZÁRD BE (× vagy Esc) → „Tovább a jelentéshez” (lent) → lapozz (→)</p>',
+      '<p class="do">→ lapozz: a tour bezárja és a jelentésre vált</p>',
   },
   {
     kicker: '4 · Jelentés',
     title: 'A jelentés, ahogy a PDF-be kerül',
     body: '<p>Összefoglaló, mind az 54 érték, és <strong>minden szám mellett a forrása</strong> – a nyomtatott PDF-ben is, forrásjegyzékkel. Kitalált pontszám nincs.</p>',
-    manual: true,
+    actions: [{ app: [['inspect', null], { step: 'results' }] }],
     target: { sel: 'span', text: 'Teljes energiafelhasználás', closest: '[data-tour="key-figures"]' },
     place: 'bottom',
     time: 12,
@@ -218,14 +220,14 @@ window.TOUR_STEPS = [
     kicker: '4 · Jelentés',
     title: 'Kitöltött kérdőív, gépi adatfájl',
     body: '<p>A 22 kérdéses beszállítói kérdőív kitöltve, mellette a <strong>gépi adatfájl</strong>. Exportálás előtt megmutatjuk, mi hiányzik még.</p>',
-    manual: true,
+    actions: [{ click: { sel: 'span', text: 'Beszállítói kérdőív', closest: 'button' } }, { wait: 600 }],
     target: { sel: 'span', text: 'Beszállítói kérdőív', closest: 'button' },
     place: 'left',
     time: 15,
     notes:
       '<p>A végén az, amiért az egész kellett: a <b>22 kérdéses kérdőív kitöltve</b> – ezt küldi vissza a partnernek.</p>' +
       '<p>Mellette a gépi adatfájl: <b>54 mezőből 54</b> egyezik a szervezők referenciájával ennél a cégnél.</p>' +
-      '<p class="do">KATTINTS a jobb oldali „Beszállítói kérdőív” sorra (balra megjelenik a kitöltött kérdőív) → lapozz (→)</p>',
+      '<p class="do">A tour megnyitja a kitöltött kérdőívet → lapozz (→)</p>',
   },
 
   /* ---------------- zárás ---------------- */
