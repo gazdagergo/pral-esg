@@ -6,8 +6,8 @@ import {
   missingFields,
   norm,
   pct,
-  pickSheet,
-  readTable,
+  columnsAnomaly,
+  findTable,
   rowsText,
   src,
   TARGYEV,
@@ -65,20 +65,21 @@ export function wasteFields(items: WasteItem[], file: string) {
 
 export function processHulladek(files: InputFile[]): PartResult {
   const f = firstOfKind(files, "hulladek");
-  const t = f
-    ? readTable(pickSheet(f, "szallitas"), "hulladekkod", {
-        date: "atadas",
-        code: "hulladekkod",
+  const found = f
+    ? findTable(f, "szallitas", "hulladekkod|ewc", {
+        date: "atadas|datum",
+        code: "hulladekkod|ewc",
         hazardous: "veszelyes",
-        qty: "mennyiseg",
-        unit: "mertekegyseg",
-        treatment: "kezelesi kod",
+        qty: "mennyiseg|tomeg",
+        unit: "mertekegyseg|egyseg",
+        treatment: "kezelesi kod|kezelesi mod|kezeles",
       })
     : null;
+  const t = found?.table ?? null;
   if (!f || !t) {
     return {
       fields: missingFields(H_IDS, f?.name ?? "hulladékátadási igazolások"),
-      anomalies: [],
+      anomalies: f && found ? [columnsAnomaly(f, found.missing, ["H01"])] : [],
       questions: [],
     };
   }

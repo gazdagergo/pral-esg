@@ -55,6 +55,8 @@ export function same(m: Meta, got: unknown, ref: number | boolean): boolean {
 function answerAll(questions: Question[], byId: Record<string, boolean | number>): Answers {
   const out: Answers = {};
   for (const q of questions) {
+    // The owner's own questions (text answers) never change one of the 54 values.
+    if (q.id.startsWith("tulajdonos.")) continue;
     const v = byId[q.id] ?? (q.imageFile ? 0 : undefined);
     if (v === undefined) throw new Error(`Unanswered question in the test: ${q.id}`);
     out[q.id] = v;
@@ -73,7 +75,6 @@ const SCAN_03: Record<string, number> = {
 
 const OWNER: Record<string, Record<string, boolean | number>> = {
   "01": {
-    "szamlak.zold_aram": false,
     T03: false,
     P01: false,
     P02: false,
@@ -84,7 +85,6 @@ const OWNER: Record<string, Record<string, boolean | number>> = {
     C00: false,
   },
   "02": {
-    "szamlak.zold_aram": false,
     T03: false,
     P01: true,
     P02: false,
@@ -95,7 +95,6 @@ const OWNER: Record<string, Record<string, boolean | number>> = {
     C00: false,
   },
   "03": {
-    "szamlak.zold_aram": false,
     T03: true,
     P01: true,
     P02: true,
@@ -117,7 +116,9 @@ describe.each(["01", "02", "03"])("sample company %s against the reference", (id
     const ref = reference(id);
 
     expect(validateSubmission(sub)).toEqual([]);
-    expect(report.questions.filter((q) => !(q.id in answers))).toEqual([]);
+    expect(
+      report.questions.filter((q) => !(q.id in answers) && !q.id.startsWith("tulajdonos.")),
+    ).toEqual([]);
 
     const wrong = META.filter((m) => !same(m, sub.ertekek[m.id], ref.ertekek[m.id] as number)).map(
       (m) => `${m.id}: expected ${ref.ertekek[m.id]}, got ${sub.ertekek[m.id]}`,

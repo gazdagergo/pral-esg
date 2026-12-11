@@ -20,6 +20,7 @@ import {
   type InputFile,
   type Overrides,
 } from "../shared/types";
+import { ownerRows } from "../tulajdonos";
 import { formatValue, groupFields, META, questionnaire, sourceLine } from "./logic";
 import { useS } from "./strings";
 
@@ -63,6 +64,7 @@ export function Report() {
 
   const missing = missingFields(report).length;
   const rows = questionnaire(report, lang);
+  const owner = ownerRows(report, lang);
 
   return (
     <article className="py-8">
@@ -162,6 +164,28 @@ export function Report() {
             </li>
           ))}
         </ul>
+      )}
+
+      {owner.length > 0 && (
+        <>
+          <h2 className="mt-10 text-2xl font-extrabold">{s("owner")}</h2>
+          <p className="mt-1 text-sm text-muted-foreground">{s("ownerNote")}</p>
+          <dl className="mt-3 border-t text-sm">
+            {owner.map((o) => (
+              <div key={o.id} className="break-inside-avoid border-b py-2">
+                <dt className="text-muted-foreground">{o.label}</dt>
+                <dd className="font-medium">
+                  {o.answer}
+                  {o.source && (
+                    <span className="ml-2 text-xs font-normal text-muted-foreground">
+                      ({o.source})
+                    </span>
+                  )}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </>
       )}
 
       <h2 className="mt-10 text-2xl font-extrabold">{s("questionnaire")}</h2>

@@ -28,6 +28,7 @@ import {
   type RawDoc,
   type UtilityKind,
 } from "./parse";
+import { aiReadOf } from "./ai";
 import { ocrGroup, ocrNote } from "../ocr/store";
 import { fmt, tr, type SzKey, type SzLang } from "./strings";
 
@@ -41,7 +42,6 @@ const qid = {
   scan: (file: string) => `szamlak.scan.${file}`,
   scanBenzin: (group: string) => `szamlak.scanbenzin.${group}`,
   gap: (kind: string, start: string) => `szamlak.hianyzo.${kind}.${start}`,
-  zold: "szamlak.zold_aram",
   arbevetel: "szamlak.arbevetel",
 };
 
@@ -60,6 +60,16 @@ const numAnswer = (ctx: Ctx, id: string): number | null => {
   const a = ctx.answers[id];
   return typeof a === "number" && Number.isFinite(a) ? a : null;
 };
+
+/** The invoice line that proves renewable power (guarantee of origin), or null. */
+export function findGreenLine(text: string): string | null {
+  const re = /származási\s+garanci|zöld\s*áram|zöldáram|megújuló\s+forrásból|\bGO\s+tanúsítvány/i;
+  const line = text
+    .replace(/[\u00a0\u202f]/g, " ")
+    .split("\n")
+    .find((l) => re.test(l));
+  return line ? line.trim() : null;
+}
 
 // ---------- periods and months ----------
 
@@ -152,6 +162,7 @@ function utilitySeries(
   const sources: Source[] = [];
   let pending = false;
   const docs: RawDoc[] = [];
+  const aiLine = new Map<string, string>();
 
   // Scanned documents (images, or a PDF without text layer): ask for the number.
   const scans: Array<
@@ -162,8 +173,27 @@ function utilitySeries(
     const hasText = !f.isImage && (f.text ?? "").trim().length > 0;
     if (hasText) {
       const d = parseUtility(f);
-      // A text we cannot read a quantity from (unknown layout): never a silent 0, ask for it.
-      if (d && !d.isCorrection && d.qty === null) {
+      // The model read it (user agreed, code checked): usable, but flagged for the user's eye.
+      const ai = d && !d.isCorrection && d.qty === null ? aiReadOf(f) : null;
+      const mo0 = monthFromName(f.name);
+      const aiPeriod =
+        ai?.period ??
+        d?.period ??
+        (mo0 ? { start: monthStart(mo0.m), end: monthEnd(mo0.m) } : null);
+      if (d && ai && aiPeriod) {
+        d.qty = ai.qty;
+        d.period = aiPeriod;
+        d.line = ctx.t("src.ai", { qty: fmt(ctx.lang, ai.printed, 3), unit: ai.unit });
+        ctx.anomalies.push({
+          code: "SZKENNELT_DOKUMENTUM",
+          message: ctx.t("an.ai", { file: f.name }),
+          file: f.path,
+          fields,
+        });
+        aiLine.set(f.path, d.line);
+        docs.push(d);
+      } else if (d && !d.isCorrection && d.qty === null) {
+        // A text we cannot read a quantity from (unknown layout): never a silent 0, ask for it.
         const mo = monthFromName(f.name);
         const start = d.period?.start ?? (mo ? monthStart(mo.m) : null);
         const end = d.period?.end ?? (mo ? monthEnd(mo.m) : null);
@@ -322,10 +352,12 @@ function utilitySeries(
     const part = p.qty * sh;
     total += part;
     const per = periodText(p);
+    const aiNote = aiLine.get(p.file);
     sources.push({
       file: p.file,
       where:
-        sh < 1
+        (aiNote ? `${aiNote} | ` : "") +
+        (sh < 1
           ? ctx.t("src.share", {
               period: per,
               qty: fmt(ctx.lang, p.qty, 3),
@@ -335,7 +367,7 @@ function utilitySeries(
           : ctx.t("src.utility", { period: per, qty: fmt(ctx.lang, p.qty, 3), unit }) +
             (p.correctedBy
               ? ` (${ctx.t("src.corrected", { qty: fmt(ctx.lang, p.qty, 3), unit })})`
-              : ""),
+              : "")),
     });
     if (sh < 1)
       ctx.anomalies.push({
@@ -823,17 +855,18 @@ export function szamol(files: InputFile[], answers: Answers, lang: SzLang = "hu"
       fields: ["E02"],
     });
 
-  // Green electricity question (E09)
-  ctx.questions.push({
-    id: qid.zold,
-    text: t("q.zold"),
-    type: "igen-nem",
-    fields: ["E09", "E10", "E11"],
-    hint: t("q.zold.hint"),
-  });
-  const zoldAnswer = answers[qid.zold];
-  const zoldKnown = typeof zoldAnswer === "boolean";
-  const zold = zoldAnswer === true;
+  // Green electricity (E09): no question. Only a guarantee of origin printed on an electricity
+  // invoice counts; otherwise the bought power is not renewable.
+  let zoldLine: { file: string; line: string } | null = null;
+  for (const f of files) {
+    if (f.kind !== "villamos" || !f.text) continue;
+    const line = findGreenLine(f.text);
+    if (line) {
+      zoldLine = { file: f.path, line };
+      break;
+    }
+  }
+  const zold = zoldLine !== null;
 
   // Net revenue (G04)
   const cegadatok = files.find((f) => f.kind === "cegadatok")?.json as
@@ -895,7 +928,6 @@ export function szamol(files: InputFile[], answers: Answers, lang: SzLang = "hu"
   const pHeat = heat.series.pending;
   const pFuel = fuel.pending;
   const pAny = pElec || pGas || pHeat || pFuel;
-  const pZold = !zoldKnown;
   const pRev = revenue === null;
 
   const fieldsOut: FieldResult[] = [];
@@ -927,12 +959,14 @@ export function szamol(files: InputFile[], answers: Answers, lang: SzLang = "hu"
   add(
     "E09",
     E09,
-    pZold,
-    zoldKnown ? [{ file: "-", where: t("src.answer") }, ...e02Sources] : e02Sources,
+    false,
+    zoldLine
+      ? [{ file: zoldLine.file, where: zoldLine.line }, ...e02Sources]
+      : [{ file: "-", where: t("src.zold.nincs") }, ...e02Sources],
     zold ? "f.E09.igen" : "f.E09.nem",
   );
-  add("E10", E10, pAny || pZold, allSources, "f.E10");
-  add("E11", E11, pAny || pZold, allSources, "f.E11");
+  add("E10", E10, pAny, allSources, "f.E10");
+  add("E11", E11, pAny, allSources, "f.E11");
   add("G01", G01, pGas || pFuel, [...gas.series.sources, ...fuelSources, ...pb.sources], "f.G01");
   add("G02", G02, pElec || pHeat, [...el.series.sources, ...heat.series.sources], "f.G02");
   add(

@@ -1,12 +1,24 @@
-import { useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { readLocal, writeLocal } from "@/lib/store";
 import mezok from "../shared/data/mezok.json";
 import { KEY_ANSWERS, KEY_CEG, KEY_INPUTS, KEY_OVERRIDES, type InputFile } from "../shared/types";
+import { KEY_OCR } from "../ocr/store";
 import { companyOf } from "../folyamat";
 import { filesFromDrop, filesFromInput, type PickedFile } from "./dnd";
-import { cegFromFolder, isSupported, stripRoot, summarize } from "./logic";
+import { getAiStatus, type AiStatus } from "../ocr/client";
+import { readWithAi } from "./ai";
+import {
+  PICKABLE,
+  cegFromFolder,
+  isSupported,
+  needsAi,
+  stripRoot,
+  summarize,
+  unknownFiles,
+  withKind,
+} from "./logic";
 import { makeThumb, setPreviews } from "./previews";
 import { useS } from "./strings";
 
@@ -20,6 +32,35 @@ export function Upload() {
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
   const [done, setDone] = useState<Done | null>(null);
   const [error, setError] = useState<string>("");
+  const [ai, setAi] = useState<AiStatus | null>(null);
+  const [aiPhase, setAiPhase] = useState<"ask" | "busy" | "done" | "no">("ask");
+  const [aiRead, setAiRead] = useState({ ok: 0, total: 0 });
+
+  useEffect(() => {
+    void getAiStatus().then((st) => setAi(st?.ai ? st : null));
+  }, []);
+  const aiTargets = useMemo(
+    () => (done ? done.files.filter(needsAi).map((f) => f.path) : []),
+    [done],
+  );
+
+  function changeKind(path: string, kind: InputFile["kind"]) {
+    if (!done) return;
+    const files = done.files.map((f) => (f.path === path ? withKind(f, kind) : f));
+    writeLocal(KEY_INPUTS, files);
+    setDone({ ...done, files });
+  }
+
+  async function runAi() {
+    if (!done) return;
+    setAiPhase("busy");
+    const files = await readWithAi(done.files, aiTargets);
+    const ok = aiTargets.filter((p) => !needsAi(files.find((f) => f.path === p)!)).length;
+    writeLocal(KEY_INPUTS, files);
+    setAiRead({ ok, total: aiTargets.length });
+    setDone({ ...done, files });
+    setAiPhase("done");
+  }
 
   async function handle(picked: PickedFile[]) {
     setError("");
@@ -53,15 +94,13 @@ export function Upload() {
     );
 
     const ceg = cegFromFolder(usable[0]?.root ?? "") || companyOf(files).ceg;
-    if (files.every((f) => f.kind === "ismeretlen")) {
-      setDone(null);
-      setError(s("empty"));
-      return;
-    }
     // A new folder starts a new session: old answers and corrections belong to the old one.
     writeLocal(KEY_INPUTS, files);
     writeLocal(KEY_ANSWERS, {});
     writeLocal(KEY_OVERRIDES, {});
+    // Scan readings and accepted warnings are keyed by file path, which repeats across companies.
+    writeLocal(KEY_OCR, {});
+    writeLocal("esg.pult.ack", []);
     writeLocal(KEY_CEG, ceg);
     if (readLocal<InputFile[] | null>(KEY_INPUTS, null)?.length !== files.length) {
       setError(s("saveFail"));
@@ -157,6 +196,62 @@ export function Upload() {
               </li>
             )}
           </ul>
+
+          {unknownFiles(done.files).length > 0 && (
+            <div className="mt-6 max-w-xl">
+              <h3 className="font-bold">{s("unknownTitle")}</h3>
+              <p className="text-sm text-muted-foreground">{s("unknownHint")}</p>
+              <ul className="mt-2 divide-y border-y">
+                {unknownFiles(done.files).map((f) => (
+                  <li key={f.path} className="flex flex-wrap items-center gap-3 py-2">
+                    <span className="min-w-0 flex-1 break-all text-sm">{f.path}</span>
+                    <select
+                      aria-label={f.name}
+                      value=""
+                      onChange={(e) => changeKind(f.path, e.target.value as InputFile["kind"])}
+                      className="min-h-11 border bg-background px-2"
+                    >
+                      <option value="">{s("kindChoose")}</option>
+                      {PICKABLE.map((k) => (
+                        <option key={k} value={k}>
+                          {s(`kind.${k}` as "kind.villamos")}
+                        </option>
+                      ))}
+                    </select>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {aiTargets.length > 0 && ai && aiPhase !== "done" && (
+            <div className="mt-6 max-w-xl border-l-4 border-lampa-sarga pl-3">
+              <p className="font-medium">{s("aiTitle", { n: aiTargets.length })}</p>
+              <p className="mt-1 text-sm text-muted-foreground">
+                {s(ai.local ? "aiConfirmLocal" : "aiConfirmCloud", { provider: ai.model })}
+              </p>
+              <div className="mt-2 flex flex-wrap gap-3">
+                <Button disabled={aiPhase === "busy"} onClick={() => void runAi()}>
+                  {aiPhase === "busy" ? s("aiBusy") : s("aiGo")}
+                </Button>
+                {aiPhase !== "busy" && (
+                  <Button variant="outline" onClick={() => setAiPhase("no")}>
+                    {s("aiNo")}
+                  </Button>
+                )}
+              </div>
+            </div>
+          )}
+          {aiTargets.length > 0 && !ai && (
+            <p className="mt-6 max-w-xl border-l-4 border-lampa-sarga pl-3 text-sm">
+              {s("aiOff", { n: aiTargets.length })}
+            </p>
+          )}
+          {aiPhase === "done" && (
+            <p role="status" className="mt-6 max-w-xl border-l-4 border-lampa-sarga pl-3 text-sm">
+              {s("aiDone", { ok: aiRead.ok, total: aiRead.total })}
+            </p>
+          )}
 
           <label className="mt-6 block max-w-sm">
             <span className="font-medium">{s("ceg")}</span>

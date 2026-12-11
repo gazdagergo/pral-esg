@@ -5,6 +5,7 @@
 import mezok from "../shared/data/mezok.json";
 import { processSzamlak } from "../szamlak";
 import { processTablazatok } from "../tablazatok";
+import { processTulajdonos } from "../tulajdonos";
 import {
   FIELD_IDS,
   type Anomaly,
@@ -76,7 +77,8 @@ export function buildReport(
 ): Report {
   const a = processSzamlak(files, answers);
   const b = processTablazatok(files, answers);
-  const byId = mergeFields([a.fields, b.fields]);
+  const c = processTulajdonos(files, answers, [...a.anomalies, ...b.anomalies]);
+  const byId = mergeFields([a.fields, b.fields, c.fields]);
 
   const fields: FieldResult[] = FIELD_IDS.map((id) => {
     const computed = byId.get(id) ?? { id, value: null, formula: "", sources: [] };
@@ -100,7 +102,7 @@ export function buildReport(
     ...companyOf(files, ceg),
     fields,
     anomalies: dedupeAnomalies([...a.anomalies, ...b.anomalies]),
-    questions: dedupeQuestions([...a.questions, ...b.questions]),
+    questions: dedupeQuestions([...a.questions, ...b.questions, ...c.questions]),
     answers,
     overrides,
   };

@@ -11,8 +11,21 @@ export const UNIT_FACTORS = { kWh: 1, MWh: 1000, MJ: 1 / 3.6, GJ: 277.78 } as co
 export type EnergyUnit = keyof typeof UNIT_FACTORS;
 
 export function norm(text: string): string {
-  return text.replace(/[\u00a0\u202f\u2009]/g, " ").replace(/\r/g, "");
+  return text
+    .replace(/[\u00a0\u202f\u2009]/g, " ")
+    .replace(/\r/g, "")
+    .replace(/\bm3\b/g, "m³");
 }
+
+/** Spelling variants of a unit as printed on invoices -> the one we use ("KWH" -> "kWh"). */
+const canonUnit = (u: string): string => {
+  const l = u.toLowerCase();
+  if (l === "kwh") return "kWh";
+  if (l === "mwh") return "MWh";
+  if (l === "mj") return "MJ";
+  if (l === "gj") return "GJ";
+  return u;
+};
 
 export function parseHuNumber(s: string): number {
   const t = s.replace("−", "-").replace(/\s/g, "").replace(",", ".");
@@ -29,21 +42,55 @@ export const dayParts = (n: number) => {
 
 export type Period = { start: number; end: number };
 
+const MONTH_WORDS = [
+  "január",
+  "február",
+  "március",
+  "április",
+  "május",
+  "június",
+  "július",
+  "augusztus",
+  "szeptember",
+  "október",
+  "november",
+  "december",
+];
+
+/**
+ * Dates as invoices print them: 2025.01.31. / 2025-01-31 / 2025. 01. 31. / 31.01.2025 /
+ * 2025. január 31. Leftmost match first, so a range like "2025.01.01.–2025.01.31." gives two.
+ */
+const DATE_RE = new RegExp(
+  String.raw`(\d{4})\s*[.\-/]\s*(\d{1,2})\s*[.\-/]\s*(\d{1,2})(?!\d)` +
+    String.raw`|(?<![\d.])(\d{1,2})\s*[.\-/]\s*(\d{1,2})\s*[.\-/]\s*(\d{4})` +
+    String.raw`|(\d{4})\.?\s*(${MONTH_WORDS.join("|")})\s*(\d{1,2})`,
+  "gi",
+);
+
+/** All calendar dates in a piece of text, as day numbers; impossible dates are skipped. */
+export function datesIn(text: string): number[] {
+  const out: number[] = [];
+  for (const m of text.matchAll(DATE_RE)) {
+    let y: number, mo: number, d: number;
+    if (m[1]) [y, mo, d] = [Number(m[1]), Number(m[2]), Number(m[3])];
+    else if (m[6]) [y, mo, d] = [Number(m[6]), Number(m[5]), Number(m[4])];
+    else [y, mo, d] = [Number(m[7]), MONTH_WORDS.indexOf(m[8]!.toLowerCase()) + 1, Number(m[9])];
+    if (mo < 1 || mo > 12 || d < 1 || d > 31) continue;
+    out.push(dayNum(y, mo, d));
+  }
+  return out;
+}
+
+/** The billing period: the first two dates after a word like "időszak" / "időtartam". */
 export function parsePeriod(text: string): Period | null {
-  const re =
-    /(?:Elszámolási|Teljesítési|Számlázási)\s+időszak\s+(\d{4})\.(\d{2})\.(\d{2})\.?\s*[–—-]\s*(\d{4})\.(\d{2})\.(\d{2})/;
-  const m = re.exec(norm(text));
-  if (!m) return null;
-  const [, y1, m1, d1, y2, m2, d2] = m.map(Number) as [
-    number,
-    number,
-    number,
-    number,
-    number,
-    number,
-    number,
-  ];
-  return { start: dayNum(y1, m1, d1), end: dayNum(y2, m2, d2) };
+  const t = norm(text);
+  for (const m of t.matchAll(/id[őo]szak\w*|id[őo]tartam\w*/gi)) {
+    const after = t.slice(m.index + m[0].length, m.index + m[0].length + 90).split("\n")[0] ?? "";
+    const ds = datesIn(after);
+    if (ds.length >= 2 && ds[1]! >= ds[0]!) return { start: ds[0]!, end: ds[1]! };
+  }
+  return null;
 }
 
 /** First "<label> <number> <unit>" match. */
@@ -52,10 +99,13 @@ export function findQty(
   labels: string[],
   units: string[],
 ): { value: number; unit: string } | null {
-  const re = new RegExp(`(?:${labels.join("|")})\\s+(${NUM})\\s*(${units.join("|")})(?![\\w/])`);
+  const re = new RegExp(
+    `(?:${labels.join("|")})[\\s:]+(${NUM})\\s*(${units.join("|")})(?![\\w/])`,
+    "i",
+  );
   const m = re.exec(norm(text));
   if (!m) return null;
-  return { value: parseHuNumber(m[1]!), unit: m[2]! };
+  return { value: parseHuNumber(m[1]!), unit: canonUnit(m[2]!) };
 }
 
 /** All "<number> <unit>" pairs on the first line starting with `label`. */
@@ -64,8 +114,11 @@ export function pairsOnLine(text: string, label: string, units: string[]) {
     .split("\n")
     .find((l) => l.startsWith(label));
   if (!line) return [];
-  const re = new RegExp(`(${NUM})\\s*(${units.join("|")})(?![\\w/])`, "g");
-  return [...line.matchAll(re)].map((m) => ({ value: parseHuNumber(m[1]!), unit: m[2]! }));
+  const re = new RegExp(`(${NUM})\\s*(${units.join("|")})(?![\\w/])`, "gi");
+  return [...line.matchAll(re)].map((m) => ({
+    value: parseHuNumber(m[1]!),
+    unit: canonUnit(m[2]!),
+  }));
 }
 
 export type UtilityKind = "villamos" | "foldgaz" | "tavho" | "viz";
@@ -147,18 +200,33 @@ export function parseUtility(
   };
 
   const meterUnit = kind === "viz" || kind === "foldgaz" ? "m³" : "kWh";
-  const open = findQty(text, ["Nyitó mérőállás"], [meterUnit]);
-  const close = findQty(text, ["Záró mérőállás"], [meterUnit]);
+  const open = findQty(
+    text,
+    ["Nyitó mérőállás", "Előző mérőállás", "Kezdő mérőállás"],
+    [meterUnit],
+  );
+  const close = findQty(
+    text,
+    ["Záró mérőállás", "Aktuális mérőállás", "Végső mérőállás"],
+    [meterUnit],
+  );
   doc.open = open?.value ?? null;
   doc.close = close?.value ?? null;
-  const heat = findQty(text, ["Elszámolási hőérték"], ["MJ/m³"]);
+  const heat = findQty(text, ["Elszámolási hőérték", "Fűtőérték", "Égéshő", "Hőérték"], ["MJ/m³"]);
   doc.heat = heat?.value ?? null;
 
   if (kind === "viz") {
-    const q = findQty(text, ["Vízfogyasztás"], ["m³"]);
+    const waterLabels = [
+      "Vízfogyasztás",
+      "Fogyasztás összesen",
+      "Felhasznált mennyiség",
+      "Felhasznált víz",
+      "Fogyasztás",
+    ];
+    const q = findQty(text, waterLabels, ["m³"]);
     if (q) {
       doc.qty = q.value;
-      doc.line = lineWith(text, "Vízfogyasztás");
+      doc.line = lineWith(text, waterLabels.find((l) => text.includes(l)) ?? "m³");
     }
     if (isCorrection) {
       const pairs = pairsOnLine(text, "Helyes mennyiség", ["m³"]);
@@ -168,16 +236,36 @@ export function parseUtility(
     return doc;
   }
 
+  // Longer labels first: the regex takes the first alternative that fits.
   const labels =
     kind === "villamos"
-      ? ["Elszámolt fogyasztás", "Fogyasztás"]
+      ? [
+          "Elszámolt fogyasztás",
+          "Fogyasztás összesen",
+          "Összes fogyasztás",
+          "Összesített fogyasztás",
+          "Felhasznált mennyiség",
+          "Felhasznált villamos energia",
+          "Villamos energia fogyasztás",
+          "Fogyasztás",
+        ]
       : kind === "foldgaz"
-        ? ["Elszámolt energia", "Elszámolt hőmennyiség"]
+        ? [
+            "Elszámolt energia",
+            "Elszámolt hőmennyiség",
+            "Felhasznált energia",
+            "Energiafogyasztás",
+            "Fogyasztás összesen",
+            "Felhasznált mennyiség",
+          ]
         : [
             "Elszámolt hőmennyiség",
             "Hőfogyasztás",
             "Elszámolt energia",
             "Elszámolt fogyasztás",
+            "Fogyasztás összesen",
+            "Felhasznált mennyiség",
+            "Felhasznált hő",
             "Fogyasztás",
           ];
   const q = isCorrection ? null : findQty(text, labels, ENERGY_UNITS);
@@ -186,11 +274,18 @@ export function parseUtility(
     doc.unitUsed = q.unit as RawDoc["unitUsed"];
     doc.line = lineWith(text, labels.find((l) => text.includes(l)) ?? "");
   } else if (!isCorrection && kind === "foldgaz") {
-    const m3 = findQty(text, ["Elfogyasztott gázmennyiség"], ["m³"]);
+    const m3Labels = [
+      "Elfogyasztott gázmennyiség",
+      "Gázfogyasztás",
+      "Felhasznált gázmennyiség",
+      "Elszámolt gázmennyiség",
+      "Fogyasztás",
+    ];
+    const m3 = findQty(text, m3Labels, ["m³"]);
     if (m3 && doc.heat !== null) {
       doc.qty = (m3.value * doc.heat) / atvaltasok.MJ_per_kWh;
       doc.unitUsed = "m3-hoertek";
-      doc.line = lineWith(text, "Elfogyasztott gázmennyiség");
+      doc.line = lineWith(text, m3Labels.find((l) => text.includes(l)) ?? "m³");
     }
   }
   if (isCorrection) {

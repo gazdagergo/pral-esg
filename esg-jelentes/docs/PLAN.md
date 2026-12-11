@@ -399,3 +399,71 @@ kiolvassa a képet **soronként**, a kód ellenőriz, és ha valami nem stimmel,
 `src/features/pult/QuestionCard.tsx`, és a `src/features/szamlak/` kérdés-/forrásszövegei, ha kell.
 
 **Idő:** 40 perc. **MI:** Claude Haiku, a szerveren.
+
+### 10. kártya – Bármilyen cég dokumentumaival működjön (Zsombor kérése, 19:40)
+
+**Cél:** nagyon sok különböző cég adatait kapjuk (a rejtett 04-es nyomda is ilyen). A három
+mintacég formátumán túl is működjön, és soha ne adjon csendben rossz vagy 0 értéket.
+
+**Kész, ha:**
+
+- **Fajta felismerése tartalomból is**, nem csak a mappa- és fájlnévből (villany, gáz, távhő, víz,
+  üzemanyag, PB-gáz; Excel: HR, baleset, flotta, hulladék, napelem). Más mappanév, más fájlnév,
+  egy mappában vegyesen is menjen. Amit nem ismer fel, az a feltöltési listán „ismeretlen”, és a
+  felhasználó kiválaszthatja a fajtáját.
+- **Számlaszöveg más elrendezéssel:** a szabályos kinyerő tűrje a címkék változatait
+  („Elszámolt fogyasztás”, „Felhasznált mennyiség”, „Fogyasztás összesen”, kWh/MWh/MJ/GJ/m³,
+  ezres szóköz/pont, tizedesvessző), és a számlaidőszakot többféle dátumformából.
+- **MI-tartalék (Claude Haiku, csak szöveg, olcsó, a szerveren):** ha a szabályos kinyerő egy
+  PDF-számlán nem talál mennyiséget, a szöveget elküldi a modellnek, ami JSON-t ad (fajta,
+  mennyiség, mértékegység, időszak). A kód ellenőrzi (ismert mértékegység, időszak a tárgyév
+  körül, átváltás a módszertan szerint), a forrásnál „MI olvasta a számla szövegéből – ellenőrizze”,
+  és a pulton sárga jelzés, amit jóvá kell hagyni. Küldés előtt a meglévő engedélykérés. Modell
+  nélkül a meglévő szám-kérdés marad.
+- **Excel más fejlécekkel:** az oszlopokat fejléc-kulcsszavak alapján keresse (nem fix
+  pozícióval), más munkalapnévvel is; ha egy kötelező oszlop nincs meg, kérdés vagy figyelmeztetés,
+  nem csendes 0.
+- **Teszt:** változat-szövegek (más szolgáltató, más címkék, más dátumforma, MJ/GJ/m³) és egy
+  átnevezett mappaszerkezet; a 01–03 referencia-teszt (54/54) zöld marad.
+
+**Saját fájlok:** `src/features/szamlak/**`, `src/features/tablazatok/**`,
+`src/features/shared/convert.ts` (fajta-felismerés), `src/features/feltoltes/**` (fajta
+kiválasztása), és az `src/ai/server.ts`-ben egy új `/api/ai/extract` út (az OCR részhez ne nyúlj).
+
+**Idő:** 50 perc. **MI:** Claude Haiku, csak a tartaléknál.
+
+### 11. kártya – A tulajdonosnak szóló teljes kérdéssor és a kérdőív kitöltése (Zsombor kérése, 19:50)
+
+**Cél:** a szervezők `tulajdonosi_valaszok.md` fájljai megmutatják, **milyen kérdéseket vár a
+zsűri az eszköztől** (mindhárom mintacégnél ugyanaz a kérdéssor). Az eszköz ezt a fájlt NEM
+olvassa be; a kérdéseket mi építjük be, és a válaszokat a jelentésbe és a kérdőívbe tesszük. A
+cégvezető csak olyat kapjon, amire a fájlban van válasz.
+
+**A mintacégek kérdéssora** (a 01–03 fájlokból összevetve; a meglévők maradnak, a hiányzókat
+pótold): környezetvédelmi szabályzat · ISO 14001 + egyéb tanúsítványok (szöveg) · munkavédelmi
+szabályzat · etikai kódex · korrupciós elítélés/bírság · visszaélés-bejelentési rendszer ·
+beszállítói kódex · védett terület közelsége (a válasz távolság is lehet: „kb. 400 m” → 1 km-en
+belül = igen; adj számmezőt vagy igen/nem-et egyértelmű szöveggel: „1 km-en belül van?”) ·
+telephely területe és beépített része · **vízstresszes terület** (igen/nem) · **légszennyezés-
+jelentési kötelezettség, LAIR/E-PRTR** (igen/nem) · **tervezett fenntarthatósági lépések**
+(szöveg) · **eladott/új jármű magyarázata**, ha van `FLOTTA_VALTOZAS` (szöveg, a rendszámmal).
+
+**Kész, ha:**
+
+- `Question.type` kap egy `"szoveg"` változatot (rövid szöveg, nem kötelező kitölteni: „Kihagyom”
+  gomb); a `QuestionCard` kezeli.
+- Az új kérdések egy új részből jönnek (`src/features/tulajdonos/`), a `buildReport` harmadik
+  részként fűzi hozzá; a 54 mező értékét nem változtatják (a meglévő P/T/C kérdések maradnak a
+  táblázatos részben).
+- A `/jelentes` oldalon a kérdőív (K01–K22) minden pontja ki van töltve vagy „nincs adat”-tal
+  jelölve; a szöveges válaszok (tanúsítványok, tervek, járműmagyarázat, vízstressz, LAIR) a
+  jelentés megfelelő részében megjelennek, forrás: „a cégvezető válasza”.
+- Logikai teszt az új rész kérdés-feltételeire (pl. járműkérdés csak `FLOTTA_VALTOZAS` esetén).
+- A 01–03 referencia-teszt (54/54) zöld marad.
+
+**Saját fájlok:** `src/features/tulajdonos/**`, `src/features/shared/types.ts` (csak a
+`"szoveg"` típus), `src/features/pult/QuestionCard.tsx`, `src/features/folyamat/index.ts`,
+`src/features/jelentes/**`. **Ne nyúlj** a `szamlak/`, `tablazatok/`, `feltoltes/`,
+`shared/convert.ts` és `src/ai/server.ts` fájlokhoz (a 10. kártya dolgozik bennük).
+
+**Idő:** 40 perc. **MI:** nem kell.
