@@ -51,3 +51,6 @@ Formátum: `- 18:40 Kérdés? → Választás: … (miért: …)`
 - 20:00 Hiányzó Excel-oszlop és MI-olvasta számla jelzése → a meglévő HIANYZO_SZAMLA / SZKENNELT_DOKUMENTUM kóddal (a közös típus nem bővült). Kockázat: a 04-esnél ezek a beadandó anomálialistába is bekerülhetnek; ha marad idő, külön jelölni, hogy ne exportálódjanak.
 - 20:00 Kihagyott szöveges kérdés → „–” tárolódik (megválaszoltnak számít).
 - 20:00 A pral-esg tárba feltöltött példányból a szerver-elérés kimarad (deploy.sh, set-server-key.ps1, cím); az előzményekből nem töröljük (Zsombor: nem kell).
+- 20:20 Nem kötelező kérdések (tulajdonos.* és szövegesek) → összecsukott „Ha van kedve, írjon még…” rész, nem blokkol (nem adnak a 54 mezőből).
+- 20:20 HIANYZO_SZAMLA szintje → mindig „Nézze meg” (a pótolhatóság nem dönthető el egyszerűen).
+- 20:20 Igen/Nem kapcsolók → 44 px magasra emelve.

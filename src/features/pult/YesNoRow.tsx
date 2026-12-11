@@ -14,10 +14,9 @@ export function YesNoRow({ text, hint, value, onChange }: Props) {
   const btn = (v: boolean, label: string) => (
     <Button
       type="button"
-      size="sm"
       variant={value === v ? "secondary" : "outline"}
       aria-pressed={value === v}
-      className={`min-w-16 ${value === v ? "border border-foreground font-semibold" : ""}`}
+      className={`min-h-11 min-w-16 ${value === v ? "border border-foreground font-semibold" : ""}`}
       onClick={() => onChange(v)}
     >
       {label}

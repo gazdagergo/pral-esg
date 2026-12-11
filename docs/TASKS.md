@@ -17,6 +17,6 @@ A vezető munkamenet frissíti, mindig egy commitban a munkával.
 - [x] 9. kártya – Képolvasás sorokkal, soronkénti ellenőrzés (liter × egységár = összeg), megbízhatóság + figyelmeztetés (Zsombor kérése)
 - [x] 10. kártya – Bármilyen cég dokumentumaival: fajta tartalomból, címke-változatok, MI-tartalék a számlaszövegre, Excel fejléc-keresés (Zsombor kérése)
 - [x] 11. kártya – A tulajdonosi kérdéssor teljesen (vízstressz, LAIR, tanúsítványok, tervek, járműmagyarázat) + kérdőív kitöltése a jelentésben (Zsombor kérése)
-- [~] 12. kártya – Egyszerű pult: csoportos, kétszintű figyelmeztetések, tömör kérdések, összefoglaló kivonat a jelentés tetején (Zsombor kérése)
+- [x] 12. kártya – Egyszerű pult: csoportos, kétszintű figyelmeztetések, tömör kérdések, összefoglaló kivonat a jelentés tetején (Zsombor kérése)
 - [ ] Feature freeze 20:45 után: hk-ux + hk-demo
 - [ ] Élesítés (hk-kiado)
