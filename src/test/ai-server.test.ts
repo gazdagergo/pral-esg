@@ -15,7 +15,7 @@ describe("AI route", () => {
     const res = await handleAi(req("/api/ai/ask", { method: "POST", body: "{}" }));
     expect(res?.status).toBe(503);
     const status = await (await handleAi(req("/api/ai/status")))!.json();
-    expect(status).toEqual({ ai: false, model: "claude-haiku-5-5" });
+    expect(status).toMatchObject({ ai: false, model: "claude-haiku-5-5", provider: "none" });
     if (old) process.env["ANTHROPIC_API_KEY"] = old;
   });
 });

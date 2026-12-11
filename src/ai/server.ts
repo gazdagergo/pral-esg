@@ -1,6 +1,6 @@
 /**
- * The one server-side Claude route (server only). The browser posts to /api/ai/ask; the key lives
- * in the server's environment (ANTHROPIC_API_KEY) and never reaches the client.
+ * The server-side model routes (server only): /api/ai/ask and /api/ai/ocr. The key lives in the
+ * server's environment and never reaches the client. The model is swappable, see `provider()`.
  *
  * - Model: Haiku by default (cheap, fast). Set AI_MODEL=claude-sonnet-5-5 to switch, no code change.
  * - No key → 503, so the app shows its labelled fallback instead of breaking on stage.
@@ -10,8 +10,39 @@
  * its own system prompt and calls `ask()`. Keep prompts here, never in the browser.
  */
 import Anthropic from "@anthropic-ai/sdk";
+import {
+  OCR_PROMPT,
+  OCR_SYSTEM,
+  isLocalUrl,
+  parseOcrItems,
+  splitDataUrl,
+} from "@/features/ocr/logic";
 
-export const MODEL = () => process.env["AI_MODEL"]?.trim() || "claude-haiku-5-5";
+/**
+ * Which model answers (set in .env, no code change):
+ * - AI_PROVIDER=anthropic: Claude in the cloud (needs ANTHROPIC_API_KEY).
+ * - AI_PROVIDER=openai: any OpenAI-compatible server, e.g. local Ollama (needs AI_BASE_URL;
+ *   AI_API_KEY only if that server wants one).
+ * - AI_PROVIDER=none: no model; the app falls back to typing by hand.
+ * Unset: anthropic when a key exists, otherwise none.
+ */
+export type Provider = "anthropic" | "openai" | "none";
+export function provider(): Provider {
+  const p = process.env["AI_PROVIDER"]?.trim().toLowerCase();
+  if (p === "anthropic" || p === "openai" || p === "none") return p;
+  return process.env["ANTHROPIC_API_KEY"] ? "anthropic" : "none";
+}
+const baseUrl = () => process.env["AI_BASE_URL"]?.trim().replace(/\/+$/, "") || undefined;
+export function configured(): boolean {
+  const p = provider();
+  if (p === "anthropic") return !!process.env["ANTHROPIC_API_KEY"];
+  if (p === "openai") return !!baseUrl();
+  return false;
+}
+
+export const MODEL = () =>
+  process.env["AI_MODEL"]?.trim() ||
+  (provider() === "openai" ? "llama3.2-vision" : "claude-haiku-5-5");
 const tuning = (model: string) =>
   model.startsWith("claude-haiku")
     ? { thinking: { type: "disabled" as const } }
@@ -56,21 +87,78 @@ function overDailyLimit() {
 
 // ---------- The call ----------
 
-/** One short Claude call. Returns plain text. */
-export async function ask(system: string, prompt: string, maxTokens = 800): Promise<string> {
+type Image = { mediaType: string; data: string };
+
+/** One short model call (the configured provider). Returns plain text. */
+export async function ask(
+  system: string,
+  prompt: string,
+  maxTokens = 800,
+  image?: Image,
+): Promise<string> {
+  if (provider() === "openai") return askOpenAi(system, prompt, maxTokens, image);
   const model = MODEL();
+  const content = image
+    ? [
+        {
+          type: "image" as const,
+          source: {
+            type: "base64" as const,
+            media_type: image.mediaType as "image/jpeg" | "image/png" | "image/webp" | "image/gif",
+            data: image.data,
+          },
+        },
+        { type: "text" as const, text: prompt },
+      ]
+    : prompt;
   const res = await api().beta.messages.create({
     model,
     max_tokens: maxTokens,
     ...tuning(model),
     output_config: { effort: "low" },
     system: [{ type: "text", text: system, cache_control: { type: "ephemeral" } }],
-    messages: [{ role: "user", content: prompt }],
+    messages: [{ role: "user", content }],
   });
   return res.content
     .map((b) => (b.type === "text" ? b.text : ""))
     .join("")
     .trim();
+}
+
+/** OpenAI-compatible chat completion (e.g. Ollama at AI_BASE_URL). */
+async function askOpenAi(
+  system: string,
+  prompt: string,
+  maxTokens: number,
+  image?: Image,
+): Promise<string> {
+  const headers: Record<string, string> = { "content-type": "application/json" };
+  const key = process.env["AI_API_KEY"]?.trim();
+  if (key) headers["authorization"] = `Bearer ${key}`;
+  const userContent = image
+    ? [
+        { type: "text", text: prompt },
+        { type: "image_url", image_url: { url: `data:${image.mediaType};base64,${image.data}` } },
+      ]
+    : prompt;
+  const res = await fetch(`${baseUrl()}/chat/completions`, {
+    method: "POST",
+    headers,
+    signal: AbortSignal.timeout(120_000),
+    body: JSON.stringify({
+      model: MODEL(),
+      max_tokens: maxTokens,
+      temperature: 0,
+      messages: [
+        { role: "system", content: system },
+        { role: "user", content: userContent },
+      ],
+    }),
+  });
+  if (!res.ok) throw new Error(`openai-compatible HTTP ${res.status}`);
+  const data = (await res.json()) as { choices?: { message?: { content?: unknown } }[] };
+  const text = data.choices?.[0]?.message?.content;
+  return typeof text === "string" ? text.trim() : "";
 }
 
 // The demo's default system prompt. Replace it with the hackathon idea's own.
@@ -86,18 +174,34 @@ async function askRoute(req: Request) {
   return json({ text: await ask(ASK_SYSTEM, prompt) });
 }
 
+/** A scanned fuel statement in, `{ liter, termek, datum }[]` out (or null when unreadable). */
+async function ocrRoute(req: Request) {
+  const body = (await req.json().catch(() => null)) as { image?: unknown } | null;
+  const image = typeof body?.image === "string" ? splitDataUrl(body.image) : null;
+  if (!image) return json({ error: "Send an image as a data URL (jpeg, png or webp)." }, 400);
+  if (image.data.length > 8_000_000) return json({ error: "Image is too large." }, 413);
+  const text = await ask(OCR_SYSTEM, OCR_PROMPT, 1200, image);
+  return json(parseOcrItems(text));
+}
+
 const ROUTES: Record<string, (req: Request) => Promise<Response>> = {
   "/api/ai/ask": askRoute,
+  "/api/ai/ocr": ocrRoute,
 };
 
 export async function handleAi(req: Request): Promise<Response | null> {
   const { pathname } = new URL(req.url);
   if (pathname === "/api/ai/status")
-    return json({ ai: !!process.env["ANTHROPIC_API_KEY"], model: MODEL() });
+    return json({
+      ai: configured(),
+      model: MODEL(),
+      provider: provider(),
+      local: provider() === "openai" && isLocalUrl(baseUrl()),
+    });
   const route = ROUTES[pathname];
   if (!route) return null;
   if (req.method !== "POST") return json({ error: "POST only" }, 405);
-  if (!process.env["ANTHROPIC_API_KEY"]) return json({ error: "AI is not configured" }, 503);
+  if (!configured()) return json({ error: "AI is not configured" }, 503);
   if (limited(req)) return json({ error: "Too many requests, try again soon." }, 429);
   if (overDailyLimit()) return json({ error: "AI is resting for today" }, 503);
   try {
