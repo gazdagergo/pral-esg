@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { readLocal, writeLocal } from "@/lib/store";
 import mezok from "../shared/data/mezok.json";
 import { KEY_ANSWERS, KEY_CEG, KEY_INPUTS, KEY_OVERRIDES, type InputFile } from "../shared/types";
+import { KEY_OCR } from "../ocr/store";
 import { companyOf } from "../folyamat";
 import { filesFromDrop, filesFromInput, type PickedFile } from "./dnd";
 import { cegFromFolder, isSupported, stripRoot, summarize } from "./logic";
@@ -62,6 +63,9 @@ export function Upload() {
     writeLocal(KEY_INPUTS, files);
     writeLocal(KEY_ANSWERS, {});
     writeLocal(KEY_OVERRIDES, {});
+    // Scan readings and accepted warnings are keyed by file path, which repeats across companies.
+    writeLocal(KEY_OCR, {});
+    writeLocal("esg.pult.ack", []);
     writeLocal(KEY_CEG, ceg);
     if (readLocal<InputFile[] | null>(KEY_INPUTS, null)?.length !== files.length) {
       setError(s("saveFail"));
