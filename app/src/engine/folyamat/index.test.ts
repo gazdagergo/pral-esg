@@ -96,3 +96,13 @@ describe("toSubmissionJson", () => {
     ).toContain("E01: szám kell");
   });
 });
+
+describe("isOfficialAnomaly", () => {
+  const base = { message: "x", fields: [] as never[] };
+  it("drops a missing-column warning but keeps a real missing invoice", async () => {
+    const { isOfficialAnomaly } = await import("./index");
+    expect(isOfficialAnomaly({ ...base, code: "HIANYZO_SZAMLA", file: "t.xlsx" })).toBe(false);
+    expect(isOfficialAnomaly({ ...base, code: "HIANYZO_SZAMLA" })).toBe(true);
+    expect(isOfficialAnomaly({ ...base, code: "KIUGRO_ERTEK", file: "a.pdf" })).toBe(true);
+  });
+});

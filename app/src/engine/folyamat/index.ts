@@ -4,6 +4,7 @@
  */
 import mezok from "../shared/data/mezok.json";
 import { processSzamlak } from "../szamlak";
+import { tr } from "../szamlak/strings";
 import { processTablazatok } from "../tablazatok";
 import { processTulajdonos } from "../tulajdonos";
 import {
@@ -25,6 +26,22 @@ export const OVERRIDE_FILE = "kézzel javítva";
 type FieldMeta = { id: string; tipus: "szam" | "egesz" | "logikai"; tizedes?: number };
 const META = new Map<string, FieldMeta>((mezok.mezok as FieldMeta[]).map((m) => [m.id, m]));
 const CEGEK = mezok.cegek as { azonosito: string; cegnev: string }[];
+
+/**
+ * Only real cases go into the submitted anomaly list. A missing table column (a
+ * HIANYZO_SZAMLA with a file) and a model-read invoice (an.ai / an.ai.img) keep their warning on
+ * the dashboard but do not borrow an official code.
+ */
+export function isOfficialAnomaly(a: Anomaly): boolean {
+  if (a.code === "HIANYZO_SZAMLA" && a.file) return false;
+  if (a.code === "SZKENNELT_DOKUMENTUM" && a.file) {
+    const name = a.file.split(/[\\/]/).pop() ?? a.file;
+    for (const lang of ["hu", "en"] as const)
+      for (const key of ["an.ai", "an.ai.img"] as const)
+        if (a.message === tr(lang, key, { file: name })) return false;
+  }
+  return true;
+}
 
 const describe = (v: Value | null) => (v === null ? "nincs érték" : String(v));
 
@@ -145,7 +162,7 @@ export function toSubmissionJson(report: Report): Submission {
     formatum: mezok.formatum,
     ceg: report.ceg,
     ertekek,
-    anomaliak: [...new Set(report.anomalies.map((x) => x.code))],
+    anomaliak: [...new Set(report.anomalies.filter(isOfficialAnomaly).map((x) => x.code))],
     forrasok,
   };
 }
