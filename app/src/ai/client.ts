@@ -5,16 +5,28 @@ import { readLocal, writeLocal } from '../engine/lib/store'
 import type { OcrPage } from '../engine/ocr/logic'
 import type { InputFile } from '../engine/shared/types'
 import { consentId, isUtility, parseStatus, type AiStatus } from './logic'
+import { browserRoute, getModel, hasBrowserKey } from './browser'
 
 let status: Promise<AiStatus | null> | null = null
 
-/** Is a model set up? Cached; null on any failure (the AI buttons then stay hidden). */
+/**
+ * Is a model set up? The server's own model (Docker, desktop) first; without one, the key the
+ * person typed into this browser (the web app has no server). Cached; null when there is none.
+ */
 export function getAiStatus(): Promise<AiStatus | null> {
   status ??= fetch('/api/ai/status')
     .then((r) => (r.ok ? (r.json() as Promise<unknown>) : null))
     .then(parseStatus)
     .catch(() => null)
+    .then((srv) =>
+      srv?.ai ? srv : hasBrowserKey() ? { ai: true, model: getModel(), provider: 'anthropic', local: false, browser: true } : srv,
+    )
   return status
+}
+
+/** After the key or the model changed. */
+export const resetAiStatus = () => {
+  status = null
 }
 
 const CONSENT_KEY = 'esg.ai.consent'
@@ -42,7 +54,8 @@ export async function toDataUrl(url: string, max = 1600): Promise<string> {
   }
 }
 
-async function post(path: string, body: unknown): Promise<unknown> {
+async function post(path: string, body: { image?: string; text?: string }): Promise<unknown> {
+  if ((await getAiStatus())?.browser) return browserRoute(path, body)
   try {
     const res = await fetch(path, {
       method: 'POST',

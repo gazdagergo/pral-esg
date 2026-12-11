@@ -16,6 +16,6 @@
     "noUnusedParameters": true,
     "erasableSyntaxOnly": true
   },
-  "include": ["./**/*.ts", "../src/engine/szamlak/ai.ts", "../src/engine/ocr/logic.ts"],
+  "include": ["./**/*.ts", "../src/engine/szamlak/ai.ts", "../src/engine/ocr/logic.ts", "../src/ai/models.ts"],
   "exclude": ["./vite.config.ts"]
 }

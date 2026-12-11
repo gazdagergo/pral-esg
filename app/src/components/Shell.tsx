@@ -4,7 +4,7 @@ import type { ReactNode } from 'react'
 import { activeReviews, canonicalStep, isUnknownQ, uiQuestions, useStore } from '../store'
 import type { AppState } from '../store'
 import type { Step } from '../types'
-import { AiBadge } from '../ai/AiInfo'
+import { AiSettings } from '../ai/AiSettings'
 
 export const STEPS: { id: Step; label: string }[] = [
   { id: 'docs', label: 'Papírok' },
@@ -93,7 +93,7 @@ export function Shell({ children }: { children: ReactNode }) {
             </div>
           )}
           <div className="ml-auto flex items-center gap-1">
-            <AiBadge />
+            <AiSettings />
             {s.step !== 'landing' && <button
               onClick={() => window.confirm('Minden feltöltött adat és válasz törlődik. Biztosan újrakezdi?') && reset()}
               className="flex h-8 items-center gap-2 rounded-lg px-3 text-[13px] text-muted hover:bg-ink/5 hover:text-ink"

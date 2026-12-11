@@ -1,0 +1,12 @@
+{
+  "name": "ESG Lens – ESG-jelentés KKV-knak",
+  "short_name": "ESG Lens",
+  "description": "Az MKIK-ESG-2026 jelentés kitöltése a cég saját dokumentumaiból. Az adatok a gépen maradnak.",
+  "lang": "hu",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#1E3A8A",
+  "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

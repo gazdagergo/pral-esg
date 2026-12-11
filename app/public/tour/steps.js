@@ -257,15 +257,32 @@ window.TOUR_STEPS = [
   }),
 
   slide(`
+    <div class="kicker">Telepítés és adatvédelem</div>
+    <h2>A cég adata <span class="gold">a cégnél marad</span></h2>
+    <div class="cols" style="grid-template-columns: repeat(3, 1fr); gap:2vw">
+      <div class="panel pillar"><div class="ico">▢</div><h3>Böngészőben</h3><p>Telepíthető webalkalmazás. A kamara csak a program fájljait szolgálja ki, céges adatot nem tárol; minden a felhasználó böngészőjében fut, internet nélkül is.</p></div>
+      <div class="panel pillar"><div class="ico">⌂</div><h3>Saját szerveren</h3><p>Egy Docker-paranccsal a cég saját gépén vagy szerverén. Windowsra asztali alkalmazás is van.</p></div>
+      <div class="panel pillar"><div class="ico">✦</div><h3>MI csak ha kéri</h3><p>Kulcs nélkül is működik. Szkennelt számlákhoz a cég saját API-kulcsa, csak megbízható modellekkel (Claude Opus 5.5 / Sonnet 5.5).</p></div>
+    </div>`, {
+    title: 'Telepítés és adatvédelem',
+    time: 15,
+    notes:
+      '<p>A kamara nem akar céges adatot tárolni – és nem is kell. Az ESG Lens <b>a felhasználó böngészőjében fut</b>, telepíthető alkalmazásként, internet nélkül is.</p>' +
+      '<p>Aki saját gépen szeretné, egy Docker-paranccsal elindítja, vagy Windowsra telepíti.</p>' +
+      '<p>Az MI <b>nem kötelező</b>: csak a szkennelt számlákhoz kell, a cég saját kulcsával, és csak olyan modellel, amelyben megbízunk – egy rosszul kiolvasott szám rosszabb, mint egy begépelt.</p>' +
+      '<p class="do">→ lapozz</p>',
+  }),
+
+  slide(`
     <div class="kicker">Hogyan tovább</div>
     <h2>Kinek szól, és <span class="gold">mi a következő lépés</span></h2>
     <div class="cols" style="grid-template-columns: repeat(3, 1fr); gap:2vw">
       <div class="panel pillar"><div class="ico">◎</div><h3>Kinek</h3><p>Kis- és középvállalkozásoknak, akiktől a partnerük vagy a bankjuk ESG-adatot kér.</p></div>
-      <div class="panel pillar"><div class="ico">⇄</div><h3>Hogyan jut el hozzájuk</h3><p>A kamara a tagjainak, a könyvelők az ügyfeleiknek kínálhatják.</p></div>
+      <div class="panel pillar"><div class="ico">⇄</div><h3>Hogyan jut el hozzájuk</h3><p>A kamara a tagjainak, a könyvelők az ügyfeleiknek kínálhatják – ismertető oldal: /landing/.</p></div>
       <div class="panel pillar"><div class="ico">→</div><h3>Következő lépés</h3><p>A hivatalos kérdőív betöltése konfigurációból, és használat közvetlenül a Claude-ból is (MCP).</p></div>
     </div>`, {
     title: 'Hogyan tovább',
-    time: 18,
+    time: 12,
     notes:
       '<p>Kinek szól? Minden kisvállalkozásnak, akitől a partnere vagy a bankja ESG-adatot kér – és ez egyre több.</p>' +
       '<p>Hogyan jut el hozzájuk? A kamara a tagjainak, a könyvelők az ügyfeleiknek adhatják.</p>' +

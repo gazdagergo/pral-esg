@@ -10,7 +10,11 @@ describe("provider choice", () => {
     const env = { ANTHROPIC_API_KEY: "sk-ant-x" };
     expect(provider(env)).toBe("anthropic");
     expect(configured(env)).toBe(true);
-    expect(model(env)).toBe("claude-haiku-5-5");
+    expect(model(env)).toBe("claude-opus-5-5");
+  });
+  it("Claude: an untrusted or unknown model falls back to the default", () => {
+    expect(model({ ANTHROPIC_API_KEY: "k", AI_MODEL: "claude-haiku-4-5" })).toBe("claude-opus-5-5");
+    expect(model({ ANTHROPIC_API_KEY: "k", AI_MODEL: "claude-sonnet-5-5" })).toBe("claude-sonnet-5-5");
   });
   it("AI_API_KEY with the Claude prefix -> anthropic", () => {
     expect(provider({ AI_API_KEY: "sk-ant-abc" })).toBe("anthropic");

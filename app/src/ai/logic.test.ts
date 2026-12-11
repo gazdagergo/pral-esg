@@ -23,9 +23,10 @@ describe('parseStatus', () => {
 describe('labels', () => {
   const on = { ai: true, model: 'claude-x', provider: 'anthropic', local: false }
   it('states the three cases', () => {
-    expect(statusLine(null)).toContain('nincs bekötve')
-    expect(statusLine({ ...on, ai: false })).toContain('nincs bekötve')
+    expect(statusLine(null)).toBe('MI: kikapcsolva')
+    expect(statusLine({ ...on, ai: false })).toBe('MI: kikapcsolva')
     expect(statusLine(on)).toBe('MI: Claude (felhő)')
+    expect(statusLine({ ...on, browser: true })).toBe('MI: Claude (saját kulcs)')
     expect(statusLine({ ...on, provider: 'openai', local: true })).toBe('MI: helyi modell')
   })
   it('names where the image goes', () => {

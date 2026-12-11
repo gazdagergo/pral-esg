@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ESG Lens – ESG-jelentés KKV-knak</title>
+<meta name="description" content="Az ESG Lens a vállalkozás saját dokumentumaiból kitölti az 54 mezős MKIK-ESG-2026 jelentést. Az adatok a gépén maradnak: böngészőben, saját szerveren vagy asztali alkalmazásként.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=Roboto+Condensed:wght@400;700&family=Roboto+Slab:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #13181a;
+    --muted: #5c6367;
+    --green: #346b54;
+    --green-2: #487f65;
+    --btn: #5db47c;
+    --btn-hover: #4a9e68;
+    --amber: #a55b10;
+    --grey: #f2f3f3;
+    --line: #dde1e2;
+    --white: #ffffff;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; background: var(--white); color: var(--ink);
+    font: 16px/1.6 "Open Sans", system-ui, sans-serif;
+    overflow-x: hidden;
+  }
+  a { color: var(--green); }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 16px; }
+  h1, h2, h3 { font-family: "Roboto Slab", Georgia, serif; line-height: 1.2; margin: 0 0 .5em; }
+  h2 { color: var(--green); font-size: clamp(24px, 3.2vw, 32px); }
+  h3 { font-size: 19px; color: var(--ink); }
+  .kicker {
+    font: 700 13px/1 "Roboto Condensed", sans-serif; text-transform: uppercase; letter-spacing: .08em;
+    color: var(--green-2); margin-bottom: 10px; display: block;
+  }
+
+  /* header */
+  header { border-bottom: 1px solid var(--line); background: var(--white); position: sticky; top: 0; z-index: 10; }
+  header .wrap { display: flex; align-items: center; gap: 24px; height: 64px; }
+  .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); }
+  .mark { width: 34px; height: 34px; border-radius: 8px; background: var(--green); display: grid; place-items: center; }
+  .brand b { font: 700 19px/1 "Roboto Slab", serif; }
+  .brand small { display: block; font: 400 12px/1.2 "Roboto Condensed", sans-serif; color: var(--muted); }
+  nav { margin-left: auto; display: flex; gap: 22px; }
+  nav a {
+    font: 700 13px/1 "Roboto Condensed", sans-serif; text-transform: uppercase; letter-spacing: .04em;
+    color: var(--ink); text-decoration: none; padding: 6px 0; border-bottom: 3px solid transparent;
+  }
+  nav a:hover { border-bottom-color: var(--btn); }
+  @media (max-width: 760px) { nav { display: none; } }
+
+  /* buttons */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    font: 700 15px/1 "Roboto Condensed", sans-serif; text-transform: uppercase; letter-spacing: .04em;
+    padding: 15px 24px; border-radius: 3px; text-decoration: none; border: 2px solid transparent;
+  }
+  .btn-primary { background: var(--btn); color: var(--white); }
+  .btn-primary:hover { background: var(--btn-hover); }
+  .btn-ghost { border-color: var(--green); color: var(--green); background: var(--white); }
+  .btn-ghost:hover { background: #eef5f1; }
+
+  /* hero */
+  .hero { background: linear-gradient(180deg, #f7faf8 0%, var(--white) 100%); border-bottom: 1px solid var(--line); }
+  .hero .wrap { display: grid; grid-template-columns: 1.25fr 1fr; gap: 48px; padding-top: 64px; padding-bottom: 64px; align-items: center; }
+  .hero h1 { font-size: clamp(30px, 4.6vw, 46px); color: var(--ink); }
+  .hero h1 em { font-style: normal; color: var(--green); }
+  .lede { font-size: 18px; color: #2b3236; max-width: 40em; }
+  .cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+  .facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 4px; overflow: hidden; margin-top: 36px; }
+  .facts div { background: var(--white); padding: 14px 16px; }
+  .facts b { display: block; font: 700 26px/1.1 "Roboto Slab", serif; color: var(--green); }
+  .facts span { font-size: 13px; color: var(--muted); }
+  .sheet { background: var(--white); border: 1px solid var(--line); border-radius: 6px; box-shadow: 0 18px 40px -24px rgba(19,24,26,.35); padding: 22px; }
+  .sheet .row { display: grid; grid-template-columns: 52px 1fr auto; gap: 10px; align-items: baseline; padding: 10px 0; border-bottom: 1px solid var(--grey); font-size: 14px; }
+  .sheet .row:last-child { border-bottom: 0; }
+  .sheet code { font: 700 12px/1 "Roboto Condensed", sans-serif; color: var(--green-2); }
+  .sheet .v { font-weight: 700; white-space: nowrap; }
+  .sheet .src { grid-column: 2 / 4; font-size: 12px; color: var(--muted); margin-top: -6px; }
+  .tag { display: inline-block; font: 700 11px/1 "Roboto Condensed", sans-serif; text-transform: uppercase; letter-spacing: .05em; padding: 4px 7px; border-radius: 3px; }
+  .tag-ok { background: #e4f2e9; color: var(--green); }
+  .tag-ai { background: #f7ead9; color: var(--amber); }
+  .tag-q { background: var(--grey); color: var(--muted); }
+  @media (max-width: 880px) { .hero .wrap { grid-template-columns: 1fr; padding-top: 40px; padding-bottom: 40px; } }
+
+  section { padding: 72px 0; }
+  section.grey { background: var(--grey); }
+  .intro { max-width: 46em; margin-bottom: 32px; color: #2b3236; }
+
+  /* steps */
+  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; counter-reset: s; list-style: none; padding: 0; margin: 0; }
+  .steps li { background: var(--white); border-top: 4px solid var(--btn); padding: 22px 20px; border-radius: 0 0 4px 4px; box-shadow: 0 1px 0 var(--line); }
+  .steps li::before { counter-increment: s; content: counter(s); font: 700 32px/1 "Roboto Slab", serif; color: var(--green-2); display: block; margin-bottom: 10px; }
+  .steps p { margin: 0; font-size: 15px; color: #2b3236; }
+  @media (max-width: 880px) { .steps { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 520px) { .steps { grid-template-columns: 1fr; } }
+
+  /* privacy */
+  .privacy { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: start; }
+  .checks { list-style: none; padding: 0; margin: 0; display: grid; gap: 14px; }
+  .checks li { display: grid; grid-template-columns: 26px 1fr; gap: 10px; }
+  .checks li::before { content: ""; width: 22px; height: 22px; border-radius: 50%; background: var(--btn) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='white' stroke-width='3'%3E%3Cpath d='M5 10.5l3.2 3L15 7'/%3E%3C/svg%3E") center/14px no-repeat; margin-top: 2px; }
+  .note { border-left: 4px solid var(--amber); background: #fbf4ea; padding: 18px 20px; border-radius: 0 4px 4px 0; }
+  .note h3 { color: var(--amber); }
+  .note p { margin: 0; }
+  @media (max-width: 880px) { .privacy { grid-template-columns: 1fr; } }
+
+  /* run options */
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .card { background: var(--white); border: 1px solid var(--line); border-radius: 4px; padding: 24px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  .card .who { font: 700 12px/1.3 "Roboto Condensed", sans-serif; text-transform: uppercase; letter-spacing: .05em; color: var(--green-2); }
+  .card ul { margin: 0; padding-left: 18px; font-size: 15px; }
+  .card li { margin-bottom: 6px; }
+  pre {
+    margin: 6px 0 0; background: #1d2427; color: #e8eeeb; padding: 14px 16px; border-radius: 4px;
+    font: 13px/1.6 ui-monospace, "SF Mono", Menlo, Consolas, monospace; overflow-x: auto; max-width: 100%;
+  }
+  pre .c { color: #8fb9a2; }
+  @media (max-width: 980px) { .cards { grid-template-columns: 1fr; } }
+
+  /* AI */
+  .ai { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .ai .card h3 { margin: 0; }
+  .models { display: grid; gap: 10px; margin-top: 4px; }
+  .model { display: flex; justify-content: space-between; align-items: center; gap: 10px; border: 1px solid var(--line); border-radius: 4px; padding: 10px 14px; font-weight: 600; }
+  @media (max-width: 880px) { .ai { grid-template-columns: 1fr; } }
+
+  footer { background: var(--grey); border-top: 1px solid var(--line); padding: 32px 0; font-size: 14px; color: var(--muted); }
+  footer .wrap { display: flex; flex-wrap: wrap; gap: 12px 32px; justify-content: space-between; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="ESG Lens">
+      <span class="mark"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="white" stroke-width="1.9"><circle cx="9" cy="9" r="5.5"/><path d="M13 13l4 4" stroke-linecap="round"/></svg></span>
+      <span><b>ESG Lens</b><small>ESG-jelentés kis- és középvállalkozásoknak</small></span>
+    </a>
+    <nav aria-label="Oldal részei">
+      <a href="#hogyan">Hogyan működik</a>
+      <a href="#adatok">Az Ön adatai</a>
+      <a href="#futtatas">Futtatás</a>
+      <a href="#ai">AI-olvasás</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <div class="hero">
+    <div class="wrap">
+      <div>
+        <span class="kicker">MKIK-ESG-2026 · VSME alapmodul</span>
+        <h1>Az ESG-jelentés <em>a saját számláiból</em> – nem egy üres kérdőívből.</h1>
+        <p class="lede">
+          Húzza be a vállalkozás mappáját (energiaszámlák PDF-ben, HR-, flotta- és hulladék-Excelek, a tulajdonos válaszai).
+          Az ESG Lens kitölti az 54 mezős jelentést, minden szám mellé odaírja, melyik dokumentumból jött,
+          és csak azt kérdezi meg, ami a papírokból nem derül ki.
+        </p>
+        <div class="cta">
+          <a class="btn btn-primary" href="/">Indítás a böngészőben</a>
+          <a class="btn btn-ghost" href="/tour/">Bemutató (tour)</a>
+        </div>
+        <div class="facts">
+          <div><b>54</b><span>mező, VSME szerint</span></div>
+          <div><b>100%</b><span>szám forrással együtt</span></div>
+          <div><b>0</b><span>feltöltött dokumentum</span></div>
+        </div>
+      </div>
+      <div class="sheet" aria-label="Példa a jelentés soraira">
+        <span class="kicker" style="margin-bottom:4px">Példa – így néz ki egy sor</span>
+        <div class="row"><code>E01</code><span>Vásárolt villamos energia</span><span class="v">48,21 MWh</span>
+          <span class="src">12 villamosenergia-számla, 2025. jan–dec · <span class="tag tag-ok">kiszámolva</span></span></div>
+        <div class="row"><code>E05</code><span>Gázolaj (flotta)</span><span class="v">31 480 l</span>
+          <span class="src">üzemanyagkártya-kivonat, 3 szkennelt oldal · <span class="tag tag-ai">AI olvasta – ellenőrizze</span></span></div>
+        <div class="row"><code>S01</code><span>Létszám (átlagos)</span><span class="v">23 fő</span>
+          <span class="src">bérszámfejtési összesítő 2025.xlsx · <span class="tag tag-ok">kiszámolva</span></span></div>
+        <div class="row"><code>G03</code><span>Van etikai kódexük?</span><span class="v">–</span>
+          <span class="src">a dokumentumokból nem derül ki · <span class="tag tag-q">kérdés a tulajdonosnak</span></span></div>
+      </div>
+    </div>
+  </div>
+
+  <section id="hogyan">
+    <div class="wrap">
+      <span class="kicker">Hogyan működik</span>
+      <h2>Négy lépés, egy délután helyett néhány perc</h2>
+      <ol class="steps">
+        <li><h3>Mappa behúzása</h3><p>A számlák, Excelek és a tulajdonosi válaszok egy mappában – ahogy a könyvelőtől megkapta.</p></li>
+        <li><h3>Olvasás és számítás</h3><p>Felismeri a dokumentumokat, átváltja a mértékegységeket (MJ, GJ → kWh), és kiszámolja az 54 mezőt.</p></li>
+        <li><h3>Hiánypótlás</h3><p>Csak azt kérdezi, ami a papírokból nem derül ki. „Nem tudom” is válasz – nem ír be helyette 0-t.</p></li>
+        <li><h3>Ellenőrzés és export</h3><p>Figyelmeztet a hiányzó vagy helyesbítő számlákra, kiugró értékekre; végül JSON és olvasható jelentés.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="adatok" class="grey">
+    <div class="wrap privacy">
+      <div>
+        <span class="kicker">Az Ön adatai</span>
+        <h2>A cég adatai a cégnél maradnak</h2>
+        <p class="intro">A Kamara nem tárol cégadatot, és nem is kell neki. Az ESG Lens úgy készült, hogy a feldolgozás az Ön gépén történjen.</p>
+        <ul class="checks">
+          <li><span><b>A böngészőben számol.</b> A fájlokat a böngésző olvassa be, nem töltjük fel őket sehova.</span></li>
+          <li><span><b>Nincs központi adatbázis.</b> A félkész jelentés az Ön böngészőjében (vagy saját szerverén) marad, máshol nincs másolata.</span></li>
+          <li><span><b>Ön dönti el, mikor töröl.</b> A böngészőadatok törlése vagy az „Újrakezdés” gomb mindent eltávolít.</span></li>
+        </ul>
+      </div>
+      <div class="note">
+        <h3>Az egyetlen kivétel: ha Ön AI-olvasást kér</h3>
+        <p>Csak amikor Ön megnyomja a <b>„Kiolvasás AI-val”</b> gombot, akkor kerül az az egy dokumentum (például egy szkennelt kivonat) az AI-szolgáltatóhoz (Anthropic), a cég saját API-kulcsával. A program előtte szól, és enélkül is használható.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="futtatas">
+    <div class="wrap">
+      <span class="kicker">Futtatás</span>
+      <h2>Három módon futtatható – mindegyikben Önnél az adat</h2>
+      <p class="intro">Ugyanaz a program, három csomagolásban. Válassza azt, amelyik a cégének kényelmes.</p>
+      <div class="cards">
+        <div class="card">
+          <span class="who">Kis cégeknek · nincs telepítés</span>
+          <h3>Böngészőben / telepíthető webalkalmazás</h3>
+          <ul>
+            <li>Nyissa meg a címet, és kész. A böngésző „Telepítés” gombjával alkalmazásként is felteheti (PWA).</li>
+            <li>Az első betöltés után internet nélkül is működik.</li>
+            <li>Az adatok csak abban a böngészőben vannak (helyi tároló). A böngészőadatok törlése a jelentést is törli.</li>
+            <li>A weboldalt kiszolgáló gép csak a programot adja – adatot nem kap.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <span class="who">IT-val rendelkező cégeknek, könyvelőirodáknak</span>
+          <h3>Saját szerveren, Dockerrel</h3>
+          <ul>
+            <li>Egy parancs a cég saját gépén vagy szerverén.</li>
+            <li>Az AI-kulcsot egyszer, központilag adhatja meg az egész cégnek (<code>.env</code>).</li>
+            <li>Opcionálisan helyi modell is futtatható, internet nélküli AI-hoz.</li>
+          </ul>
+<pre><span class="c"># indítás</span>
+docker compose up -d
+<span class="c"># megnyitás: http://localhost:8080</span>
+
+<span class="c"># AI (opcionális): .env fájlba</span>
+ANTHROPIC_API_KEY=sk-ant-...</pre>
+        </div>
+        <div class="card">
+          <span class="who">Windows-os irodai gépre</span>
+          <h3>Asztali alkalmazás</h3>
+          <ul>
+            <li>Telepítő vagy hordozható .exe – dupla kattintás, és fut.</li>
+            <li>A program a saját gépen nyílik meg, a fájlok sehova nem mennek.</li>
+            <li>AI-kulcs a beállításokban adható meg.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="ai" class="grey">
+    <div class="wrap">
+      <span class="kicker">AI-olvasás · opcionális</span>
+      <h2>AI nélkül is működik. Saját kulccsal többet tud.</h2>
+      <p class="intro">A digitális számlákat és Exceleket szabályalapú olvasó dolgozza fel – ehhez nem kell AI. A szkennelt képeknél és az ismeretlen számlaformátumoknál segít az AI, ha Ön bekapcsolja.</p>
+      <div class="ai">
+        <div class="card">
+          <h3>Kulcs nélkül</h3>
+          <ul>
+            <li>A dokumentumok nagy része automatikusan feldolgozódik.</li>
+            <li>A szkennelt oldalak és az ismeretlen formátumú számlák számait a hiánypótlásban kérdezzük meg – a kép ott van mellette.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>A cég saját Anthropic API-kulcsával</h3>
+          <ul>
+            <li>Szkennelt üzemanyag-kivonatok soronkénti kiolvasása, szkennelt közüzemi számlák, ismeretlen formátumok.</li>
+            <li>Minden AI-olvasást a program ellenőriz (liter × egységár = összeg, végösszeg), és <span class="tag tag-ai">AI olvasta – ellenőrizze</span> jelöléssel mutat.</li>
+            <li>Költség: oldalanként néhány forint.</li>
+          </ul>
+          <div class="models">
+            <div class="model">Claude Opus 5.5 <span class="tag tag-ok">ajánlott, alapértelmezett</span></div>
+            <div class="model">Claude Sonnet 5.5 <span class="tag tag-q">minimum</span></div>
+          </div>
+          <p style="margin:4px 0 0;font-size:14px;color:var(--muted)">Olcsóbb modelleket szándékosan nem kínálunk: egy rosszul kiolvasott szám rosszabb, mint egy kézzel beírt.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>ESG Lens · Az MKIK ESG hackathonra készült. Nem a Kamara hivatalos oldala.</span>
+    <span><a href="https://github.com/gazdagergo/pral-esg">Forráskód: github.com/gazdagergo/pral-esg</a></span>
+  </div>
+</footer>
+
+</body>
+</html>

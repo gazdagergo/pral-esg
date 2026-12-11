@@ -1,5 +1,6 @@
 import { ArrowRight } from 'lucide-react'
 import { Button } from '../components/ui'
+import { InstallInfo } from '../components/InstallInfo'
 import { useStore } from '../store'
 
 /** The product in one picture: a line on an invoice, highlighted, becomes a line of the report. */
@@ -91,6 +92,8 @@ export function Landing() {
           </p>
         </div>
       </section>
+
+      <InstallInfo />
     </div>
   )
 }

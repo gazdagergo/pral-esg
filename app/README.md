@@ -66,3 +66,10 @@ ZIP upload is not wired (unzip first).
 2. Answer the questions (type in numbers from any scanned page).
 3. Átnézés → Jelentés → **Adatfájl letöltése (JSON)** downloads `MKIK-ESG-2026_04.json`.
    Optional check: `python3 ../hackathon/MKIK_ESG_versenyzoi_csomag/kimeneti_formatum/ellenorzo.py MKIK-ESG-2026_04.json`
+
+## Futtatási módok és MI
+
+- **Webalkalmazás (PWA):** a `dist/` statikus fájlként bárhonnan kiszolgálható; telepíthető, első megnyitás után offline is fut (`public/sw.js` csak a program fájljait tárolja, céges adatot soha). Minden adat a felhasználó böngészőjében marad.
+- **Docker (saját szerver):** `docker compose up -d` → http://localhost:8080. A cég MI-kulcsa a `.env`-be kerül (`ANTHROPIC_API_KEY=…`, opcionálisan `AI_MODEL`).
+- **MI (nem kötelező):** ha a kiszolgálón nincs MI, a felhasználó a fejléc „MI” gombjával saját Anthropic-kulcsot adhat meg; ekkor a böngésző közvetlenül hívja a Claude-ot (`src/ai/browser.ts`). Csak megbízható modellek: `claude-opus-5-5` (alapértelmezett) és `claude-sonnet-5-5` (`src/ai/models.ts`); a szerver más Claude-modellt nem fogad el.
+- **Ismertető oldal:** `/landing/` (`public/landing/index.html`).

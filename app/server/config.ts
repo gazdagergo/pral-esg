@@ -9,6 +9,8 @@
  * AI_API_KEY    key of that service (or of Claude); ANTHROPIC_API_KEY also works for Claude
  * AI_DAILY_LIMIT  calls per day, default 300
  */
+import { DEFAULT_MODEL, isTrusted } from "../src/ai/models";
+
 export type Provider = "anthropic" | "openai" | "none";
 export type Env = Record<string, string | undefined>;
 
@@ -41,10 +43,14 @@ export function configured(env: Env): boolean {
   return false;
 }
 
+/**
+ * Claude: only a trusted model (see src/ai/models.ts); anything else falls back to the default, so
+ * a typo or a cheap model in .env cannot quietly lower the reading quality.
+ */
 export function model(env: Env): string {
-  return (
-    clean(env["AI_MODEL"]) ?? (provider(env) === "openai" ? "llama3.2-vision" : "claude-haiku-5-5")
-  );
+  const m = clean(env["AI_MODEL"]);
+  if (provider(env) === "openai") return m ?? "llama3.2-vision";
+  return m && isTrusted(m) ? m : DEFAULT_MODEL;
 }
 
 export function dailyLimit(env: Env): number {

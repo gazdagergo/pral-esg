@@ -58,7 +58,10 @@ async function askClaude(
     signal: AbortSignal.timeout(60_000),
     body: JSON.stringify({
       model: model(env),
-      max_tokens: maxTokens,
+      // Current Claude models always think first: leave room for it, keep the effort low
+      // (copying printed numbers is transcription, not reasoning).
+      max_tokens: Math.max(maxTokens, 16000),
+      output_config: { effort: "low" },
       system: [{ type: "text", text: system, cache_control: { type: "ephemeral" } }],
       messages: [{ role: "user", content }],
     }),
