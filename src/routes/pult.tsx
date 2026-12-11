@@ -1,14 +1,4 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useT } from "@/i18n";
+import { Pult } from "@/features/pult/Pult";
 
 export const Route = createFileRoute("/pult")({ component: Pult });
-
-function Pult() {
-  const { t } = useT();
-  return (
-    <section className="py-10">
-      <h1 className="text-3xl font-extrabold">{t("nav.ellenorzes")}</h1>
-      <p className="mt-4 text-muted-foreground">{t("stub.soon")}</p>
-    </section>
-  );
-}
