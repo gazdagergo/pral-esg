@@ -15,3 +15,6 @@ Formátum: `- 18:40 Kérdés? → Választás: … (miért: …)`
 - 18:45 Az app neve? → „ESG-jelentés” (a terv nem nevezett meg terméknevet).
 - 18:45 read-excel-file import → `/browser` alútvonalról (nincs gyökér-export); Node-ban is működik.
 - 18:45 Versenycsomag formázása? → `MKIK_ESG_versenyzoi_csomag/` a .prettierignore-ban, a szervezők fájljai érintetlenek.
+- 18:47 Licenc tulajdonosa? → „The hackathon-pentek contributors” (személyes név nem kerül a licencbe).
+- 18:47 README? → A kit-README helyett a termék magyar README-je (a kit parancsai a CLAUDE.md-ben).
+- 18:47 Docker nincs ezen a gépen → a `docker compose up` nincs kipróbálva; kérjük, egy csapattag Docker Desktoppal próbálja ki 21:00 előtt.
