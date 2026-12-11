@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'" />
+<title>MI beállítása / AI setup</title>
+<style>
+  body { font: 15px/1.5 "Segoe UI", sans-serif; margin: 0; padding: 20px 24px; color: #1a1a1a; }
+  h1 { font-size: 18px; margin: 0 0 8px; }
+  p { margin: 6px 0; }
+  .en { color: #555; font-size: 13px; }
+  label { display: block; margin-top: 12px; font-weight: 600; }
+  input, select { width: 100%; box-sizing: border-box; min-height: 44px; padding: 0 10px; font-size: 15px; margin-top: 4px; }
+  .check { display: flex; align-items: center; gap: 8px; font-weight: 400; min-height: 44px; }
+  .check input { width: 20px; min-height: 20px; margin: 0; }
+  .row { display: flex; gap: 8px; margin-top: 16px; }
+  button { min-height: 44px; padding: 0 16px; font-size: 15px; cursor: pointer; }
+  #msg { margin-top: 10px; min-height: 1.5em; }
+</style>
+</head>
+<body>
+<h1>MI beállítása / AI setup</h1>
+<p>Saját MI-t köthet be: Claude-kulcsot, bármilyen OpenAI-kompatibilis szolgáltatót (pl. Mistral EU) vagy helyi Ollamát. A beállítás csak ezen a gépen, az Ön mappájában marad. Nélküle az app MI nélkül működik.</p>
+<p class="en">Bring your own AI: a Claude key, any OpenAI-compatible service (e.g. Mistral EU) or a local Ollama. Settings stay on this computer. Without it the app works without AI.</p>
+<p id="state" class="en"></p>
+
+<label for="provider">Szolgáltató / Provider</label>
+<select id="provider">
+  <option value="">Automatikus / Automatic</option>
+  <option value="anthropic">Claude (Anthropic)</option>
+  <option value="openai">OpenAI-kompatibilis (Mistral, Ollama...) / OpenAI-compatible</option>
+  <option value="none">Nincs MI / No AI</option>
+</select>
+
+<label for="baseUrl">Cím / Address (OpenAI-kompatibilis esetén)</label>
+<input id="baseUrl" placeholder="https://api.mistral.ai/v1  |  http://localhost:11434/v1" autocomplete="off" />
+
+<label for="model">Modell / Model</label>
+<input id="model" placeholder="pl. mistral-small-latest, claude-haiku-5-5, llama3.2-vision" autocomplete="off" />
+
+<label for="key">Kulcs / API key</label>
+<input id="key" type="password" autocomplete="off" placeholder="" />
+<label class="check"><input id="rm" type="checkbox" /> Mentett kulcs törlése / Remove the saved key</label>
+
+<div class="row"><button id="save">Mentés / Save</button></div>
+<p id="msg" role="status"></p>
+<script>
+  const $ = (id) => document.getElementById(id);
+  async function refresh() {
+    const s = await window.esgAi.status();
+    $("provider").value = s.provider;
+    $("baseUrl").value = s.baseUrl;
+    $("model").value = s.model;
+    $("key").placeholder = s.keySet ? "(elmentve, üresen hagyva marad / saved, leave empty to keep)" : "sk-ant-… / API key";
+    $("state").textContent = s.file;
+  }
+  $("save").onclick = async () => {
+    $("msg").textContent = "…";
+    const r = await window.esgAi.save({
+      provider: $("provider").value,
+      baseUrl: $("baseUrl").value,
+      model: $("model").value,
+      key: $("key").value,
+      removeKey: $("rm").checked,
+    });
+    $("msg").textContent = r.ok ? "Elmentve, a szerver újraindult. / Saved, server restarted." : "Nem sikerült / Could not save";
+    $("key").value = "";
+    $("rm").checked = false;
+    refresh();
+  };
+  refresh();
+</script>
+</body>
+</html>
