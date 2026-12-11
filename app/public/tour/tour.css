@@ -383,3 +383,6 @@ body.on-slide #progress-bar { background: var(--gold); }
 .slide .flow { display: flex; align-items: stretch; gap: 1.2vw; margin-top: 1vh; }
 .slide .flow .panel { flex: 1; }
 .slide .flow .arrow { align-self: center; color: var(--gold); font-size: 4vh; }
+
+/* a manual demo step whose screen the presenter has not reached yet: faint, and clicks pass through */
+#pop.show.waiting { opacity: 0.28; pointer-events: none; }

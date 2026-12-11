@@ -326,6 +326,7 @@
   function preloadAfter(index) {
     const nextStep = STEPS[index + 1];
     if (!nextStep || nextStep.kind === 'slide') return;
+    if (nextStep.manual && !framePath()) return goto('/');
     const first = (nextStep.actions || [])[0];
     if (first && first.goto) goto(first.goto);
   }
@@ -350,6 +351,7 @@
     syncPresenter();
 
     if (step.kind === 'slide') {
+      pop.classList.remove('waiting');
       hidePop();
       loader.classList.remove('on');
       showSlide(step);
@@ -361,19 +363,40 @@
       hideSlides();
       const slow = setTimeout(() => t === token && loader.classList.add('on'), 600);
       await run(step.actions, t);
+      // a manual step only needs the app to be there (e.g. after a deep link); it never resets it
+      if (step.manual && !framePath()) await goto('/');
       if (t !== token) return clearTimeout(slow);
-      const el = step.target ? await waitFor(step.target, 4000) : null;
+      // manual steps: the presenter drives the app, so the bubble waits in the corner and
+      // jumps to its element as soon as that screen is on
+      const el = step.target ? await waitFor(step.target, step.manual ? 800 : 4000) : null;
       clearTimeout(slow);
       loader.classList.remove('on');
       if (t !== token) return;
-      if (el) {
+      if (el && !step.manual) {
         scrollToEl(el, step.scroll);
         await sleep(700);
         if (t !== token) return;
       }
+      pop.classList.toggle('waiting', !el && !!step.target && !!step.manual);
       showPop(step, el);
+      if (!el && step.target && step.manual) follow(step, t);
     }
     if (playing) schedule(step);
+  }
+
+  async function follow(step, t) {
+    const until = Date.now() + 10 * 60 * 1000;
+    while (t === token && Date.now() < until) {
+      const el = find(step.target);
+      if (el) {
+        target = el;
+        pop.classList.remove('waiting');
+        if (!popHidden) spot.classList.add('show');
+        layout();
+        return;
+      }
+      await sleep(250);
+    }
   }
 
   function schedule(step) {
