@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="hu">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>ESG Lens – Pitch</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="/tour/tour.css">
+</head>
+<body class="on-slide">
+  <!-- Same origin is required: the tour reads and drives the page in this frame -->
+  <iframe id="app-frame" src="about:blank" title="ESG Lens prototípus"></iframe>
+
+  <div id="spot" aria-hidden="true"></div>
+
+  <div id="pop" role="dialog" aria-live="polite" aria-labelledby="pop-title">
+    <div id="pop-arrow" class="pop-arrow none"></div>
+    <button id="pop-close" type="button" aria-label="Magyarázat bezárása" title="Bezárás – a Tovább gomb folytatja">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
+    </button>
+    <div id="pop-kicker" class="pop-kicker"></div>
+    <h2 id="pop-title"></h2>
+    <div id="pop-body" class="pop-body"></div>
+  </div>
+
+  <div id="slides" aria-live="polite"></div>
+
+  <div id="loader" aria-hidden="true"><span></span><span></span><span></span></div>
+  <div id="toast" role="status"></div>
+
+  <nav id="dock" aria-label="A bemutató vezérlése">
+    <div class="dock-brand">
+      <span class="mark"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="9" r="5.5"/><path d="M13 13l4 4" stroke-linecap="round"/></svg></span>
+      <span>ESG Lens</span>
+    </div>
+    <div class="dock-buttons">
+      <button id="btn-restart" type="button" aria-label="Elölről" title="Elölről (Home)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <button id="btn-prev" type="button" aria-label="Előző" title="Előző (←)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <button id="btn-play" type="button" aria-label="Automatikus lejátszás" title="Lejátszás / szünet (P)"></button>
+      <button id="btn-next" type="button" class="primary" aria-label="Következő" title="Következő (→)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <span id="counter" class="counter">1 / 1</span>
+      <button id="btn-hide" type="button" aria-label="Magyarázat elrejtése" title="Magyarázat elrejtése (H)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v10H10l-4 4v-4H5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+      </button>
+      <button id="btn-presenter" type="button" aria-label="Előadói nézet" title="Előadói nézet külön ablakban (N)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="13" height="10" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 18h3M9.5 14v4M19 8v9a1 1 0 0 1-1 1h-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+      <button id="btn-full" type="button" aria-label="Teljes képernyő" title="Teljes képernyő (F)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+    <div id="progress"><div id="progress-bar"></div></div>
+  </nav>
+
+  <script src="/tour/steps.js"></script>
+  <script src="/tour/tour.js"></script>
+</body>
+</html>

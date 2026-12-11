@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import type { Answer, Doc, EditEntry, FieldDef, FieldStatus, ReviewItem, Role, Step } from './types'
 import { FIELDS } from './mocks/fields'
 import { QUESTIONS, REVIEW_ITEMS } from './mocks/questions'
+import { sampleDocuments } from './mocks/documents'
 
 export interface AppState {
   step: Step
@@ -91,6 +92,26 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const toast = useCallback((msg: string) => {
     setToast(msg)
     window.setTimeout(() => setToast((t) => (t === msg ? null : t)), 3200)
+  }, [])
+
+  // Hook for the pitch tour (public/tour): lets each tour step put the app into a known state.
+  useEffect(() => {
+    const api = {
+      reset: () => {
+        setS(initial)
+        setInspect(null)
+      },
+      apply: (p: Partial<AppState>) => setS((prev) => ({ ...prev, ...p })),
+      sample: () => setS((prev) => ({ ...prev, companyName: 'Kovászos Kenyér Kft.', docs: sampleDocuments(), processingDone: false })),
+      processed: () =>
+        setS((prev) => ({
+          ...prev,
+          processingDone: true,
+          docs: prev.docs.map((d) => (d.status === 'excluded' || d.status === 'unsupported' ? d : { ...d, status: 'done', failsOnce: false })),
+        })),
+      inspect: (id: string | null) => setInspect(id),
+    }
+    ;(window as unknown as { __ESG_LENS__: typeof api }).__ESG_LENS__ = api
   }, [])
 
   const value = useMemo(
