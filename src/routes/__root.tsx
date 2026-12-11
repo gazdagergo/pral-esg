@@ -17,8 +17,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Hackathon app" },
-      { name: "description", content: "Hackathon prototype" },
+      { title: "ESG-jelentés · ESG report" },
+      {
+        name: "description",
+        content: "ESG-jelentés a számláiból · ESG report from your invoices",
+      },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
@@ -71,12 +74,18 @@ function Layout({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-dvh">
       <header className="border-b">
-        <div className="mx-auto flex max-w-3xl items-center gap-2 px-4">
+        <div className="mx-auto flex max-w-3xl flex-wrap items-center gap-x-2 px-4">
           <Link to="/" className="tap mr-auto inline-flex items-center font-display font-extrabold">
             {t("app.name")}
           </Link>
-          <Link to="/" className={nav} activeProps={{ className: "underline" }}>
-            {t("nav.demo")}
+          <Link to="/feltoltes" className={nav} activeProps={{ className: "underline" }}>
+            {t("nav.feltoltes")}
+          </Link>
+          <Link to="/pult" className={nav} activeProps={{ className: "underline" }}>
+            {t("nav.ellenorzes")}
+          </Link>
+          <Link to="/jelentes" className={nav} activeProps={{ className: "underline" }}>
+            {t("nav.jelentes")}
           </Link>
           <Link to="/about" className={nav} activeProps={{ className: "underline" }}>
             {t("nav.about")}
@@ -91,6 +100,9 @@ function Layout({ children }: { children: ReactNode }) {
         </div>
       </header>
       <main className="mx-auto max-w-3xl px-4 pb-16">{children}</main>
+      <footer className="mx-auto max-w-3xl border-t px-4 py-6 text-sm text-muted-foreground">
+        <p>{t("footer.ai")}</p>
+      </footer>
     </div>
   );
 }

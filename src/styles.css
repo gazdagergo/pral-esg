@@ -42,6 +42,9 @@
   --color-ring: var(--ring);
   --color-signal: var(--signal);
   --color-signal-soft: var(--signal-soft);
+  --color-lampa-piros: var(--lampa-piros);
+  --color-lampa-sarga: var(--lampa-sarga);
+  --color-lampa-zold: var(--lampa-zold);
   --color-paper: var(--background);
   --color-ink: var(--foreground);
   --font-sans: "Archivo Variable", ui-sans-serif, system-ui, sans-serif;
@@ -74,8 +77,12 @@
   --border: oklch(0.84 0.02 85);
   --input: oklch(0.78 0.02 85);
   --ring: oklch(0.21 0.015 265);
-  --signal: oklch(0.62 0.19 38);
-  --signal-soft: oklch(0.92 0.05 45);
+  --signal: oklch(0.42 0.09 155);
+  --signal-soft: oklch(0.93 0.035 155);
+  /* Traffic-light colours of the check board: red asks, yellow warns, green is done. */
+  --lampa-piros: oklch(0.56 0.19 27);
+  --lampa-sarga: oklch(0.84 0.16 92);
+  --lampa-zold: oklch(0.6 0.14 150);
 }
 
 .dark {
@@ -98,8 +105,8 @@
   --border: oklch(0.34 0.012 265);
   --input: oklch(0.4 0.012 265);
   --ring: oklch(0.94 0.012 85);
-  --signal: oklch(0.7 0.17 40);
-  --signal-soft: oklch(0.33 0.06 40);
+  --signal: oklch(0.74 0.12 155);
+  --signal-soft: oklch(0.32 0.05 155);
 }
 
 @layer base {
