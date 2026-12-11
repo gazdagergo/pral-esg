@@ -38,3 +38,4 @@ Formátum: `- 18:40 Kérdés? → Választás: … (miért: …)`
 - 19:05 KIUGRO_ERTEK küszöbe? → villany és üzemanyag havi értéke > 2× vagy < 0,5× a többi hónap mediánja (gáz kihagyva, évszakos).
 - 19:05 Üres bemenetnél az E01–E08 0, nem hiányzó → a buildReport-teszt elvárását igazítottam; a pontosságot az 5. kártya méri.
 - 19:05 Távhő formátuma kitalált (egyik mintában sincs), és a 04-es cégnél MJ-os gáz + GJ-os távhő várható → az 5. kártya teszt-szövegekkel felkészít rá.
+- 19:10 Javaslatok oldalon három tétel kiemelése? → csak a legnagyobb kap kiemelést (egy kiemelés oldalanként).
