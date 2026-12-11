@@ -1,4 +1,4 @@
-import type { OcrItem } from "./logic";
+import type { OcrPage } from "./logic";
 
 export type AiStatus = { ai: boolean; model: string; provider: string; local: boolean };
 
@@ -34,7 +34,7 @@ async function toDataUrl(url: string, max = 1600): Promise<string> {
 }
 
 /** Sends the image to the server's /api/ai/ocr. Returns null when AI is off or nothing was read. */
-export async function readImage(imageUrl: string): Promise<OcrItem[] | null> {
+export async function readImage(imageUrl: string): Promise<OcrPage | null> {
   try {
     const image = await toDataUrl(imageUrl);
     const res = await fetch("/api/ai/ocr", {
@@ -43,7 +43,7 @@ export async function readImage(imageUrl: string): Promise<OcrItem[] | null> {
       body: JSON.stringify({ image }),
     });
     if (!res.ok) return null;
-    return (await res.json()) as OcrItem[] | null;
+    return (await res.json()) as OcrPage | null;
   } catch {
     return null;
   }

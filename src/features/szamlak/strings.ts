@@ -113,6 +113,8 @@ const hu = {
     "mérőállás-különbség {diff} m³ × átlagos hőérték {heat} MJ/m³ / 3,6 = {qty} kWh",
   "src.fuel": "{n} {product} tétel: {liters} liter",
   "src.scan": "begépelt érték a képről: {qty} {unit}",
+  "src.scan.ocr":
+    "MI olvasta a képről, {ok}/{n} sor ellenőrizve, a felhasználó jóváhagyta: {qty} {unit}",
   "src.gap": "begépelt érték a hiányzó időszakra: {qty} {unit}",
   "src.solar": "napelem-kimutatás, {rows} havi sor, helyben felhasznált: {kwh} kWh",
   "src.pb": "{what}: {kg} kg",
@@ -229,6 +231,8 @@ const en: Record<keyof typeof hu, string> = {
     "meter difference {diff} m³ × average heat value {heat} MJ/m³ / 3.6 = {qty} kWh",
   "src.fuel": "{n} {product} items: {liters} litres",
   "src.scan": "typed from the image: {qty} {unit}",
+  "src.scan.ocr":
+    "Read from the image by AI, {ok}/{n} lines checked, approved by the user: {qty} {unit}",
   "src.gap": "typed for the missing period: {qty} {unit}",
   "src.solar": "solar sheet, {rows} monthly rows, used on site: {kwh} kWh",
   "src.pb": "{what}: {kg} kg",

@@ -28,6 +28,7 @@ import {
   type RawDoc,
   type UtilityKind,
 } from "./parse";
+import { ocrGroup, ocrNote } from "../ocr/store";
 import { fmt, tr, type SzKey, type SzLang } from "./strings";
 
 const T = tenyezok.tenyezok;
@@ -497,9 +498,17 @@ function fuelSeries(files: InputFile[], ctx: Ctx, fields: FieldId[]) {
       else {
         liters.gazolaj += a;
         if (mo) monthly[mo.m] = (monthly[mo.m] ?? 0) + a;
+        const note = ocrNote(f.path, a);
         sources.gazolaj.push({
           file: f.path,
-          where: ctx.t("src.scan", { qty: fmt(ctx.lang, a, 2), unit: "l" }),
+          where: note
+            ? ctx.t("src.scan.ocr", {
+                ok: note.checked,
+                n: note.total,
+                qty: fmt(ctx.lang, a, 2),
+                unit: "l",
+              })
+            : ctx.t("src.scan", { qty: fmt(ctx.lang, a, 2), unit: "l" }),
         });
       }
       // The scanned statement can hold petrol lines too (other fleet cars). The diesel question
@@ -520,10 +529,20 @@ function fuelSeries(files: InputFile[], ctx: Ctx, fields: FieldId[]) {
         else {
           liters.benzin += b;
           if (mo) monthly[mo.m] = (monthly[mo.m] ?? 0) + b;
+          const note = ocrGroup(group);
+          const fromOcr = note !== null && Math.abs(note.petrol - b) < 0.005;
           if (b > 0)
             sources.benzin.push({
               file: f.path,
-              where: ctx.t("src.scan", { qty: fmt(ctx.lang, b, 2), unit: "l" }),
+              where:
+                fromOcr && note
+                  ? ctx.t("src.scan.ocr", {
+                      ok: note.checked,
+                      n: note.total,
+                      qty: fmt(ctx.lang, b, 2),
+                      unit: "l",
+                    })
+                  : ctx.t("src.scan", { qty: fmt(ctx.lang, b, 2), unit: "l" }),
             });
         }
       }
