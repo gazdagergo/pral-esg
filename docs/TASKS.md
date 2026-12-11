@@ -4,4 +4,15 @@ A Tervező írja át a `docs/PLAN.md`-vel együtt. Jelek: `[ ]` még nincs elkez
 háttérügynök dolgozik rajta, `[x]` kész (összefésülve), `[-]` kivágva (ok a `PARKOLO.md`-ben).
 A vezető munkamenet frissíti, mindig egy commitban a munkával.
 
-- [ ] Terv (hk-tervezo) → docs/PLAN.md és ez a lista
+- [x] Terv (hk-tervezo) → docs/PLAN.md és ez a lista
+- [~] 0. kártya – váz: takarítás, csomagok (unpdf, read-excel-file), közös típusok + adatok + convert.ts, dump-szkript, stubok, 3 üres oldal, menü, MI-felirat, főoldal, színek (hk-epito, haiku)
+- [ ] 1. kártya – Számlák: E01–E11, G01–G04, V01 + számla-anomáliák (src/features/szamlak)
+- [ ] 2. kártya – Táblázatok és tulajdonosi kérdések: T, H, M, S, J, C, P + anomáliák (src/features/tablazatok)
+- [ ] 3. kártya – Lámpa-pult /pult: kérdések, figyelmeztetések, értékek „Honnan?”-nal
+- [ ] 4. kártya – Feltöltés, folyamat, kimenetek: /feltoltes, buildReport, beadandó JSON, /jelentes (PDF + kérdőív)
+- [ ] 5. kártya – Pontosság-vadász: 01–03 teljes futás a referenciára, 54/54 (kötelező)
+- [ ] 6. kártya – Telepítés: Dockerfile, docker-compose.yml, README, .env.example, LICENSE (kötelező)
+- [ ] 7. kártya – Cserélhető modell (src/ai/server.ts) + képolvasás /api/ai/ocr (kötelező a modellcsere)
+- [ ] 8. kártya – Fejlesztési javaslatok /javaslatok (tartalék)
+- [ ] Feature freeze 20:45 után: hk-ux + hk-demo
+- [ ] Élesítés (hk-kiado)
