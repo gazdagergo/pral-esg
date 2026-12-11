@@ -284,9 +284,11 @@
       spot.classList.remove('show');
     }
     if (!side) {
-      // nothing to point at (or no room): bottom right, above the controls
+      // nothing to point at (or no room): bottom right, above the controls. A manual step still
+      // waiting for its screen goes top right instead, so it never hides the app's own
+      // "next" button (bottom right) that the presenter has to click.
       x = vw - pw - 28;
-      y = vh - DOCK - ph - 8;
+      y = pop.classList.contains('waiting') ? 120 : vh - DOCK - ph - 8;
       popArrow.className = 'pop-arrow none';
     }
     pop.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
