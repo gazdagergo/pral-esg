@@ -307,10 +307,16 @@ const HU_MONTHS = [
   "december",
 ];
 
+export type SolarMonth = { label: string; made: number; fed: number };
+
 /** Solar sheet: the "locally used" column in kWh, per month row. Null if no such table. */
-export function parseSolar(
-  sheets: Record<string, unknown[][]>,
-): { kwh: number; rows: number; usedFallback: boolean } | null {
+export function parseSolar(sheets: Record<string, unknown[][]>): {
+  kwh: number;
+  rows: number;
+  usedFallback: boolean;
+  /** Per month: produced and fed-into-grid kWh (NaN-free; only rows where both are numbers). */
+  months: SolarMonth[];
+} | null {
   for (const rows of Object.values(sheets)) {
     const headerIdx = rows.findIndex((r) =>
       r.some((c) =>
@@ -327,6 +333,7 @@ export function parseSolar(
     if (used < 0 && (made < 0 || fed < 0)) continue;
     let kwh = 0;
     let count = 0;
+    const months: SolarMonth[] = [];
     for (const r of rows.slice(headerIdx + 1)) {
       const label = String(r[0] ?? "").toLowerCase();
       if (!HU_MONTHS.some((mo) => label.includes(mo)) && !/^\d{1,2}$/.test(label.trim())) continue;
@@ -341,8 +348,11 @@ export function parseSolar(
         kwh += v;
         count++;
       }
+      if (made >= 0 && fed >= 0 && num(made) > 0 && Number.isFinite(num(fed))) {
+        months.push({ label: String(r[0] ?? "").trim(), made: num(made), fed: num(fed) });
+      }
     }
-    return { kwh, rows: count, usedFallback: used < 0 };
+    return { kwh, rows: count, usedFallback: used < 0, months };
   }
   return null;
 }

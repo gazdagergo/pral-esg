@@ -38,6 +38,7 @@ const Y1 = dayNum(YEAR, 12, 31);
 
 const qid = {
   scan: (file: string) => `szamlak.scan.${file}`,
+  scanBenzin: (group: string) => `szamlak.scanbenzin.${group}`,
   gap: (kind: string, start: string) => `szamlak.hianyzo.${kind}.${start}`,
   zold: "szamlak.zold_aram",
   arbevetel: "szamlak.arbevetel",
@@ -153,13 +154,24 @@ function utilitySeries(
 
   // Scanned documents (images, or a PDF without text layer): ask for the number.
   const scans: Array<
-    { file: InputFile; start: number; end: number } | { file: InputFile; start: null; end: null }
+    | { file: InputFile; start: number; end: number; unreadable?: boolean }
+    | { file: InputFile; start: null; end: null; unreadable?: boolean }
   > = [];
   for (const f of own) {
     const hasText = !f.isImage && (f.text ?? "").trim().length > 0;
     if (hasText) {
       const d = parseUtility(f);
-      if (d) docs.push(d);
+      // A text we cannot read a quantity from (unknown layout): never a silent 0, ask for it.
+      if (d && !d.isCorrection && d.qty === null) {
+        const mo = monthFromName(f.name);
+        const start = d.period?.start ?? (mo ? monthStart(mo.m) : null);
+        const end = d.period?.end ?? (mo ? monthEnd(mo.m) : null);
+        scans.push(
+          start !== null && end !== null
+            ? { file: f, start, end, unreadable: true }
+            : { file: f, start: null, end: null, unreadable: true },
+        );
+      } else if (d) docs.push(d);
       continue;
     }
     if (!f.isImage && f.text === undefined) continue; // unreadable, nothing to say about it
@@ -253,17 +265,20 @@ function utilitySeries(
         : "q.scan.generic";
     ctx.questions.push({
       id,
-      text: ctx.t(key, { file: scanLabel(ctx, s.file.name) }),
+      text: s.unreadable
+        ? ctx.t("q.unreadable", { file: s.file.name, unit })
+        : ctx.t(key, { file: scanLabel(ctx, s.file.name) }),
       type: "szam",
       fields,
-      imageFile: s.file.path,
+      ...(s.unreadable ? {} : { imageFile: s.file.path }),
     });
-    ctx.anomalies.push({
-      code: "SZKENNELT_DOKUMENTUM",
-      message: ctx.t("an.szkennelt", { file: s.file.name }),
-      file: s.file.path,
-      fields,
-    });
+    if (!s.unreadable)
+      ctx.anomalies.push({
+        code: "SZKENNELT_DOKUMENTUM",
+        message: ctx.t("an.szkennelt", { file: s.file.name }),
+        file: s.file.path,
+        fields,
+      });
     const a = numAnswer(ctx, id);
     if (a === null) {
       pending = true;
@@ -454,6 +469,7 @@ function fuelSeries(files: InputFile[], ctx: Ctx, fields: FieldId[]) {
   let pending = false;
   const covered = new Set<number>();
   const monthly: Record<number, number> = {}; // litres of fuel per month, for the outlier check
+  const petrolAsked = new Set<string>(); // one petrol question per scanned statement
 
   for (const f of own) {
     const hasText = !f.isImage && (f.text ?? "").trim().length > 0;
@@ -485,6 +501,31 @@ function fuelSeries(files: InputFile[], ctx: Ctx, fields: FieldId[]) {
           file: f.path,
           where: ctx.t("src.scan", { qty: fmt(ctx.lang, a, 2), unit: "l" }),
         });
+      }
+      // The scanned statement can hold petrol lines too (other fleet cars). The diesel question
+      // reads diesel only, so petrol gets its own number, asked once per statement.
+      const group = mo ? `m${mo.m}` : f.path;
+      if (!petrolAsked.has(group)) {
+        petrolAsked.add(group);
+        const pid = qid.scanBenzin(group);
+        ctx.questions.push({
+          id: pid,
+          text: ctx.t("q.scan.benzin", { range: mo ? rangeText(ctx, mo.m, mo.m) : f.name }),
+          type: "szam",
+          fields,
+          hint: ctx.t("q.scan.benzin.hint"),
+        });
+        const b = numAnswer(ctx, pid);
+        if (b === null) pending = true;
+        else {
+          liters.benzin += b;
+          if (mo) monthly[mo.m] = (monthly[mo.m] ?? 0) + b;
+          if (b > 0)
+            sources.benzin.push({
+              file: f.path,
+              where: ctx.t("src.scan", { qty: fmt(ctx.lang, b, 2), unit: "l" }),
+            });
+        }
       }
       continue;
     }
@@ -724,6 +765,27 @@ export function szamol(files: InputFile[], answers: Answers, lang: SzLang = "hu"
         },
       ]
     : [{ file: "-", where: t("src.none") }];
+  // Solar outlier: a month whose grid feed-in share is far from the other months (seasons
+  // cancel out in the share, unlike in the kWh).
+  const shares = (solar?.months ?? []).map((m) => ({ ...m, share: m.fed / m.made }));
+  if (shares.length >= 6)
+    for (const m of shares) {
+      const med = median(shares.filter((x) => x !== m).map((x) => x.share));
+      if (med <= 0) continue;
+      const high = m.share > med * 2;
+      if (!high && m.share >= med * 0.5) continue;
+      ctx.anomalies.push({
+        code: "KIUGRO_ERTEK",
+        message: t("an.kiugro.solar", {
+          month: m.label,
+          dir: t(high ? "an.kiugro.high" : "an.kiugro.low"),
+          share: fmt(lang, m.share * 100, 0),
+          median: fmt(lang, med * 100, 0),
+        }),
+        file: solarFile!.path,
+        fields: ["E02"],
+      });
+    }
   if (solar?.usedFallback)
     ctx.anomalies.push({
       code: "HIANYZO_SZAMLA",
