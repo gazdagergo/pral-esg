@@ -5,12 +5,14 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "tsc -b && vite build && vite build -c server/vite.config.ts",
     "lint": "oxlint",
     "test": "vitest run",
     "preview": "vite preview",
     "desktop": "node desktop/launch.cjs",
-    "desktop:build": "npm run build && electron-builder --win portable"
+    "desktop:build": "npm run build && electron-builder --win portable",
+    "start": "node dist-server/index.js",
+    "build:server": "vite build -c server/vite.config.ts"
   },
   "dependencies": {
     "clsx": "^2.1.1",
@@ -45,6 +47,7 @@
     },
     "files": [
       "dist/**",
+      "dist-server/**",
       "desktop/**",
       "package.json"
     ],
@@ -53,6 +56,7 @@
     },
     "portable": {
       "artifactName": "ESG-Lens-${version}.exe"
-    }
+    },
+    "asar": false
   }
 }

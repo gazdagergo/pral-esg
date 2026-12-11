@@ -4,7 +4,7 @@ const { spawnSync } = require("node:child_process");
 const fs = require("node:fs");
 const path = require("node:path");
 const root = path.join(__dirname, "..");
-if (!fs.existsSync(path.join(root, "dist", "index.html"))) {
+if (!fs.existsSync(path.join(root, "dist", "index.html")) || !fs.existsSync(path.join(root, "dist-server", "index.js"))) {
   spawnSync("npm", ["run", "build"], { stdio: "inherit", cwd: root, shell: true });
 }
 const electron = require("electron");
