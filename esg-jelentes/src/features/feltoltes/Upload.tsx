@@ -5,6 +5,7 @@ import { readLocal, writeLocal } from "@/lib/store";
 import mezok from "../shared/data/mezok.json";
 import { KEY_ANSWERS, KEY_CEG, KEY_INPUTS, KEY_OVERRIDES, type InputFile } from "../shared/types";
 import { KEY_OCR } from "../ocr/store";
+import type { ReadFile } from "../shared/convert";
 import { companyOf } from "../folyamat";
 import { filesFromDrop, filesFromInput, type PickedFile } from "./dnd";
 import { getAiStatus, type AiStatus } from "../ocr/client";
@@ -12,14 +13,18 @@ import { readWithAi } from "./ai";
 import {
   PICKABLE,
   cegFromFolder,
+  fileState,
+  fixOf,
+  isFailed,
   isSupported,
   needsAi,
+  needsScanAi,
   stripRoot,
   summarize,
   unknownFiles,
   withKind,
 } from "./logic";
-import { makeThumb, setPreviews } from "./previews";
+import { makeThumb, renderScanPage, setPreviews } from "./previews";
 import { useS } from "./strings";
 
 type Done = { files: InputFile[]; ceg: string };
@@ -40,7 +45,7 @@ export function Upload() {
     void getAiStatus().then((st) => setAi(st?.ai ? st : null));
   }, []);
   const aiTargets = useMemo(
-    () => (done ? done.files.filter(needsAi).map((f) => f.path) : []),
+    () => (done ? done.files.filter((f) => needsAi(f) || needsScanAi(f)).map((f) => f.path) : []),
     [done],
   );
 
@@ -55,7 +60,10 @@ export function Upload() {
     if (!done) return;
     setAiPhase("busy");
     const files = await readWithAi(done.files, aiTargets);
-    const ok = aiTargets.filter((p) => !needsAi(files.find((f) => f.path === p)!)).length;
+    const ok = aiTargets.filter((p) => {
+      const f = files.find((x) => x.path === p)!;
+      return !needsAi(f) && !needsScanAi(f);
+    }).length;
     writeLocal(KEY_INPUTS, files);
     setAiRead({ ok, total: aiTargets.length });
     setDone({ ...done, files });
@@ -74,24 +82,29 @@ export function Upload() {
     }
     const { toInputFile } = await import("../shared/convert");
     const files: InputFile[] = [];
+    // Pictures for the question cards and the model: images as they are, scanned PDFs rendered.
+    const pics: { path: string; file: File }[] = [];
     setProgress({ done: 0, total: usable.length });
     for (const p of usable) {
-      const file: InputFile & { preview?: string } = await toInputFile(
+      const file: ReadFile & { preview?: string } = await toInputFile(
         p.inner,
         new Uint8Array(await p.file.arrayBuffer()),
       );
-      // Small thumbnail for the check page (not the image bytes).
-      if (file.isImage) {
-        const thumb = await makeThumb(p.file);
+      let pic: File | undefined = file.isImage ? p.file : undefined;
+      if (file.read === "scan") {
+        pic = await renderScanPage(new Uint8Array(await p.file.arrayBuffer()), p.file.name);
+      }
+      if (pic) {
+        pics.push({ path: p.inner, file: pic });
+        // Small thumbnail for the check page (not the image bytes).
+        const thumb = await makeThumb(pic);
         if (thumb) file.preview = thumb;
       }
       files.push(file);
       setProgress({ done: files.length, total: usable.length });
     }
     setProgress(null);
-    setPreviews(
-      usable.filter((_, i) => files[i]?.isImage).map((p) => ({ path: p.inner, file: p.file })),
-    );
+    setPreviews(pics);
 
     const ceg = cegFromFolder(usable[0]?.root ?? "") || companyOf(files).ceg;
     // A new folder starts a new session: old answers and corrections belong to the old one.
@@ -196,6 +209,44 @@ export function Upload() {
               </li>
             )}
           </ul>
+
+          {summary.failed > 0 && (
+            <div className="mt-6 max-w-xl border-l-4 border-lampa-sarga pl-3">
+              <h3 className="font-bold">{s("failedTitle", { n: summary.failed })}</h3>
+              <p className="text-sm text-muted-foreground">{s("failedHint")}</p>
+              <ul className="mt-2 space-y-2">
+                {done.files.filter(isFailed).map((f) => (
+                  <li key={f.path} className="text-sm">
+                    <span className="num break-all font-medium">{f.path}</span>
+                    <span className="block text-muted-foreground">{s(`fix.${fixOf(f)}`)}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          <details className="mt-6 max-w-xl border-t">
+            <summary className="min-h-11 cursor-pointer py-3 font-semibold">
+              {s("allFiles", { n: done.files.length })}
+            </summary>
+            <ul className="divide-y border-y">
+              {done.files.map((f) => {
+                const st = fileState(f);
+                const label =
+                  st === "scan" && (f as ReadFile).read === "scan"
+                    ? "state.scanPdf"
+                    : `state.${st}`;
+                return (
+                  <li key={f.path} className="flex flex-wrap justify-between gap-x-4 py-2 text-sm">
+                    <span className="num min-w-0 break-all">{f.path}</span>
+                    <span className={st === "ok" ? "text-muted-foreground" : "font-medium"}>
+                      {s(label as "state.ok")}
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+          </details>
 
           {unknownFiles(done.files).length > 0 && (
             <div className="mt-6 max-w-xl">

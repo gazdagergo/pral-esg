@@ -87,39 +87,127 @@ export function kindFromWords(path: string): DocKind {
   return "ismeretlen";
 }
 
-const extOf = (name: string) => name.split(".").pop()?.toLowerCase() ?? "";
+export const extOf = (name: string) => name.split(".").pop()?.toLowerCase() ?? "";
+
+/**
+ * How a file went through the reader (kept next to the InputFile in storage, never lost silently):
+ * ok = read; scan = a PDF with no text layer (rendered to an image for the person / the model);
+ * unsupported = a format we cannot open; broken = a supported format that would not open.
+ */
+export type ReadStatus = "ok" | "scan" | "unsupported" | "broken";
+export type ReadFile = InputFile & { read?: ReadStatus };
+
+export const IMAGE_EXTS = ["jpg", "jpeg", "png", "webp", "gif", "bmp"];
+const SHEET_EXTS = ["xlsx", "xlsm"];
+const TEXT_EXTS = ["txt", "md"];
+/** Files the system or an editor leaves behind: the only ones skipped without a word. */
+export const isJunk = (path: string) => {
+  const name = (path.split("/").pop() ?? path).toLowerCase();
+  return (
+    name.startsWith(".") ||
+    name.startsWith("~$") ||
+    name === "thumbs.db" ||
+    name === "desktop.ini" ||
+    name.endsWith(".tmp")
+  );
+};
+
+/** Bytes to text: UTF-8, or Windows-1250 when the bytes are not valid UTF-8 (old Hungarian CSVs). */
+export function decodeText(bytes: Uint8Array): string {
+  const utf8 = new TextDecoder("utf-8").decode(bytes).replace(/^\uFEFF/, "");
+  if (!utf8.includes("\uFFFD")) return utf8;
+  try {
+    return new TextDecoder("windows-1250").decode(bytes);
+  } catch {
+    return utf8;
+  }
+}
+
+const cellOf = (raw: string, delim: string): unknown => {
+  const v = raw.trim();
+  if (v === "") return null;
+  if (/^-?(0|[1-9]\d*|[1-9]\d{0,2}( \d{3})+)(,\d+)?$/.test(v))
+    return Number(v.replace(/ /g, "").replace(",", "."));
+  if (delim !== "," && /^-?(0|[1-9]\d*)\.\d+$/.test(v)) return Number(v);
+  return v;
+};
+
+/** CSV/TSV text -> rows. Delimiter (; , tab) is guessed from the first line; Hungarian decimals. */
+export function parseDelimited(text: string): unknown[][] {
+  const first = text.split(/\r?\n/, 1)[0] ?? "";
+  const count = (c: string) => first.split(c).length - 1;
+  const delim = [";", "\t", ","].reduce((best, c) => (count(c) > count(best) ? c : best), ";");
+  const rows: string[][] = [];
+  let row: string[] = [];
+  let cell = "";
+  let quoted = false;
+  const endRow = () => {
+    row.push(cell);
+    cell = "";
+    if (row.some((c) => c.trim() !== "")) rows.push(row);
+    row = [];
+  };
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i]!;
+    if (quoted) {
+      if (ch === '"' && text[i + 1] === '"') {
+        cell += '"';
+        i++;
+      } else if (ch === '"') quoted = false;
+      else cell += ch;
+    } else if (ch === '"') quoted = true;
+    else if (ch === delim) {
+      row.push(cell);
+      cell = "";
+    } else if (ch === "\n") endRow();
+    else if (ch !== "\r") cell += ch;
+  }
+  endRow();
+  return rows.map((r) => r.map((c) => cellOf(c, delim)));
+}
 
 /**
  * `path` is the path inside the uploaded folder (e.g. `szamlak/foldgaz/2025-01_foldgaz_szamla.pdf`).
- * A file that cannot be parsed keeps its kind and gets no text/sheets: the cards then raise an
- * anomaly instead of crashing.
+ * A file that cannot be parsed keeps its kind, gets no text/sheets and a `read` status: nothing is
+ * dropped silently, the board shows it instead.
  */
-export async function toInputFile(path: string, bytes: Uint8Array): Promise<InputFile> {
+export async function toInputFile(path: string, bytes: Uint8Array): Promise<ReadFile> {
   const name = path.replaceAll("\\", "/").split("/").pop() ?? path;
   const ext = extOf(name);
-  const file: InputFile = {
+  const file: ReadFile = {
     path,
     name,
     kind: kindFromPath(path),
-    isImage: ["jpg", "jpeg", "png"].includes(ext),
+    isImage: IMAGE_EXTS.includes(ext),
+    read: "ok",
   };
 
   try {
     if (ext === "pdf") {
       const { text } = await extractText(bytes, { mergePages: true });
       file.text = text;
-    } else if (ext === "xlsx") {
+      if (!text.trim()) file.read = "scan";
+    } else if (SHEET_EXTS.includes(ext)) {
       const sheets = await readXlsxFile(new Blob([bytes as BlobPart]));
       file.sheets = Object.fromEntries(sheets.map((s) => [s.sheet, s.data as unknown[][]]));
     } else if (ext === "json") {
       file.json = JSON.parse(new TextDecoder().decode(bytes));
+    } else if (ext === "csv") {
+      const text = decodeText(bytes);
+      file.sheets = { csv: parseDelimited(text) };
+      if (kindFromContent({ sheets: file.sheets }) === "ismeretlen") file.text = text;
+    } else if (TEXT_EXTS.includes(ext)) {
+      file.text = decodeText(bytes);
+    } else if (!file.isImage) {
+      file.read = "unsupported";
     }
   } catch {
     // Unreadable file: left without content, see the doc comment above.
+    file.read = "broken";
   }
   // The path told nothing: look inside (a renamed folder, mixed files in one folder).
   if (file.kind === "ismeretlen" && !file.isImage) file.kind = kindFromContent(file);
-  if (file.kind === "ismeretlen" && (file.isImage || ext === "pdf"))
+  if (file.kind === "ismeretlen" && (file.isImage || ext === "pdf" || file.read === "unsupported"))
     file.kind = kindFromWords(path);
   return file;
 }

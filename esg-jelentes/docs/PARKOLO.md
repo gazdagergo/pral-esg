@@ -54,3 +54,8 @@ Formátum: `- 18:40 Kérdés? → Választás: … (miért: …)`
 - 20:20 Nem kötelező kérdések (tulajdonos.* és szövegesek) → összecsukott „Ha van kedve, írjon még…” rész, nem blokkol (nem adnak a 54 mezőből).
 - 20:20 HIANYZO_SZAMLA szintje → mindig „Nézze meg” (a pótolhatóság nem dönthető el egyszerűen).
 - 20:20 Igen/Nem kapcsolók → 44 px magasra emelve.
+- 20:00 pral-esg: Zsombor kérésére csak az esg-jelentes ágra töltünk; a mainből kivéve (a main fája = Gergő utolsó commitja).
+- 20:25 13. kártya: a szokatlan Excel Haikus oszlopkeresése kimaradt (időkeret) → ilyenkor figyelmeztetés, mely mezők maradtak üresen.
+- 20:25 Szkennelt PDF → csak az első oldal megy képként (a lista jelzi).
+- 20:25 .md fájlok → szövegként olvassuk, kivéve a tulajdonosi_valaszok*-t (azt soha).
+- 20:25 Megnyithatatlan fájl → figyelmeztetés a pulton, nem blokkol.

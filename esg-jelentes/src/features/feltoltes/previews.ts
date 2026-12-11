@@ -32,3 +32,24 @@ export async function makeThumb(file: File, max = 160): Promise<string | undefin
     return undefined;
   }
 }
+
+/**
+ * A PDF without a text layer is a scan: its first page becomes a picture, so the question card and
+ * the model can use it like a JPG. Browser only; undefined when the page cannot be drawn.
+ * (Only the first page: a longer scan says so on the board.)
+ */
+export async function renderScanPage(bytes: Uint8Array, name: string): Promise<File | undefined> {
+  try {
+    const { renderPageAsImage } = await import("unpdf");
+    const jpeg = await renderPageAsImage(bytes.slice(), 1, {
+      scale: 1.6,
+      format: "jpeg",
+      quality: 0.85,
+    });
+    return new File([jpeg as BlobPart], name.replace(/\.pdf$/i, "") + ".jpg", {
+      type: "image/jpeg",
+    });
+  } catch {
+    return undefined;
+  }
+}

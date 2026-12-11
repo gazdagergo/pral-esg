@@ -116,6 +116,9 @@ const hu = {
   "src.ai": "MI olvasta a számla szövegéből: {qty} {unit}. Ellenőrizze a számlán!",
   "an.ai":
     "A(z) {file} számla elrendezését nem ismertük, a mennyiséget a modell olvasta ki a szövegből. Nézze meg a számlán, és hagyja jóvá.",
+  "src.ai.img": "MI olvasta a képről: {qty} {unit}. Ellenőrizze a számlán!",
+  "an.ai.img":
+    "A(z) {file} szkennelt számla mennyiségét a modell olvasta ki a képről. Nézze meg a számlán, és hagyja jóvá.",
   "src.scan.ocr":
     "MI olvasta a képről, {ok}/{n} sor ellenőrizve, a felhasználó jóváhagyta: {qty} {unit}",
   "src.gap": "begépelt érték a hiányzó időszakra: {qty} {unit}",
@@ -237,6 +240,10 @@ const en: Record<keyof typeof hu, string> = {
     "Read by the AI model from the invoice text: {qty} {unit}. Please check it on the invoice.",
   "an.ai":
     "We did not know the layout of {file}; the quantity was read from its text by the model. Check it on the invoice and approve it.",
+  "src.ai.img":
+    "Read by the AI model from the image: {qty} {unit}. Please check it on the invoice.",
+  "an.ai.img":
+    "The quantity of the scanned invoice {file} was read from the image by the model. Check it on the invoice and approve it.",
   "src.scan.ocr":
     "Read from the image by AI, {ok}/{n} lines checked, approved by the user: {qty} {unit}",
   "src.gap": "typed for the missing period: {qty} {unit}",

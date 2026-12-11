@@ -18,5 +18,6 @@ A vezető munkamenet frissíti, mindig egy commitban a munkával.
 - [x] 10. kártya – Bármilyen cég dokumentumaival: fajta tartalomból, címke-változatok, MI-tartalék a számlaszövegre, Excel fejléc-keresés (Zsombor kérése)
 - [x] 11. kártya – A tulajdonosi kérdéssor teljesen (vízstressz, LAIR, tanúsítványok, tervek, járműmagyarázat) + kérdőív kitöltése a jelentésben (Zsombor kérése)
 - [x] 12. kártya – Egyszerű pult: csoportos, kétszintű figyelmeztetések, tömör kérdések, összefoglaló kivonat a jelentés tetején (Zsombor kérése)
+- [x] 13. kártya – Minden fájl: CSV/TXT/más képek, szkennelt PDF, általános képolvasás, szokatlan Excel MI-vel, különben figyelmeztetés (Zsombor kérése)
 - [ ] Feature freeze 20:45 után: hk-ux + hk-demo
 - [ ] Élesítés (hk-kiado)
