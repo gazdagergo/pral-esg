@@ -121,7 +121,7 @@ function CompanyFacts() {
           {info.szekhely && (<><dt className="text-muted">Székhely</dt><dd>{info.szekhely}</dd></>)}
           {info.teaor && (<><dt className="text-muted">Fő tevékenység</dt><dd>{info.teaor}</dd></>)}
           <dt className="text-muted">Tárgyidőszak</dt>
-          <dd>2025. január 1. – december 31. Az évet átlépő számláknál csak a 2025-re eső napokat számoljuk.</dd>
+          <dd>2025</dd>
         </dl>
       </div>
     </section>
@@ -159,8 +159,8 @@ export function Documents() {
       title={done ? 'A papírokat elolvastuk' : 'Töltse fel a 2025-ös papírokat'}
       lede={
         done
-          ? 'Nézze meg, mit találtunk. Ha valami hiányzik, húzza be azt is, vagy lépjen tovább a kérdésekre.'
-          : 'Húzza ide az egész mappát: számlák (PDF, beszkennelt kép is), bér- és hulladék-nyilvántartások (Excel). A tartalmuk alapján ismerjük fel őket.'
+          ? undefined
+          : 'Számlák, nyilvántartások, beszkennelt képek: az egész mappa egyben.'
       }
     >
       <div
@@ -182,7 +182,7 @@ export function Documents() {
       >
         <div className="flex flex-col gap-1">
           <span className="text-[17px] font-semibold">Húzza ide a mappát vagy a fájlokat</span>
-          <span className="text-[14px] text-muted">PDF, Excel, CSV, JPG/PNG, JSON</span>
+          <span className="text-[14px] text-muted">PDF, Excel, kép</span>
         </div>
         <div className="flex flex-wrap justify-center gap-2">
           <Button variant={s.docs.length ? 'secondary' : 'primary'} onClick={() => folder.current?.click()}>
@@ -193,7 +193,7 @@ export function Documents() {
           </Button>
         </div>
         <span className="flex items-center gap-1.5 text-[13px] text-env-ink">
-          <ShieldCheck className="size-4" /> A fájlok a gépén maradnak: a böngészőben olvassuk őket, semmit nem töltünk fel.
+          <ShieldCheck className="size-4" /> A fájlok a gépén maradnak.
         </span>
         <input ref={input} id="file-input" type="file" multiple hidden onChange={(e) => e.target.files && pick(filesFromInput(e.target.files))} />
         <input ref={folder} id="folder-input" type="file" hidden webkitdirectory="" onChange={(e) => e.target.files && pick(filesFromInput(e.target.files))} />

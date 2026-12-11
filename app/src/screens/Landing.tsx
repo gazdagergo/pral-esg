@@ -1,6 +1,5 @@
 import { ArrowRight } from 'lucide-react'
 import { Button } from '../components/ui'
-import { InstallInfo } from '../components/InstallInfo'
 import { useStore } from '../store'
 
 /** The product in one picture: a line on an invoice, highlighted, becomes a line of the report. */
@@ -42,8 +41,7 @@ export function Landing() {
             ESG-jelentés a számláiból, minden szám mellett a forrásával.
           </h1>
           <p className="max-w-xl text-[18px] leading-relaxed text-muted">
-            Húzza be az év számláit és nyilvántartásait. Kiszámoljuk belőlük azt az ESG-jelentést és beszállítói kérdőívet, amit a partnerei és a bankja kérnek,
-            és megmutatjuk, melyik szám melyik papírból jön.
+            Húzza be az év számláit. Kiszámoljuk belőlük a jelentést és a beszállítói kérdőívet, amit a partnerei kérnek.
           </p>
           <div className="flex flex-wrap items-center gap-4">
             <Button size="lg" onClick={start}>
@@ -57,10 +55,10 @@ export function Landing() {
 
       <ol className="grid gap-px overflow-hidden rounded-md border border-line bg-line sm:grid-cols-4">
         {[
-          ['Papírok', 'Az egész mappa egyben: villany, gáz, víz, üzemanyag, bér, hulladék.'],
-          ['Kérdések', 'Csak arra kérdezünk rá, ami a papírokból nem derül ki.'],
-          ['Átnézés', 'A gyanús tételeket (hiányzó, helyesbítő számla) elöl mutatjuk.'],
-          ['Jelentés', 'PDF-jelentés, kitöltött kérdőív és a kamarai adatfájl.'],
+          ['Papírok', 'Az egész mappa egyben.'],
+          ['Kérdések', 'Ami a papírokból nem derül ki.'],
+          ['Átnézés', 'A gyanús tételek elöl.'],
+          ['Jelentés', 'PDF és kamarai adatfájl.'],
         ].map(([t, d], i) => (
           <li key={t} className="flex flex-col gap-1.5 bg-surface p-5">
             <span className="font-mono text-[13px] text-muted">{i + 1}.</span>
@@ -70,30 +68,7 @@ export function Landing() {
         ))}
       </ol>
 
-      <section className="grid gap-8 border-t border-line pt-10 text-[15px] leading-relaxed sm:grid-cols-3">
-        <div className="flex flex-col gap-2">
-          <h2 className="font-serif text-[19px] font-semibold">Miért kérik ezt öntől?</h2>
-          <p className="text-muted">
-            Az ESG-törvény miatt a nagyvállalatok és a bankok egyre több beszállítójuktól kérnek fenntarthatósági adatokat. A jelentés az EU önkéntes KKV-szabványára (VSME)
-            épül.
-          </p>
-        </div>
-        <div className="flex flex-col gap-2">
-          <h2 className="font-serif text-[19px] font-semibold">Hol vannak a fájljai?</h2>
-          <p className="text-muted">
-            A gépén. A feldolgozás a böngészőben fut; semmit nem töltünk fel, és harmadik félnek nem adunk át adatot. Ha egyszer ez változna, előtte rákérdezünk.
-          </p>
-        </div>
-        <div className="flex flex-col gap-2">
-          <h2 className="font-serif text-[19px] font-semibold">Hogyan számol?</h2>
-          <p className="text-muted">
-            Automatikus segédeszköz: a számokat szabályok olvassák ki a dokumentumokból, és a kamarai módszertan és emissziós tényezők szerint számol, nem egy
-            nyelvi modell „tudásából”. A kimenete nem szakértői tanácsadás; beadás előtt nézze át.
-          </p>
-        </div>
-      </section>
 
-      <InstallInfo />
     </div>
   )
 }

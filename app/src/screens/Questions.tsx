@@ -116,13 +116,13 @@ function QuestionSheet({ q, n }: { q: UiQ; n: number }) {
           {q.optional && <span className="ml-2 text-[14px] font-normal text-muted">(nem kötelező)</span>}
         </h2>
       </div>
-      <div className="flex gap-2.5 rounded-xl bg-bg p-3 text-[14px] leading-relaxed text-muted">
-        <HelpCircle className="mt-0.5 size-4 shrink-0" />
-        <span>
-          <span className="font-medium text-ink">Miért kérdezzük? </span>
-          {q.why}
-        </span>
-      </div>
+      <details className="rounded-xl text-[14px] leading-relaxed text-muted">
+        <summary className="flex cursor-pointer list-none items-center gap-1.5 marker:hidden hover:text-ink">
+          <HelpCircle className="size-4 shrink-0" />
+          <span>Miért kérdezzük?</span>
+        </summary>
+        <p className="mt-1.5 pl-[22px]">{q.why}</p>
+      </details>
       {q.image && <img src={q.image} alt="A beszkennelt oldal" className="max-h-80 self-start rounded-md border border-line" />}
       <div className="flex flex-wrap items-center gap-2">
         {q.kind === 'bool' &&
@@ -141,7 +141,7 @@ function QuestionSheet({ q, n }: { q: UiQ; n: number }) {
       {q.kind === 'number' && q.fuel && q.imageFile && <OcrButton file={q.imageFile} onApprove={(v) => answer(q, v)} />}
       {q.id.startsWith(PETROL_PREFIX) && <PetrolHint q={q} />}
       {q.kind === 'text' && <TextAnswer key={q.id} q={q} />}
-      {unknown && <p className="text-[14px] text-review-ink">Üresen marad a jelentésben, nem írunk be helyette semmit. Később is pótolhatja.</p>}
+      {unknown && <p className="text-[14px] text-review-ink">Üresen marad, később pótolhatja.</p>}
     </li>
   )
 }
@@ -166,7 +166,7 @@ export function Questions() {
   return (
     <Page
       title="Néhány dolog, ami a papírokból nem derül ki"
-      lede="Csak olyat kérdezünk, amit a feltöltött anyagokban nem találtunk. Ha valamit nem tud, válassza a „Nem tudom” gombot: azt később pótolhatja."
+      lede="Ha valamit nem tud, a „Nem tudom” is jó válasz."
     >
       <div className="flex items-center gap-3">
         <div className="h-1 flex-1 overflow-hidden rounded-full bg-line">
@@ -186,7 +186,7 @@ export function Questions() {
       <Footer>
         <Button variant="ghost" onClick={() => go('docs')}>Vissza</Button>
         <div className="flex items-center gap-3">
-          {answered < required.length && <span className="text-[14px] text-muted">{required.length - answered} kérdés még nyitva; később is pótolható.</span>}
+          {answered < required.length && <span className="text-[14px] text-muted">{required.length - answered} még nyitva</span>}
           <Button size="lg" onClick={() => go('review')}>Tovább az átnézéshez</Button>
         </div>
       </Footer>

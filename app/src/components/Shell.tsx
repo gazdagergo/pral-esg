@@ -5,6 +5,7 @@ import { activeReviews, canonicalStep, isUnknownQ, uiQuestions, useStore } from 
 import type { AppState } from '../store'
 import type { Step } from '../types'
 import { AiSettings } from '../ai/AiSettings'
+import { JuryButton, JuryPanel, useJuryPanel } from './JuryPanel'
 
 export const STEPS: { id: Step; label: string }[] = [
   { id: 'docs', label: 'Papírok' },
@@ -80,6 +81,7 @@ function Stepper() {
 
 export function Shell({ children }: { children: ReactNode }) {
   const { s, reset, toastMsg, go } = useStore()
+  const [jury, setJury] = useJuryPanel()
   return (
     <div className="flex min-h-full flex-col">
       <header className="sticky top-0 z-30 border-b border-line bg-bg">
@@ -93,6 +95,7 @@ export function Shell({ children }: { children: ReactNode }) {
             </div>
           )}
           <div className="ml-auto flex items-center gap-1">
+            <JuryButton open={jury} onClick={() => setJury(!jury)} />
             <AiSettings />
             {s.step !== 'landing' && <button
               onClick={() => window.confirm('Minden feltöltött adat és válasz törlődik. Biztosan újrakezdi?') && reset()}
@@ -107,10 +110,10 @@ export function Shell({ children }: { children: ReactNode }) {
         {s.step !== 'landing' && <Stepper />}
       </header>
       <main className="flex-1">{children}</main>
-      <footer className="border-t border-line px-4 py-5 text-center text-[13px] leading-relaxed text-muted">
-        <p>A fájlok a gépén maradnak: a feldolgozás a böngészőben fut, semmit nem küldünk harmadik félnek.</p>
-        <p>Az ESG Lens automatikus segédeszköz. Kimenete nem szakértői (jogi, könyvelői vagy fenntarthatósági) tanácsadás; beadás előtt nézze át.</p>
+      <footer className="border-t border-line px-4 py-4 text-center text-[13px] text-muted">
+        MI-támogatott segédeszköz, nem szakértői tanácsadás · A fájlok a gépén maradnak; MI csak az Ön engedélyével olvas
       </footer>
+      {jury && <JuryPanel onClose={() => setJury(false)} />}
       {toastMsg && (
         <div role="status" className="fade-in fixed bottom-5 left-1/2 z-50 -translate-x-1/2 rounded-lg bg-ink px-4 py-2.5 text-sm text-white shadow-lg">
           {toastMsg}

@@ -98,7 +98,7 @@ function suggestions(s: AppState): { title: string; text: string }[] {
 function Source({ id, interactive }: { id: string; interactive: boolean }) {
   const src = sourceSummary(id)
   return (
-    <span className={clsx('text-[13px] leading-snug', src.kind === 'none' ? 'text-muted' : 'text-blue', interactive && src.kind !== 'none' && 'underline decoration-blue/30 underline-offset-2')}>
+    <span className={clsx('text-[13px] leading-snug [overflow-wrap:anywhere]', src.kind === 'none' ? 'text-muted' : 'text-blue', interactive && src.kind !== 'none' && 'underline decoration-blue/30 underline-offset-2')}>
       {src.label}
       <sup className="ml-0.5 font-mono text-[10px] text-muted no-underline">{NOTE[id]}</sup>
     </span>
@@ -157,8 +157,40 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   )
 }
 
-export function ReportDocument({ interactive = false }: { interactive?: boolean }) {
+/** The four headline numbers, each with its source. Used on top of the report and on the report screen. */
+export function KeyFigures({ interactive = false }: { interactive?: boolean }) {
   const { s, setInspect } = useStore()
+  return (
+  <section data-tour="key-figures" className="avoid-break grid grid-cols-2 border-y border-ink sm:grid-cols-4">
+    {[
+      ['E08', 'Teljes energiafelhasználás'],
+      ['G03', 'Üvegházgáz-kibocsátás (Scope 1+2)'],
+      ['V01', 'Vízfelhasználás'],
+      ['M01', 'Létszám az év végén'],
+    ].map(([id, label], i) => {
+      const f = FIELD_BY_ID[id]
+      const body = (
+        <>
+          <span className="text-[13px] text-muted">{label}</span>
+          <span className="num font-serif text-[30px] leading-none font-semibold">
+            {fmtDisplay(fieldValue(s, id), f)} <span className="font-sans text-[14px] font-normal text-muted">{unitLabel(f)}</span>
+          </span>
+          <Source id={id} interactive={interactive} />
+        </>
+      )
+      const cls = clsx('flex min-w-0 flex-col gap-2 p-4 text-left', i > 0 && 'sm:border-l border-line', i % 2 === 1 && 'border-l border-line', i > 1 && 'border-t border-line sm:border-t-0')
+      return interactive ? (
+        <button key={id} onClick={() => setInspect(id)} className={clsx(cls, 'hover:bg-bg/70')}>{body}</button>
+      ) : (
+        <div key={id} className={cls}>{body}</div>
+      )
+    })}
+  </section>
+  )
+}
+
+export function ReportDocument({ interactive = false }: { interactive?: boolean }) {
+  const { s } = useStore()
   const info = companyInfo()
   const total = num(s, 'E08') ?? 0
   const mix = ENERGY_MIX.map((p) => ({ ...p, v: num(s, p.id) ?? 0 })).filter((p) => p.v > 0)
@@ -189,32 +221,7 @@ export function ReportDocument({ interactive = false }: { interactive?: boolean 
         </p>
       </header>
 
-      {/* key figures */}
-      <section data-tour="key-figures" className="avoid-break grid grid-cols-2 border-y border-ink sm:grid-cols-4">
-        {[
-          ['E08', 'Teljes energiafelhasználás'],
-          ['G03', 'Üvegházgáz-kibocsátás (Scope 1+2)'],
-          ['V01', 'Vízfelhasználás'],
-          ['M01', 'Létszám az év végén'],
-        ].map(([id, label], i) => {
-          const f = FIELD_BY_ID[id]
-          const body = (
-            <>
-              <span className="text-[13px] text-muted">{label}</span>
-              <span className="num font-serif text-[30px] leading-none font-semibold">
-                {fmtDisplay(fieldValue(s, id), f)} <span className="font-sans text-[14px] font-normal text-muted">{unitLabel(f)}</span>
-              </span>
-              <Source id={id} interactive={interactive} />
-            </>
-          )
-          const cls = clsx('flex flex-col gap-2 p-4 text-left', i > 0 && 'sm:border-l border-line', i % 2 === 1 && 'border-l border-line', i > 1 && 'border-t border-line sm:border-t-0')
-          return interactive ? (
-            <button key={id} onClick={() => setInspect(id)} className={clsx(cls, 'hover:bg-bg/70')}>{body}</button>
-          ) : (
-            <div key={id} className={cls}>{body}</div>
-          )
-        })}
-      </section>
+      <KeyFigures interactive={interactive} />
 
       <Section title="Összefoglaló">
         <div className="flex flex-col gap-2 font-serif text-[17px] leading-relaxed">

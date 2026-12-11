@@ -6,7 +6,7 @@ import { Button, Card, GROUP_LABEL, StatusBadge } from '../components/ui'
 import { FIELDS } from '../mocks/fields'
 import { fmtDisplay, unitLabel } from '../report/format'
 import { sourceSummary } from '../report/sources'
-import { activeReviews, FIELD_BY_ID, fieldStatus, fieldValue, foundAnomalies, useStore } from '../store'
+import { activeReviews, fieldStatus, fieldValue, useStore } from '../store'
 import type { FieldStatus } from '../types'
 
 /** Where the value comes from, always visible next to it (not only on hover). */
@@ -52,7 +52,7 @@ export function Review() {
     <Page
       wide
       title="Nézze át, amit találtunk"
-      lede="Elöl az, amire érdemes ránéznie. Minden érték mellett ott a forrása; egy kattintással megnézheti a dokumentumot és a képletet, és javíthat is."
+      lede="Bármelyik értékre kattintva megnézheti, melyik papírból számoltuk."
     >
       {/* what needs a look */}
       <section className="flex flex-col gap-3">
@@ -66,7 +66,6 @@ export function Review() {
                 <div className="flex min-w-0 flex-1 flex-col gap-1">
                   <span className="text-[16px] font-semibold">{r.title}</span>
                   <span className="text-[14px] leading-relaxed text-muted">{r.detail}</span>
-                  <span className="text-[13px] text-muted">Érinti: {r.fields.map((x) => FIELD_BY_ID[x]?.nev ?? x).join(', ')}</span>
                 </div>
                 <div className="flex shrink-0 flex-wrap gap-2">
                   <Button variant="secondary" onClick={() => setInspect(r.field)}>
@@ -80,7 +79,7 @@ export function Review() {
             ))}
           </ul>
         ) : (
-          <p className="text-[15px] text-muted">Nincs nyitott figyelmeztetés. A felismert buktatók kódjai a beadandó fájlban megmaradnak.</p>
+          <p className="text-[15px] text-muted">Nincs nyitott figyelmeztetés.</p>
         )}
         {missing.length > 0 && (
           <div className="flex flex-wrap items-center gap-3 rounded-md border border-dashed border-error-ink bg-error p-4 text-[15px] text-error-ink">
@@ -106,17 +105,9 @@ export function Review() {
           ))}
         </div>
 
-        {filter === 'resolved' && foundAnomalies(s).length > 0 && (
-          <p className="text-[14px] text-muted">
-            Felismert buktatók a beadandó fájlban:{' '}
-            {foundAnomalies(s).map((a) => (
-              <code key={a} className="mr-1 rounded bg-ink/[.06] px-1.5 py-0.5 font-mono text-[12px]">{a}</code>
-            ))}
-          </p>
-        )}
 
         {rows.length === 0 ? (
-          <Card className="p-8 text-center text-[15px] text-muted">Itt nincs teendő. Nézze meg a többi fület, vagy lépjen tovább a jelentéshez.</Card>
+          <Card className="p-8 text-center text-[15px] text-muted">Itt nincs teendő.</Card>
         ) : (
           <Card className="overflow-hidden">
             {Object.entries(groups).map(([g, fs]) => (
@@ -160,8 +151,8 @@ export function Review() {
       <div className="flex flex-wrap items-center gap-3 rounded-md border border-line bg-surface p-4">
         <span className="flex-1 text-[15px]">
           {open.length
-            ? `Előbb nézze át a fenti ${open.length} figyelmeztetést; utána a többi értéket egyszerre is jóváhagyhatja.`
-            : `${calculated.length} értéket még nem hagyott jóvá. Ha átnézte őket, egyszerre is megteheti.`}
+            ? `Előbb nézze át a fenti ${open.length} figyelmeztetést.`
+            : `${calculated.length} érték vár jóváhagyásra.`}
         </span>
         <Button variant="secondary" disabled={open.length > 0 || !calculated.length} onClick={bulk}>
           <CheckCheck className="size-4" /> A többit átnéztem, mind rendben

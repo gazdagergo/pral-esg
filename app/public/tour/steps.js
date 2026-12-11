@@ -212,20 +212,20 @@ window.TOUR_STEPS = [
     notes:
       '<p>Az eredmény: 587 MWh energia, 127,5 tonna CO₂-egyenérték. A gáz dominál – ez a pékség kemencéje.</p>' +
       '<p>Szándékosan <b>nincs ESG-pontszám</b> vagy minősítés: csak az, ami a papírokból tényleg kiszámolható.</p>' +
-      '<p class="do">Jobbra az ellenőrzés és a letöltések; a forrásjegyzék a jelentés végén → lapozz (→)</p>',
+      '<p class="do">KATTINTS az ESG-jelentés kártyán: „Megnézem” (lenyílik a teljes jelentés). Zsűrinek: <b>J</b> = „A háttérben” panel → lapozz (→)</p>',
   },
   {
     kicker: '4 · Jelentés',
     title: 'Kitöltött kérdőív, gépi adatfájl',
     body: '<p>A 22 kérdéses beszállítói kérdőív kitöltve, mellette a <strong>gépi adatfájl</strong>. Exportálás előtt megmutatjuk, mi hiányzik még.</p>',
     manual: true,
-    target: { sel: 'span', text: 'Beszállítói kérdőív', closest: 'button' },
+    target: { sel: 'span', text: 'Beszállítói kérdőív', closest: '.rounded-md' },
     place: 'left',
     time: 15,
     notes:
       '<p>A végén az, amiért az egész kellett: a <b>22 kérdéses kérdőív kitöltve</b> – ezt küldi vissza a partnernek.</p>' +
       '<p>Mellette a gépi adatfájl: <b>54 mezőből 54</b> egyezik a szervezők referenciájával ennél a cégnél.</p>' +
-      '<p class="do">KATTINTS a jobb oldali „Beszállítói kérdőív” sorra (balra megjelenik a kitöltött kérdőív) → lapozz (→)</p>',
+      '<p class="do">KATTINTS a „Beszállítói kérdőív” kártyán: „Megnézem”. A beadandó JSON és az anomáliakódok: <b>J</b> → „Beadandó fájl” → lapozz (→)</p>',
   },
 
   /* ---------------- zárás ---------------- */
