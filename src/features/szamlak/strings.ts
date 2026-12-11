@@ -52,12 +52,19 @@ const hu = {
     "A(z) {period} {what} szokatlanul {dir}: {qty} {unit} (a többi hónap középértéke {median} {unit}).",
   "an.kiugro.high": "magas",
   "an.kiugro.low": "alacsony",
+  "an.kiugro.solar":
+    "A napelem {month} havi betáplálási aránya szokatlanul {dir}: {share}% (a többi hónapban kb. {median}%). Ellenőrizze a kimutatást.",
   "an.napelem.fallback":
     "A napelem-kimutatásban nincs „helyben felhasznált” oszlop; a megtermelt és a betáplált különbségét vettük.",
 
   // Questions
   "q.scan": "Írja be a képről a gázolaj literek összegét ({file}).",
   "q.scan.hint": "Csak a gázolaj sorokat adja össze. Az AdBlue és a bolti tételek nem üzemanyag.",
+  "q.scan.benzin":
+    "Van benzin (Benzin 95) sor a szkennelt kivonaton ({range})? Írja be a benzin literek összegét az összes oldalról, vagy 0-t, ha nincs.",
+  "q.scan.benzin.hint": "Csak a benzin sorokat adja össze, a gázolajat már megkérdeztük.",
+  "q.unreadable":
+    "A(z) {file} számlából nem sikerült kiolvasni a mennyiséget. Írja be a számláról ({unit}).",
   "q.scan.villamos": "Írja be a képről a villamos fogyasztást kWh-ban ({file}).",
   "q.scan.foldgaz": "Írja be a képről az elszámolt gázmennyiséget kWh-ban ({file}).",
   "q.scan.viz": "Írja be a képről a vízfogyasztást m³-ben ({file}).",
@@ -159,11 +166,18 @@ const en: Record<keyof typeof hu, string> = {
     "The {what} for {period} is unusually {dir}: {qty} {unit} (the other months are around {median} {unit}).",
   "an.kiugro.high": "high",
   "an.kiugro.low": "low",
+  "an.kiugro.solar":
+    "The grid feed-in share of the solar system in {month} is unusually {dir}: {share}% (about {median}% in the other months). Please check the sheet.",
   "an.napelem.fallback":
     "The solar sheet has no 'used on site' column; we took produced minus fed into the grid.",
 
   "q.scan": "Type the total litres of diesel from the image ({file}).",
   "q.scan.hint": "Add up the diesel lines only. AdBlue and shop items are not fuel.",
+  "q.scan.benzin":
+    "Is there a petrol (Benzin 95) line on the scanned statement ({range})? Type the total petrol litres over all pages, or 0 if there is none.",
+  "q.scan.benzin.hint": "Add up the petrol lines only; diesel was already asked.",
+  "q.unreadable":
+    "We could not read the quantity from {file}. Please type it from the invoice ({unit}).",
   "q.scan.villamos": "Type the electricity consumption in kWh from the image ({file}).",
   "q.scan.foldgaz": "Type the settled gas amount in kWh from the image ({file}).",
   "q.scan.viz": "Type the water consumption in m³ from the image ({file}).",

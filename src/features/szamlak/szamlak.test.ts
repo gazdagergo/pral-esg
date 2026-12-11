@@ -262,6 +262,10 @@ describe("sample company 02 and 03", () => {
 
     const answers: Answers = { "szamlak.zold_aram": false };
     for (const q of scans) answers[q.id] = 1000;
+    // the scanned statement also asks once for its petrol litres (no image, answer 0 = none)
+    const petrol = r.questions.filter((q) => q.id.startsWith("szamlak.scanbenzin."));
+    expect(petrol).toHaveLength(1);
+    for (const q of petrol) answers[q.id] = 0;
     const done = processSzamlak(files, answers);
     expect(value(done, "E05")).not.toBeNull();
     const diff = (value(done, "E05") as number) - 3 * 10; // 3000 l scanned = 30 MWh
