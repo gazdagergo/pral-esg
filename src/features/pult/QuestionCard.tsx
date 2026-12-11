@@ -2,6 +2,8 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { Question } from "../shared/types";
+import { OcrButton } from "../ocr/OcrButton";
+import { useS as useOcrS } from "../ocr/strings";
 import { parseNumber } from "./logic";
 import { useS } from "./strings";
 
@@ -17,11 +19,14 @@ export function QuestionCard({ question, preview, onAnswer }: Props) {
   const s = useS();
   const [text, setText] = useState("");
   const [bad, setBad] = useState(false);
+  const [byAi, setByAi] = useState(false);
+  const ocr = useOcrS();
 
   const submit = () => {
     const n = parseNumber(text);
     if (n === null) return setBad(true);
     setBad(false);
+    setByAi(false);
     onAnswer(n);
   };
 
@@ -64,13 +69,32 @@ export function QuestionCard({ question, preview, onAnswer }: Props) {
               aria-label={s("numberLabel")}
               aria-invalid={bad}
               value={text}
-              onChange={(e) => setText(e.target.value)}
+              onChange={(e) => {
+                setText(e.target.value);
+                setByAi(false);
+              }}
               className="h-11 w-40"
             />
             {bad && <p className="mt-1 text-sm text-destructive">{s("invalidNumber")}</p>}
+            {byAi && (
+              <p className="mt-1 text-sm font-medium">
+                {ocr("marked")}
+                <span className="block font-normal text-muted-foreground">{ocr("markedHelp")}</span>
+              </p>
+            )}
           </div>
           <Button type="submit">{s("save")}</Button>
         </form>
+      )}
+      {question.type === "szam" && question.imageFile && (
+        <OcrButton
+          imageUrl={preview}
+          onRead={(n) => {
+            setText(String(n).replace(".", ","));
+            setBad(false);
+            setByAi(true);
+          }}
+        />
       )}
     </li>
   );
