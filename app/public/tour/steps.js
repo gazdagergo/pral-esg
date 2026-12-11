@@ -304,17 +304,23 @@ window.TOUR_STEPS = [
   }),
 
   slide(`
-    <div style="width:16vh; height:16vh; border-radius:4vh; background:var(--gold-soft); display:grid; place-items:center; color:var(--gold); margin-bottom:4vh">
-      <svg viewBox="0 0 20 20" style="width:8vh; height:8vh" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="9" cy="9" r="5.5"/><path d="M13 13l4 4" stroke-linecap="round"/></svg>
-    </div>
-    <h1 style="font-size:11vh">ESG Lens</h1>
-    <p class="lead" style="margin-top:2vh; font-size:4.2vh; color:#fff; font-weight:700">ESG-jelentés. <span class="gold">Egyszerűen.</span></p>
-    <p class="muted" style="margin-top:6vh; font-size:2.6vh">Köszönjük a figyelmet – várjuk a kérdéseket.</p>`, {
+    <div class="row" style="justify-content:space-between; align-items:center; gap:4vw; width:100%">
+      <div style="flex:1; min-width:0">
+        <div style="width:12vh; height:12vh; border-radius:3vh; background:var(--gold-soft); display:grid; place-items:center; color:var(--gold); margin-bottom:3vh">
+          <svg viewBox="0 0 20 20" style="width:6vh; height:6vh" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="9" cy="9" r="5.5"/><path d="M13 13l4 4" stroke-linecap="round"/></svg>
+        </div>
+        <h1 style="font-size:10vh">ESG Lens</h1>
+        <p class="lead" style="margin-top:2vh; font-size:4vh; color:#fff; font-weight:700">ESG-jelentés. <span class="gold">Egyszerűen.</span></p>
+        <p class="lead" style="margin-top:4vh; font-size:3vh; color:#fff">Csapat: <span class="gold" style="font-weight:700">PRAL</span></p>
+        <p class="muted" style="margin-top:3vh; font-size:2.6vh">Köszönjük a figyelmet – várjuk a kérdéseket.</p>
+      </div>
+      <img src="pral-csapat.jpeg" alt="A PRAL csapat a hackatonon"
+        style="flex:0 0 auto; width:min(52vw, 82vh); aspect-ratio:4/3; object-fit:cover; border-radius:2vh; box-shadow:0 2vh 6vh rgba(0,0,0,.4)" />
+    </div>`, {
     title: 'Zárás',
     time: 7,
-    center: true,
     // leaves the prototype clean for anyone who opens it after the pitch
     actions: [{ app: ['reset'] }],
-    notes: '<p>Ez az ESG Lens: ESG-jelentés, egyszerűen. <b>Köszönjük</b>, várjuk a kérdéseket.</p>',
+    notes: '<p>Ez az ESG Lens: ESG-jelentés, egyszerűen. A <b>PRAL</b> csapat <b>köszöni</b> a figyelmet, várjuk a kérdéseket.</p>',
   }),
 ];
