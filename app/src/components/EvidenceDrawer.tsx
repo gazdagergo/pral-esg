@@ -33,8 +33,9 @@ function SourceDoc({ src }: { src: Source }) {
   const files = currentFiles()
   const f = files.find((x) => x.name === src.file || x.path === src.file || x.path.endsWith('/' + src.file))
   const lines = (f?.text ?? '').split('\n').map((l) => l.replace(/\s+$/, '')).filter((l) => l.trim())
-  const want = needles(src.where)
-  const hit = (l: string) => want.some((w) => l.includes(w))
+  const squash = (x: string) => x.replace(/[\s\u00a0\u202f]/g, '')
+  const want = needles(src.where).map(squash)
+  const hit = (l: string) => want.some((w) => squash(l).includes(w))
   const first = lines.findIndex(hit)
   const shown = first < 0 ? lines.slice(0, 18) : lines.slice(Math.max(0, first - 6), first + 10)
   return (

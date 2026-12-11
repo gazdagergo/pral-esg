@@ -180,7 +180,7 @@
     app: async (list, t) => {
       await goto('/');
       let api = null;
-      for (let i = 0; i < 40 && !api; i++) {
+      for (let i = 0; i < 60 && !api; i++) {
         const win = appWin();
         api = win && win.__ESG_LENS__;
         if (!api) await sleep(100);
@@ -188,8 +188,8 @@
       if (!api) return;
       for (const item of list) {
         if (t !== token) return;
-        if (typeof item === 'string') api[item]();
-        else if (Array.isArray(item)) api[item[0]](item[1]);
+        if (typeof item === 'string') await api[item]();
+        else if (Array.isArray(item)) await api[item[0]](item[1]);
         else api.apply(item);
         await sleep(60); // let React render between state changes
       }

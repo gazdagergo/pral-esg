@@ -4,7 +4,7 @@ import { useStore } from '../store'
 import { sampleFiles } from '../samples'
 
 const STEPS = [
-  { icon: FileText, title: 'Töltse fel a számlákat', text: 'Villany-, gáz-, víz- és üzemanyagszámlák, bérösszesítő, hulladékigazolások. Egyben, akár ZIP-ben.' },
+  { icon: FileText, title: 'Töltse fel a számlákat', text: 'Villany-, gáz-, víz- és üzemanyagszámlák, bérösszesítő, hulladékigazolások. Az egész mappa egyben.' },
   { icon: MessageSquareText, title: 'Válaszoljon néhány kérdésre', text: 'Csak arra kérdezünk rá, ami a dokumentumokból nem derül ki. Kb. 5 perc.' },
   { icon: FileCheck2, title: 'Kész a jelentés', text: 'VSME-jelentés és kitöltött beszállítói kérdőív. Minden szám mellett ott a forrása.' },
 ]

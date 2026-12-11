@@ -3,7 +3,7 @@
 // Dia:       { kind: 'slide', title, html, notes, time, actions?, center? }
 // Bemutató:  { kicker, title, body, notes, time, actions: [...], target, place?, scroll?, wide? }
 //   actions: { app: [...] } · { click: cél } · { clickIf: cél } · { type: { target: cél, text } } · { scrollTo: cél } · { wait: ms }
-//   app:     'reset' | 'sample' | 'processed' | { részleges állapot } | ['inspect', 'E03']   (src/store.tsx → window.__ESG_LENS__)
+//   app:     'reset' | ['ensureSample', '01'] | { részleges állapot } | ['inspect', 'E03']   (src/store.tsx → window.__ESG_LENS__)
 //   target / cél: CSS-szelektor, vagy { sel, text, within, closest, nth }
 // title: a diák címe csak az előadói nézetben látszik. notes: az előadói nézet szövege. time: tervezett másodperc.
 
@@ -11,15 +11,15 @@ const slide = (html, extra) => Object.assign({ kind: 'slide', html }, extra);
 
 const ORDER = ['landing', 'company', 'docs', 'processing', 'questions', 'review', 'results', 'export'];
 const upTo = (step) => ORDER.slice(0, ORDER.indexOf(step) + 1);
-// at a step: fresh state, the sample company, and the stepper showing every step up to here as visited
-const at = (step, extra) => ['reset', 'sample', ...(step === 'docs' || step === 'processing' ? [] : ['processed']), Object.assign({ step, visited: upTo(step) }, extra)];
+// at a step with the sample company read by the real engine (read once, then reused)
+const at = (step, extra) => [
+  ['ensureSample', '01'],
+  Object.assign({ step, visited: upTo(step), competition: false, answers: {}, unknown: [], resolved: [], approved: [], overrides: {}, history: {} }, extra),
+];
 
 // what the owner of the sample company answers (hackathon/.../01_Kovaszos_Kenyer_Kft/tulajdonosi_valaszok.md)
-const ANSWERS = {
-  'q-may': 'meter', 'q-p01': false, 'q-p02': false, 'q-p03': true, 'q-p04': false,
-  'q-p05': false, 'q-p06': false, 'q-c': false, 'q-t03': false,
-};
-const DONE = { answers: ANSWERS, resolved: ['r-may', 'r-gas'] };
+const ANSWERS = { T03: false, P01: false, P02: false, P03: true, P04: false, P05: false, P06: false, C00: false };
+const DONE = { answers: ANSWERS };
 
 window.TOUR_STEPS = [
   /* ---------------- nyitás ---------------- */
@@ -93,7 +93,7 @@ window.TOUR_STEPS = [
     <div class="kicker">A megoldás</div>
     <h2>Papírból jelentés, <span class="gold">három lépésben</span></h2>
     <div class="cols" style="grid-template-columns: repeat(3, 1fr); gap:2vw">
-      <div class="panel pillar"><div class="ico">1</div><h3>Feltöltés</h3><p>Egy mappa vagy ZIP. Felismerjük a számlát, a bérösszesítőt, a hulladékigazolást – a szkennelt fotót is.</p></div>
+      <div class="panel pillar"><div class="ico">1</div><h3>Feltöltés</h3><p>Egy mappa, egy mozdulattal. Felismerjük a számlát, a bérösszesítőt, a hulladékigazolást – a szkennelt fotót is.</p></div>
       <div class="panel pillar"><div class="ico">2</div><h3>Hiánypótlás</h3><p>Csak azt kérdezzük, ami a papírokból nem derül ki. Igen/nem gombok, nem chatbot.</p></div>
       <div class="panel pillar"><div class="ico">3</div><h3>Ellenőrzés és export</h3><p>Minden szám mellett a forrása. VSME-jelentés, kitöltött kérdőív, beadható JSON.</p></div>
     </div>
@@ -112,7 +112,7 @@ window.TOUR_STEPS = [
     <div>
       <div class="kicker" style="justify-content:center">Élő bemutató</div>
       <h1 style="font-size:8vh">Nézzük a prototípust</h1>
-      <p class="lead" style="margin:3vh auto 0; max-width:60vw">A Kovászos Kenyér Kft. mintaadataival. A felület kattintható, a háttérrendszer bekötése folyamatban.</p>
+      <p class="lead" style="margin:3vh auto 0; max-width:60vw">A Kovászos Kenyér Kft. 45 mintadokumentumával – minden szám élőben, a böngészőben számolódik.</p>
     </div>`, {
     title: 'Átvezetés a demóhoz',
     time: 5,
@@ -126,7 +126,7 @@ window.TOUR_STEPS = [
     kicker: 'Kezdőlap',
     title: 'Egy cél, egy gomb',
     body: '<p>A tulajdonos nem dashboardot kap, hanem egy <strong>végigvezetett folyamatot</strong> – mint egy online adóbevallásnál.</p>',
-    actions: [{ app: ['reset'] }],
+    actions: [{ app: [{ step: 'landing', competition: false }] }],
     target: { sel: 'h1', text: 'ESG-jelentés' },
     place: 'right',
     time: 10,
@@ -138,95 +138,85 @@ window.TOUR_STEPS = [
     kicker: '1 · Dokumentumok',
     title: 'Egy mappa, minden papír',
     body:
-      '<p>PDF, Excel, szkennelt kép – akár egy ZIP-ben. A fájlokat <strong>automatikusan kategorizáljuk</strong>.</p>' +
-      '<p>A tulajdonosi válaszfájlt szándékosan kizárjuk: azt <strong>megkérdezzük</strong>, nem beolvassuk.</p>',
+      '<p>PDF, Excel, szkennelt kép – az egész mappa egyben. A fájlokat <strong>a tartalmuk alapján</strong> ismerjük fel.</p>' +
+      '<p>A fájlok <strong>nem hagyják el a gépet</strong>: a böngészőben dolgozzuk fel őket.</p>',
     actions: [{ app: at('docs') }],
-    target: { sel: 'span', text: 'Húzza ide a fájlokat', closest: '.border-dashed' },
+    target: { sel: 'span', text: 'Húzza ide a mappát', closest: '.border-dashed' },
     place: 'bottom',
     time: 15,
     notes:
-      '<p>A pék bedobja az egész mappát. Mi felismerjük, mi a villanyszámla, mi a bérösszesítő, mi a hulladékigazolás.</p>' +
-      '<p>Lent látszik: a nem támogatott fájlt jelezzük, a tulajdonosi válaszokat <b>nem olvassuk be</b> – azokat megkérdezzük.</p>',
+      '<p>A pék behúzza az egész mappát. A program a tartalmuk alapján felismeri, mi a villanyszámla, mi a bérösszesítő, mi a hulladékigazolás.</p>' +
+      '<p>Fontos: <b>semmit nem töltünk fel</b> – minden a böngészőben fut. A tulajdonosi válaszfájlt nem olvassuk be, azt megkérdezzük.</p>',
   },
   {
     kicker: '2 · Feldolgozás',
-    title: 'Egy hibás fájl nem állít meg semmit',
-    body: '<p>A júliusi kivonat sérült. A többi dokumentum feldolgozása megy tovább, a hibás <strong>egy kattintással újrapróbálható</strong>.</p>',
+    title: '45 dokumentum, pár másodperc',
+    body: '<p>Kinyerés, egységesítés, számítás, ellenőrzés – <strong>valódi feldolgozás</strong>, nem animáció. Egy hibás fájl nem állítja meg a többit.</p>',
     actions: [{ app: at('processing') }],
-    target: { sel: 'span', text: '2025-07_uzemanyagkartya', closest: '.bg-error' },
+    target: { sel: 'span', text: 'Kiszámolt mező', closest: '.rounded-xl' },
     place: 'bottom',
     time: 15,
     notes:
-      '<p>A feldolgozás fázisokra bontva látszik: kinyerés, egységesítés, számítás, ellenőrzés.</p>' +
-      '<p>Ha egy fájl hibás – itt a júliusi üzemanyag-kivonat –, <b>nem áll meg</b> az egész, és egy kattintással újrapróbálható.</p>',
-  },
-  {
-    kicker: '2 · Feldolgozás',
-    title: '38 mező kész, 9 kérdés maradt',
-    body: '<p>A papírokból kiszámolható mezőket kiszámoltuk. Ami hiányzik, azt <strong>nem nullázzuk ki</strong>, hanem megkérdezzük.</p>',
-    actions: [{ app: at('processing') }, { app: ['processed'] }],
-    target: { sel: 'span', text: 'Hiányzó információ', closest: '.rounded-xl' },
-    place: 'bottom',
-    time: 10,
-    notes: '<p>Kész: <b>54-ből 38 mező</b> megvan a dokumentumokból. Kilenc dolgot csak a tulajdonos tud – ezekre jönnek a kérdések.</p>',
+      '<p>Ez már a valódi motor: a 45 dokumentumból <b>45 mezőt kiszámolt</b> az 54-ből, mindegyiket forrással.</p>' +
+      '<p>Két figyelmeztetést is talált: egy <b>hiányzó</b> és egy <b>helyesbítő</b> számlát. Ami még hiányzik, azt csak a tulajdonos tudja – jönnek a kérdések.</p>',
   },
   {
     kicker: '3 · Hiánypótlás',
-    title: 'Az eszköz észreveszi, ami hiányzik',
-    body: '<p>Nincs májusi villanyszámla. Az eszköz ezt maga veszi észre, megmondja, <strong>miért fontos</strong>, és megoldást kínál.</p>',
-    actions: [{ app: at('questions') }],
+    title: 'Csak azt kérdezzük, ami hiányzik',
+    body: '<p>Minden kérdés mellett ott van, <strong>miért fontos</strong>. Igen/nem gombok, nem chatbot.</p>',
+    actions: [{ app: at('questions', { answers: {}, unknown: [] }) }],
     target: { sel: 'span', text: 'Miért kérdezzük', closest: '.rounded-xl' },
     place: 'left',
     time: 15,
     notes:
-      '<p>Az első kérdés nem sablon: az eszköz <b>maga vette észre</b>, hogy hiányzik a májusi villanyszámla.</p>' +
-      '<p>Elmondja, miért számít – enélkül a kibocsátás is alacsonyabb lenne –, és felajánlja, hogy kiszámolja a mérőállásokból.</p>',
+      '<p>Nyolc kérdés maradt – olyanok, amiket <b>semmilyen számla nem tud</b>: van-e védett terület a közelben, van-e környezetvédelmi szabályzat, volt-e korrupciós bírság.</p>' +
+      '<p>Ha egy szkennelt kivonatot nem tud kiolvasni, megmutatja a képet, és a számot kérdezi meg.</p>',
   },
   {
     kicker: '3 · Hiánypótlás',
     title: 'Egy kattintás, és újraszámol',
     body:
-      '<p>A válasz után <strong>7 mező</strong> frissült. A kérdés továbbítható a könyvelőnek vagy az irodavezetőnek.</p>' +
+      '<p>A válasz után a mező azonnal újraszámolódik. A kérdés <strong>továbbítható</strong> a könyvelőnek vagy az irodavezetőnek.</p>' +
       '<p>A „Nem tudom” soha nem lesz nulla vagy „nem”.</p>',
-    actions: [{ app: at('questions') }, { click: { sel: 'span', text: 'Számoljátok ki', closest: 'button' } }],
+    actions: [{ app: at('questions', { answers: {}, unknown: [] }) }, { click: { sel: 'button', text: 'Nem', within: '.slide-in' } }],
     target: { sel: 'button', text: 'Továbbítás' },
     place: 'bottom',
     time: 12,
     notes:
-      '<p>Egy kattintás: <b>hét mező</b> újraszámolódik. A többi kérdés igen/nem gomb.</p>' +
+      '<p>Egy kattintás, és a mező újraszámolódik.</p>' +
       '<p>Kisvállalkozásnál ketten csinálják ezt: a cégvezető és az irodavezető vagy a könyvelő – a kérdést <b>át lehet adni</b> a másiknak. És ha valaki nem tudja a választ, az nem lesz nulla.</p>',
   },
   {
     kicker: '4 · Ellenőrzés',
     title: 'Ami figyelmet igényel, az elöl van',
-    body: '<p>Nem kell 54 mezőt egyenként jóváhagyni. A gyanús tételek felül, a többi <strong>egy kattintással</strong> elfogadható.</p>',
-    actions: [{ app: at('review', { answers: ANSWERS }) }],
-    target: { sel: 'span', text: 'Helyesbítő földgázszámla', closest: 'button' },
+    body: '<p>A program magától észrevette a <strong>hiányzó májusi villanyszámlát</strong> (mérőállásokból pótolta) és a <strong>helyesbítő gázszámlát</strong>.</p>',
+    actions: [{ app: at('review', Object.assign({ resolved: [] }, DONE)) }],
+    target: { sel: 'span', text: 'Helyesbítő számla', closest: 'button' },
     place: 'bottom',
     time: 12,
     notes:
-      '<p>Az ellenőrzésnél nem kell 54 sort végigkattintani. Felül az, ami <b>figyelmet igényel</b>: a pótolt májusi áram és a helyesbített márciusi gáz.</p>' +
+      '<p>Az ellenőrzésnél nem kell 54 sort végigkattintani. Felül az, ami <b>figyelmet igényel</b>: a májusi villanyszámla hiányzik – a program a mérőállásokból pótolta –, és a márciusi gázszámlát helyesbítették.</p>' +
       '<p class="do">Nézzük meg a gázt.</p>',
   },
   {
     kicker: '4 · Ellenőrzés',
     title: 'Minden szám mögött ott a forrás',
     body:
-      '<p>Bal oldalt az eredeti számla, kiemelve a sor, amiből számoltunk. Jobb oldalt egység, időszak, képlet – és <strong>mely mezők függnek tőle</strong>.</p>',
-    actions: [{ app: at('review', { answers: ANSWERS }) }, { app: [['inspect', 'E03']] }],
-    target: { sel: 'dt', text: 'Helyes mennyiség', closest: 'div' },
+      '<p>Bal oldalt az eredeti számla szövege, kiemelve a sor, amiből számoltunk. Jobb oldalt a képlet – és <strong>mely mezők függnek tőle</strong>.</p>',
+    actions: [{ app: at('review', Object.assign({ resolved: [] }, DONE)) }, { app: [['inspect', 'E03']] }],
+    target: 'pre .bg-review',
     place: 'bottom',
     wide: true,
     time: 18,
     notes:
-      '<p>Ez a lényeg: <b>minden szám visszakövethető</b>. Itt a helyesbítő gázszámla, kiemelve a sor: 34 508 kWh, nem az eredeti 42 600.</p>' +
-      '<p>Jobbra a képlet és a függő mezők: ha ezt javítom, a kibocsátás és az intenzitás is újraszámolódik, és a javítás előzménye megmarad.</p>',
+      '<p>Ez a lényeg: <b>minden szám visszakövethető</b>. Itt a helyesbítő gázszámla, kiemelve a sor: 34 508 kWh – nem az eredeti 42 600.</p>' +
+      '<p>Alatta mind a 13 gázszámla, jobbra a képlet és a függő mezők. Ugyanez kerül a beadott fájl forrás-mezőibe is.</p>',
   },
   {
     kicker: '5 · Eredmények',
     title: 'Érthető számok, kitalált pontszám nélkül',
     body: '<p>Energia, kibocsátás, víz, hulladék, munkavállalók, szabályzatok. Bármelyik számra kattintva látszik a forrása.</p>',
-    actions: [{ app: at('results', DONE) }],
+    actions: [{ app: at('results', DONE) }, { app: [['inspect', null]] }],
     target: { sel: 'span', text: 'Teljes energiafelhasználás', closest: '.rounded-xl' },
     place: 'bottom',
     time: 12,
@@ -237,7 +227,7 @@ window.TOUR_STEPS = [
   {
     kicker: '6 · Export',
     title: 'Kitöltött kérdőív, beadható fájl',
-    body: '<p>A 22 kérdéses beszállítói kérdőív kitöltve, mellette VSME-jelentés, és a verseny <strong>MKIK-ESG-2026 JSON</strong> formátuma.</p>',
+    body: '<p>A 22 kérdéses beszállítói kérdőív kitöltve, és a verseny <strong>MKIK-ESG-2026 JSON</strong> formátuma – a szervezők ellenőrzőjének szabályaival átnézve.</p>',
     actions: [{ app: at('export', DONE) }, { click: { sel: 'span', text: 'Beszállítói kérdőív', closest: 'button' } }],
     target: { sel: 'div', text: 'Beszállítói ESG-kérdőív', closest: '.rounded-xl' },
     place: 'left',
@@ -245,18 +235,18 @@ window.TOUR_STEPS = [
     time: 15,
     notes:
       '<p>A végén az, amiért az egész kellett: a <b>22 kérdéses kérdőív kitöltve</b> – ezt küldi vissza a partnernek.</p>' +
-      '<p>Mellette a VSME-jelentés és a beadható JSON. Exportálás előtt megmutatjuk, mi hiányzik még.</p>',
+      '<p>Mellette a beadható JSON: <b>54 mezőből 54</b> egyezik a szervezők referenciájával ennél a cégnél.</p>',
   },
   {
     kicker: 'Verseny mód',
     title: 'Mind az 54 mező egy nézetben',
     body: '<p>A rejtett cégre: feldolgozási állapot, a háromszoros súlyú energia- és kibocsátási mezők kiemelve, anomáliakódok, JSON. <strong>Kitalált pontosságot nem mutatunk.</strong></p>',
-    actions: [{ app: at('export', Object.assign({ competition: true }, DONE)) }],
+    actions: [{ app: [['ensureSample', '01'], Object.assign({ step: 'export', competition: true }, DONE)] }],
     target: 'table',
     place: 'left',
     time: 10,
     notes:
-      '<p>És a versenyhez: egy sűrű munkanézet mind az 54 mezővel, kiemelve a háromszoros súlyú energia- és kibocsátási mezőket.</p>' +
+      '<p>És a versenyhez: egy sűrű munkanézet mind az 54 mezővel, kiemelve a háromszoros súlyú energia- és kibocsátási mezőket. Ezzel töltöttük fel a rejtett céget is.</p>' +
       '<p>A rejtett cégnél nem írunk ki pontosságot – referencia nélkül nem mérhető.</p>' +
       '<p class="do">→ lapozz</p>',
   },
@@ -284,7 +274,7 @@ window.TOUR_STEPS = [
     time: 20,
     notes:
       '<p>A háttérrendszer a szervezők módszertanával számol. A három mintacégen az automatikus tesztünk szerint <b>mind az 54 mező egyezik</b> a referenciával.</p>' +
-      '<p class="do">[Előadás előtt ellenőrizzétek a csapattal: a referenciateszt 54/54-et mutat-e, és hogy a szkennelt kivonat a tesztben a referenciából van-e visszaszámolva.]</p>' +
+      '<p class="do">[Lábjegyzet, ha kérdezik: a 03-as cég szkennelt augusztusi kivonatának összegét a tesztben kézzel adjuk meg – élőben ezt a felhasználó gépeli be a kép alapján.]</p>' +
       '<p>Minden szám mellett ott a forrása – fájl, oldal, sor –, ezért a zsűri és a partner is ellenőrizni tudja.</p>' +
       '<p class="do">→ lapozz</p>',
   }),
@@ -295,14 +285,14 @@ window.TOUR_STEPS = [
     <div class="cols" style="grid-template-columns: repeat(3, 1fr); gap:2vw">
       <div class="panel pillar"><div class="ico">◎</div><h3>Kinek</h3><p>Kis- és középvállalkozásoknak, akiktől a partnerük vagy a bankjuk ESG-adatot kér.</p></div>
       <div class="panel pillar"><div class="ico">⇄</div><h3>Hogyan jut el hozzájuk</h3><p>A kamara a tagjainak, a könyvelők az ügyfeleiknek kínálhatják.</p></div>
-      <div class="panel pillar"><div class="ico">→</div><h3>Következő lépés</h3><p>A felület és a háttérrendszer összekötése, a hivatalos kérdőív betöltése konfigurációból.</p></div>
+      <div class="panel pillar"><div class="ico">→</div><h3>Következő lépés</h3><p>A hivatalos kérdőív betöltése konfigurációból, és használat közvetlenül a Claude-ból is (MCP).</p></div>
     </div>`, {
     title: 'Hogyan tovább',
     time: 18,
     notes:
       '<p>Kinek szól? Minden kisvállalkozásnak, akitől a partnere vagy a bankja ESG-adatot kér – és ez egyre több.</p>' +
       '<p>Hogyan jut el hozzájuk? A kamara a tagjainak, a könyvelők az ügyfeleiknek adhatják.</p>' +
-      '<p>Következő lépés: a most látott felületet összekötjük a háttérrendszerrel, és a kérdőív szerkezete konfigurálható, így a hivatalos változat egyszerűen betölthető.</p>' +
+      '<p>Következő lépés: a kérdőív szerkezete konfigurálható, így a hivatalos változat egyszerűen betölthető. És mivel a számoló motor önálló, a Claude-ból is elérhetővé tehető: a vállalkozó felület nélkül, beszélgetve is elkészítheti a jelentést.</p>' +
       '<p class="do">→ lapozz</p>',
   }),
 

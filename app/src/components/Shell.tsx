@@ -110,7 +110,7 @@ export function Shell({ children }: { children: ReactNode }) {
       </header>
       <main className="flex-1">{children}</main>
       <footer className="border-t border-line px-4 py-4 text-center text-xs text-faint">
-        Kattintható prototípus · minden adat és feldolgozás szimulált · mintacég: Kovászos Kenyér Kft. (fiktív)
+        A fájlok a böngészőben dolgozódnak fel, nem töltjük fel őket · a mintacégek adatai fiktívek
       </footer>
       {toastMsg && (
         <div role="status" className="fade-in fixed bottom-5 left-1/2 z-50 -translate-x-1/2 rounded-lg bg-ink px-4 py-2.5 text-sm text-white shadow-lg">

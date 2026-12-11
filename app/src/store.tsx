@@ -298,6 +298,18 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       await (api.current.processAllNow as () => Promise<void>)()
     },
     processAllNow: processAll,
+    /** the sample company read and processed, reusing the last run when it is already there */
+    ensureSample: async (id: string) => {
+      const cur = sRef.current
+      const sid = id || '01'
+      if (cur.processingDone && cur.competitionId === sid && CUR.files.length) return
+      const { sampleFiles } = await import('./samples')
+      setS(initial)
+      pick(await sampleFiles(sid))
+      setS((p) => ({ ...p, competitionId: sid }))
+      await new Promise((r) => setTimeout(r, 50))
+      await processAll()
+    },
   }
   useEffect(() => {
     ;(window as unknown as { __ESG_LENS__: unknown }).__ESG_LENS__ = new Proxy(

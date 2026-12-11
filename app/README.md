@@ -1,31 +1,23 @@
-# ESG Lens – clickable prototype
+# ESG Lens
 
-A look-and-feel prototype for ideation. **Everything is mocked**: there is no backend, and processing, recalculation and the PDF export are simulated. Values come from fixtures in `src/mocks/`, built from sample company 01 (Kovászos Kenyér Kft.).
+Upload a small company's 2025 folder (invoices, statements, spreadsheets), answer a few questions, and download the ESG report, the filled-in 22-question supplier questionnaire and the `MKIK-ESG-2026` submission JSON. Every number keeps its source.
 
 ```
-cd prototype
+cd app
 npm install
-npm run dev
+npm run dev      # http://localhost:5173
+npm test         # engine tests, incl. the reference check of sample companies 01–03
 ```
 
-## Flow
+- **Calculation engine:** `src/engine/` – pure TypeScript, moved from the `esg-jelentes` branch (parsing PDF/Excel/CSV, the 54 fields, anomalies, owner questions, submission JSON and its validator). It runs in the browser; files are never uploaded anywhere.
+- **Screens:** `src/screens/` – the guided flow Vállalkozás → Dokumentumok → Feldolgozás → Hiánypótlás → Ellenőrzés → Eredmények → Export, plus **Verseny mód** (top right) for the hidden company.
+- **Sample companies:** "Kipróbálom mintaadatokkal" and the upload page load companies 01–03 straight from `../hackathon/`.
+- **Pitch:** `public/tour/` – open `/tour/index.html`. → / ← step, **N** opens the presenter window (script, stopwatch, next step). Allow pop-ups for the site.
 
-Landing → Vállalkozás → Dokumentumok → Feldolgozás → Hiánypótlás → Ellenőrzés → Eredmények → Export.
-Use **Kipróbálom mintaadatokkal** on the landing page for the fastest click-through. **Verseny mód** (top right) switches to the dense competition workspace. **Újrakezdés** clears the state (it's kept in localStorage).
+Not wired yet: AI reading of scanned images and unreadable invoices (the engine asks for the number instead), ZIP upload (unzip first).
 
-Things to try:
-- the failed fuel statement on the processing screen → **Újrapróbálás**
-- **Nem tudom** on a question: the field stays missing instead of turning into 0 or "no"
-- **Továbbítás** on a question: hand it over to the CEO or the admin
-- the review cards → evidence inspector with the highlighted invoice line, approval and correction history
-- results → click any number to see its source
-- export → validation checklist, filled 22-question questionnaire, JSON and CSV downloads
+## Competition run (company 04)
 
-## Structure
-
-- `src/mocks/` – fixtures (fields, documents, questions, evidence). Replace these with API calls when the backend exists.
-- `src/store.tsx` – app state and derived field status/values
-- `src/screens/` – one file per step, plus `Competition.tsx`
-- `src/components/` – shell/stepper, evidence drawer, UI primitives
-
-Built from the ChatGPT brief with React, TypeScript, Tailwind and Geist. The shadcn/ui CLI wasn't used: the few primitives are hand-written in `components/ui.tsx` in the same style.
+1. Verseny mód → **Mappa feltöltése**, drop the `04_…` folder (the id is taken from the folder name; check it in the header).
+2. Answer the open questions (right column), type in numbers from any scanned page.
+3. **JSON letöltése** → `MKIK-ESG-2026_04.json`. Optionally check it: `python3 ../hackathon/MKIK_ESG_versenyzoi_csomag/kimeneti_formatum/ellenorzo.py MKIK-ESG-2026_04.json`
